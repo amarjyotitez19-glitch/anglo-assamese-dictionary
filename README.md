@@ -1,15 +1,21 @@
-# অভিধান AI Pro v2.2.0 (Speed-Optimized Online + OTA Release)
+# অভিধান AI Pro v2.3.0 (Icon Pack, Scrolling Physics & Navbar Motion)
 
-## What's New & Optimized in v2.2.0
-- **Parallel Multi-Engine Lookup**: Fires translation, Free Dictionary, and Wiktionary concurrently (`Promise.allSettled`) with race-condition guards, cutting search latency by ~40–60%.
-- **0ms Instant LRU Cache**: 300-word quota-safe cache opens previously searched words instantly with one-tap live refresh (`↻`).
-- **120Hz Android Scroll Optimization**: Removed per-card `backdrop-filter` scroll bottlenecks using `contain: layout style paint` and added a **120Hz Smooth / Full Blur / Eco Mode** switcher in System.
-- **Bilingual Audio**: Listen to both English (`🔊`) and Assamese (`🗣`) pronunciations.
-- **Power Tools**: Search clear (`✕`) & Paste-and-Lookup (`📋`), quick AI insight chips (`3 Assamese Examples`, `Formal vs Casual`, `Word Forms`), Vault search + JSON Export/Import backup, bidirectional `EN ↔ AS` Quiz, and native Share card.
+## What's New in v2.3.0
+- **Complete App Icon Pack**:
+  - **Native Android Adaptive Launcher Icons** (`assets/icons/mipmap-*` for `mdpi` through `xxxhdpi` + `mipmap-anydpi-v26` adaptive XMLs) featuring a frosted liquid-glass Assamese `অ` + AI sparkle emblem.
+  - **Crisp In-App SVG Icon Pack**: Replaced generic emojis with custom SF-style vector icons across the navbar, search bar, lookup actions, translator, and settings.
+  - **4 Selectable In-App Brand Icon Styles** in **System**: *Cobalt*, *Titanium*, *Assam Gold*, and *Emerald*.
+- **Realme UI / iPhone 18 Pro Scrolling Effects**:
+  - Elastic rubber-band overscroll physics on top & bottom edges with spring snap-back.
+  - Pull-to-Refresh live lookup gesture on Lookup cards.
+  - Scroll-reactive frosted header compression, Dynamic Island compact mode, staggered GPU card reveals, and a floating Scroll-to-Top pill.
+- **Liquid-Glass Navbar Tap Effects**:
+  - Fluid sliding glass pill indicator (`translate3d` + elastic spring stretch), radial touch ripple burst, icon spring pop animation, and haptic feedback.
+- **Performance & UX Optimizations**:
+  - DNS/TLS `<link rel="preconnect">` hints for faster first lookups.
+  - Per-tab scroll position memory & delegated keyboard events.
+  - Android hardware back-button support via `@capacitor/app`.
 
-## How to Upgrade (No APK Reinstall Needed!)
-If you already installed the **v2.1.0** APK:
-1. Extract `abhidhan-ai-pro-v2.2.zip` and upload just **`app.html`** and **`version.json`** to your GitHub `main` branch.
-2. Open the app on your phone—an inline **Install v2.2.0 Now** banner appears automatically (or tap **System → Check & Install OTA**).
-
-(Uploading all 5 files will also compile a fresh v2.2.0 APK via GitHub Actions if desired.)
+## Two Ways to Update
+1. **Instant OTA (UI Icon Pack + Scroll FX + Navbar Tap FX)**: Upload `app.html` and `version.json` to your GitHub `main` branch, then tap the update banner inside the app.
+2. **Full APK Rebuild (also installs the Native Android Launcher Icon & Hardware Back Button)**: Upload all extracted files (including `assets/icons/`, `index.html`, and `.github/workflows/build-apk.yml`) and install the fresh APK from GitHub Actions.

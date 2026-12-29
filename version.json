@@ -1,12 +1,12 @@
 {
-  "version": "2.2.0",
+  "version": "2.3.0",
   "minApkVersion": "2.1.0",
   "releasedAt": "2026-12-29",
   "file": "app.html",
   "changelog": [
-    "Parallel multi-engine lookup (Promise.allSettled) cuts search latency by ~50%",
-    "Instant 0ms stale-while-revalidate LRU cache (300 words) + race-condition guards",
-    "120Hz Android WebView scroll optimization (GPU-friendly glass cards + Performance Mode selector)",
-    "Added Assamese audio pronunciation, search clear/paste buttons, Vault search & JSON backup/restore, bidirectional EN↔AS Quiz, and native Share"
+    "Custom App Icon Pack: Android Adaptive Launcher Icons + crisp in-app SF-style SVG icon pack with 4 selectable Brand Icon themes",
+    "Realme UI / iPhone 18 Pro scrolling effects: elastic rubber-band overscroll, pull-to-refresh live lookup, scroll-reactive header, floating scroll-to-top button, and staggered card reveals",
+    "Liquid-glass sliding navbar indicator pill with radial touch ripple burst, icon spring pop, and haptic tap feedback",
+    "DNS preconnect hints, per-tab scroll memory, and Android hardware back-button navigation"
   ]
 }
