@@ -32,6 +32,9 @@ jobs:
           cp index.html www/index.html
           cp app.html www/app.html
           cp version.json www/version.json
+          if [ -f assets/icons/icon-512.png ]; then
+            cp assets/icons/icon-512.png www/icon-512.png
+          fi
           python3 - << 'PY'
           import os
 
@@ -45,10 +48,10 @@ jobs:
           print("Configured OTA repo:", repo)
           PY
 
-      - name: Initialize Capacitor 6 (Native CapacitorHttp Plugin Ready, Unpatched Fetch)
+      - name: Initialize Capacitor 6 (Native CapacitorHttp & Back Button Ready)
         run: |
           npm init -y
-          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/app@6
           cat << 'EOF' > capacitor.config.json
           {
             "appId": "com.abhidhan.ai.pro",
@@ -66,6 +69,17 @@ jobs:
           EOF
           npx cap add android
           npx cap copy android
+
+      - name: Install Custom Android Adaptive Launcher Icon Pack
+        run: |
+          if [ -d assets/icons ]; then
+            rm -rf android/app/src/main/res/mipmap-*
+            cp -r assets/icons/mipmap-* android/app/src/main/res/
+            echo "Installed custom adaptive launcher icon pack:"
+            find android/app/src/main/res/mipmap-* -maxdepth 2 | sort
+          else
+            echo "Warning: assets/icons directory not found, keeping default icons."
+          fi
 
       - name: Configure Android Permissions & Edge-to-Edge Transparent Bars
         run: |
