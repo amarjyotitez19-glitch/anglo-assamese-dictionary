@@ -1,0 +1,12 @@
+{
+  "version": "2.0.0",
+  "minApkVersion": "2.0.0",
+  "releasedAt": "2026-12-29",
+  "file": "app.html",
+  "changelog": [
+    "Multi-engine live online lookup (Google GTX + Free Dictionary + Wiktionary + MyMemory fallback)",
+    "Native CapacitorHttp bridge to prevent Android WebView CORS & network failures",
+    "Zero-reinstall GitHub/CDN OTA update engine with crash-safe auto rollback",
+    "Full Sentence Translator, AI Studio (Tutor, Grammar Fixer, Idiom Decoder, Word Compare), and Flashcard Quiz"
+  ]
+}

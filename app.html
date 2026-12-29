@@ -1,0 +1,1946 @@
+<!DOCTYPE html>
+<!-- ABHIDHAN_APP_MARKER -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#05070c" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#f2f4f8" media="(prefers-color-scheme: light)" />
+  <title>অভিধান AI Pro • Anglo-Assamese Intelligence</title>
+  <style>
+    :root {
+      --bg: #f1f4f9;
+      --mesh-1: rgba(37, 99, 235, 0.14);
+      --mesh-2: rgba(139, 92, 246, 0.13);
+      --glass: rgba(255, 255, 255, 0.72);
+      --glass-strong: rgba(255, 255, 255, 0.88);
+      --card: rgba(255, 255, 255, 0.84);
+      --subtle: rgba(15, 23, 42, 0.048);
+      --text: #0a0f1c;
+      --text-2: #526178;
+      --border: rgba(15, 23, 42, 0.085);
+      --highlight: rgba(255, 255, 255, 0.92);
+      --accent: #007aff;
+      --accent-2: #7c3aed;
+      --accent-soft: rgba(0, 122, 255, 0.12);
+      --ai-grad: linear-gradient(135deg, #2563eb 0%, #7c3aed 55%, #db2777 100%);
+      --ok: #16a34a;
+      --warn: #d97706;
+      --err: #dc2626;
+      --island-bg: #0b0f19;
+      --island-fg: #ffffff;
+      --shadow: 0 12px 32px -12px rgba(15, 23, 42, 0.12);
+      --radius-xl: 28px;
+      --radius-lg: 20px;
+      --radius-md: 15px;
+      --safe-top: env(safe-area-inset-top, 14px);
+      --safe-bottom: env(safe-area-inset-bottom, 14px);
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --font-scale: 1;
+    }
+
+    [data-theme="dark"] {
+      --bg: #05070c;
+      --mesh-1: rgba(56, 189, 248, 0.13);
+      --mesh-2: rgba(168, 85, 247, 0.16);
+      --glass: rgba(18, 22, 34, 0.70);
+      --glass-strong: rgba(22, 27, 42, 0.88);
+      --card: rgba(20, 25, 38, 0.78);
+      --subtle: rgba(255, 255, 255, 0.065);
+      --text: #f8fafc;
+      --text-2: #94a3b8;
+      --border: rgba(255, 255, 255, 0.095);
+      --highlight: rgba(255, 255, 255, 0.14);
+      --accent: #38bdf8;
+      --accent-2: #a78bfa;
+      --accent-soft: rgba(56, 189, 248, 0.16);
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #f87171;
+      --island-bg: #000000;
+      --island-fg: #f8fafc;
+      --shadow: 0 18px 42px -14px rgba(0, 0, 0, 0.65);
+    }
+
+    [data-palette="violet"] { --accent: #8b5cf6; --accent-soft: rgba(139, 92, 246, 0.16); }
+    [data-palette="emerald"] { --accent: #10b981; --accent-soft: rgba(16, 185, 129, 0.16); }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      height: 100%;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Noto Sans Bengali", "Segoe UI", Roboto, sans-serif;
+      font-size: calc(16px * var(--font-scale));
+      overscroll-behavior-y: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 12% 8%, var(--mesh-1), transparent 46%),
+        radial-gradient(circle at 88% 20%, var(--mesh-2), transparent 48%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .shell {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      max-width: 660px;
+      margin: 0 auto;
+    }
+
+    /* Dynamic Island */
+    .island-bar {
+      padding-top: calc(var(--safe-top) + 8px);
+      display: flex;
+      justify-content: center;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      pointer-events: none;
+    }
+
+    .island {
+      pointer-events: auto;
+      background: var(--island-bg);
+      color: var(--island-fg);
+      border-radius: 999px;
+      padding: 7px 16px;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      transition: all 0.35s var(--spring);
+      min-width: 158px;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .island.expanded { padding: 9px 22px; transform: scale(1.03); }
+
+    .dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 10px var(--ok);
+      flex-shrink: 0;
+    }
+    .dot.busy { background: #a855f7; box-shadow: 0 0 12px #a855f7; animation: pulse 0.9s infinite; }
+    .dot.warn { background: var(--warn); box-shadow: 0 0 10px var(--warn); }
+    .dot.err { background: var(--err); box-shadow: 0 0 10px var(--err); }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(0.8); opacity: 0.6; }
+      50% { transform: scale(1.3); opacity: 1; }
+    }
+
+    /* Header */
+    header {
+      padding: 10px 18px 10px;
+      position: relative;
+      z-index: 30;
+    }
+
+    .hdr-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .brand h1 {
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      background: var(--ai-grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand small {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--text-2);
+      font-weight: 600;
+    }
+
+    .hdr-actions { display: flex; gap: 7px; align-items: center; }
+
+    .pill {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--glass-strong);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: transform 0.16s var(--spring);
+    }
+    .pill:active { transform: scale(0.92); }
+    .pill.ota-alert { background: var(--ai-grad); color: #fff; border: none; }
+
+    /* Search Bar & Autocomplete */
+    .search-wrap { position: relative; }
+
+    .search-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--glass-strong);
+      backdrop-filter: blur(26px);
+      -webkit-backdrop-filter: blur(26px);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow), inset 0 1px 0 var(--highlight);
+      border-radius: 22px;
+      padding: 5px 7px 5px 15px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .search-bar:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow);
+    }
+
+    .search-bar input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 1rem;
+      font-weight: 500;
+      padding: 9px 0;
+      outline: none;
+    }
+    .search-bar input::placeholder { color: var(--text-2); }
+
+    .tool-btn {
+      width: 35px; height: 35px;
+      border-radius: 13px;
+      border: none;
+      background: var(--subtle);
+      color: var(--text);
+      font-size: 0.92rem;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.14s var(--spring);
+    }
+    .tool-btn:active { transform: scale(0.88); }
+
+    .go-btn {
+      height: 35px;
+      padding: 0 14px;
+      border-radius: 13px;
+      border: none;
+      background: var(--ai-grad);
+      color: #fff;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .go-btn:active { transform: scale(0.92); }
+
+    .suggest-box {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0; right: 0;
+      background: var(--glass-strong);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.22);
+      overflow: hidden;
+      z-index: 60;
+      display: none;
+    }
+    .suggest-box.open { display: block; }
+
+    .suggest-item {
+      padding: 11px 16px;
+      font-size: 0.93rem;
+      font-weight: 600;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .suggest-item:last-child { border-bottom: none; }
+    .suggest-item:active { background: var(--accent-soft); }
+
+    .chip-strip {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding: 9px 2px 2px;
+      scrollbar-width: none;
+    }
+    .chip-strip::-webkit-scrollbar { display: none; }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--glass);
+      color: var(--text-2);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .chip:active { background: var(--accent-soft); color: var(--accent); transform: scale(0.94); }
+
+    /* Main Scroll Canvas */
+    main {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      scroll-behavior: smooth;
+      padding: 6px 18px calc(106px + var(--safe-bottom));
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow), inset 0 1px 0 var(--highlight);
+      border-radius: var(--radius-xl);
+      padding: 19px;
+      margin-bottom: 15px;
+      animation: rise 0.34s var(--spring) both;
+    }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(12px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .card.ai-glow {
+      border-color: rgba(124, 58, 237, 0.3);
+      background: linear-gradient(180deg, rgba(124, 58, 237, 0.08), var(--card));
+    }
+
+    .row-between { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+
+    .word-h {
+      font-size: 1.6rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      word-break: break-word;
+    }
+
+    .sub-line { font-size: 0.85rem; color: var(--text-2); margin-top: 3px; }
+
+    .as-hero {
+      font-size: 1.46rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin: 13px 0 6px;
+      line-height: 1.42;
+      word-break: break-word;
+    }
+
+    .roman-line {
+      font-size: 0.84rem;
+      color: var(--text-2);
+      font-style: italic;
+      margin-bottom: 10px;
+    }
+
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      background: var(--accent-soft);
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .badge.ai { background: var(--ai-grad); color: #fff; }
+    .badge.ok { background: rgba(22, 163, 74, 0.14); color: var(--ok); }
+    .badge.warn { background: rgba(217, 119, 6, 0.16); color: var(--warn); }
+
+    .icon-row { display: flex; gap: 7px; flex-shrink: 0; }
+
+    .c-btn {
+      width: 38px; height: 38px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      color: var(--text);
+      font-size: 1rem;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: transform 0.15s var(--spring);
+    }
+    .c-btn:active { transform: scale(0.86); }
+
+    .sec-lbl {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-2);
+      margin: 14px 0 7px;
+    }
+
+    .box-list { display: flex; flex-direction: column; gap: 8px; list-style: none; }
+
+    .box-item {
+      background: var(--subtle);
+      border-radius: var(--radius-md);
+      padding: 11px 13px;
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+
+    .box-item small {
+      display: block;
+      margin-top: 4px;
+      color: var(--text-2);
+      font-style: italic;
+    }
+
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .tag {
+      padding: 5px 11px;
+      border-radius: 12px;
+      background: var(--subtle);
+      color: var(--text);
+      font-size: 0.81rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tag:active { background: var(--accent-soft); color: var(--accent); }
+
+    .btn-grad {
+      width: 100%;
+      margin-top: 12px;
+      border: none;
+      border-radius: 16px;
+      padding: 12px 16px;
+      background: var(--ai-grad);
+      color: #fff;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 22px -6px rgba(124, 58, 237, 0.48);
+      transition: transform 0.16s var(--spring);
+    }
+    .btn-grad:active { transform: scale(0.97); }
+
+    .btn-soft {
+      width: 100%;
+      margin-top: 10px;
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 11px 14px;
+      background: var(--subtle);
+      color: var(--text);
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-soft:active { transform: scale(0.97); }
+
+    .field, textarea.field {
+      width: 100%;
+      margin-top: 8px;
+      padding: 12px 14px;
+      border-radius: 15px;
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.94rem;
+      outline: none;
+      resize: vertical;
+    }
+    .field:focus { border-color: var(--accent); }
+
+    .seg {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--subtle);
+      padding: 4px;
+      border-radius: 14px;
+      gap: 4px;
+      margin-top: 8px;
+    }
+    .seg.four { grid-template-columns: repeat(4, 1fr); }
+    .seg.two { grid-template-columns: repeat(2, 1fr); }
+
+    .seg-b {
+      border: none;
+      background: transparent;
+      color: var(--text-2);
+      padding: 8px 4px;
+      border-radius: 11px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s var(--spring);
+    }
+    .seg-b.active {
+      background: var(--glass-strong);
+      color: var(--text);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    }
+
+    /* Chat Bubbles */
+    .chat-wrap { display: flex; flex-direction: column; gap: 10px; }
+    .bubble {
+      padding: 13px 15px;
+      border-radius: 19px;
+      font-size: 0.91rem;
+      line-height: 1.55;
+      max-width: 93%;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .bubble.user { align-self: flex-end; background: var(--accent); color: #fff; border-bottom-right-radius: 6px; }
+    .bubble.ai { align-self: flex-start; background: var(--card); border: 1px solid var(--border); border-bottom-left-radius: 6px; }
+
+    /* Quiz / Flashcard */
+    .quiz-opt {
+      width: 100%;
+      text-align: left;
+      padding: 13px 15px;
+      margin-top: 8px;
+      border-radius: 15px;
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      color: var(--text);
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .quiz-opt.correct { background: rgba(22, 163, 74, 0.22); border-color: var(--ok); color: var(--ok); }
+    .quiz-opt.wrong { background: rgba(220, 38, 38, 0.18); border-color: var(--err); color: var(--err); }
+
+    /* Diagnostics Grid */
+    .diag-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 12px;
+      background: var(--subtle);
+      border-radius: 12px;
+      margin-top: 7px;
+      font-size: 0.84rem;
+    }
+
+    /* Progress Bar */
+    .prog-track {
+      width: 100%; height: 7px;
+      background: var(--subtle);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+      display: none;
+    }
+    .prog-fill { height: 100%; width: 0%; background: var(--ai-grad); transition: width 0.2s; }
+
+    /* Assamese Virtual Keyboard */
+    .kb-drawer {
+      display: none;
+      background: var(--glass-strong);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      border-top: 1px solid var(--border);
+      padding: 10px 8px calc(92px + var(--safe-bottom));
+      max-height: 38vh;
+      overflow-y: auto;
+      z-index: 35;
+    }
+    .kb-drawer.open { display: block; }
+    .kb-grid { display: grid; grid-template-columns: repeat(9, 1fr); gap: 5px; }
+    .kb-key {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 0;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .kb-key:active { background: var(--accent); color: #fff; }
+
+    /* Floating Glass Bottom Dock (5 Tabs) */
+    nav.dock {
+      position: fixed;
+      bottom: calc(12px + var(--safe-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 28px);
+      max-width: 470px;
+      background: var(--glass-strong);
+      backdrop-filter: blur(30px);
+      -webkit-backdrop-filter: blur(30px);
+      border: 1px solid var(--border);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.24), inset 0 1px 0 var(--highlight);
+      border-radius: 30px;
+      padding: 5px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      z-index: 55;
+    }
+
+    .nav-b {
+      border: none;
+      background: transparent;
+      color: var(--text-2);
+      padding: 8px 2px;
+      border-radius: 23px;
+      font-size: 0.67rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+      transition: all 0.24s var(--spring);
+    }
+    .nav-b.active { background: var(--accent-soft); color: var(--accent); transform: translateY(-1px); }
+    .nav-ic { font-size: 1.12rem; }
+
+    /* Skeleton & Toast */
+    .skel {
+      height: 16px; border-radius: 9px; margin-bottom: 10px;
+      background: linear-gradient(90deg, var(--subtle) 25%, var(--border) 50%, var(--subtle) 75%);
+      background-size: 200% 100%;
+      animation: shim 1.1s infinite;
+    }
+    @keyframes shim { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+    .toast {
+      position: fixed;
+      top: calc(var(--safe-top) + 56px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-14px);
+      background: var(--island-bg);
+      color: var(--island-fg);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s var(--spring);
+      z-index: 80;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.3);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .empty { text-align: center; color: var(--text-2); padding: 30px 14px; font-size: 0.9rem; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <div class="toast" id="toast"></div>
+
+  <div class="shell">
+    <div class="island-bar">
+      <div class="island" id="island">
+        <span class="dot" id="islandDot"></span>
+        <span id="islandText">Online • Multi-Engine</span>
+      </div>
+    </div>
+
+    <header>
+      <div class="hdr-top">
+        <div class="brand">
+          <h1>অভিধান AI Pro</h1>
+          <small id="verBadge">v2.0.0 • Live Online + OTA</small>
+        </div>
+        <div class="hdr-actions">
+          <button class="pill" id="otaPill" style="display:none;">⬇ Update</button>
+          <button class="pill" id="themeBtn">◐ Auto</button>
+        </div>
+      </div>
+
+      <div class="search-wrap" id="searchBarArea">
+        <div class="search-bar">
+          <input id="searchInput" type="search" placeholder="Search English or অসমীয়া..." autocomplete="off" />
+          <button class="tool-btn" id="micBtn" title="Voice">🎙</button>
+          <button class="tool-btn" id="kbToggle" title="Assamese Keyboard">অ</button>
+          <button class="go-btn" id="searchBtn">Go</button>
+        </div>
+        <div class="suggest-box" id="suggestBox"></div>
+        <div class="chip-strip">
+          <button class="chip" data-q="Serendipity">✨ Serendipity</button>
+          <button class="chip" data-q="Resilience">Resilience</button>
+          <button class="chip" data-q="প্ৰকৃতি">প্ৰকৃতি</button>
+          <button class="chip" data-q="অভিযান">অভিযান</button>
+          <button class="chip" data-q="Ephemeral">Ephemeral</button>
+          <button class="chip" data-q="ব্ৰহ্মপুত্ৰ">ব্ৰহ্মপুত্ৰ</button>
+        </div>
+      </div>
+    </header>
+
+    <main id="mainView"></main>
+
+    <div class="kb-drawer" id="kbDrawer">
+      <div class="kb-grid" id="kbGrid"></div>
+    </div>
+
+    <nav class="dock">
+      <button class="nav-b active" data-tab="lookup"><span class="nav-ic">🔍</span>Lookup</button>
+      <button class="nav-b" data-tab="translate"><span class="nav-ic">⇄</span>Translate</button>
+      <button class="nav-b" data-tab="ai"><span class="nav-ic">✦</span>AI Studio</button>
+      <button class="nav-b" data-tab="study"><span class="nav-ic">★</span>Vault</button>
+      <button class="nav-b" data-tab="settings"><span class="nav-ic">⚙</span>System</button>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      // Mark OTA boot as healthy immediately
+      localStorage.removeItem("abhidhan_ota_boot_guard");
+
+      const APP_VERSION = "2.0.0";
+      const BOOT_INFO = window.__ABHIDHAN_BOOT__ || { apkVersion: APP_VERSION, defaultRepo: "__GITHUB_REPO__", source: "bundled", activeVersion: APP_VERSION };
+      const EFFECTIVE_VERSION = BOOT_INFO.activeVersion || APP_VERSION;
+
+      // Curated Word of the Day pool
+      const WOTD_POOL = [
+        { en: "Resilience", as: "স্থিতিস্থাপকতা, সহনশীলতা", ipa: "/rɪˈzɪl.jəns/", def: "The capacity to recover quickly from difficulties." },
+        { en: "Serendipity", as: "সৌভাগ্যজনক আকস্মিক প্ৰাপ্তি", ipa: "/ˌser.ənˈdɪp.ə.ti/", def: "The occurrence of finding valuable things unexpectedly." },
+        { en: "Eloquence", as: "বাগ্মিতা, সুবক্তৃত্ব", ipa: "/ˈel.ə.kwəns/", def: "Fluent or persuasive speaking or writing." },
+        { en: "Altruism", as: "পৰোপকাৰিতা, নিঃস্বাৰ্থ সেৱা", ipa: "/ˈæl.tru.ɪ.zəm/", def: "Disinterested and selfless concern for the well-being of others." },
+        { en: "Equanimity", as: "সমতা, মানসিক স্থিৰতা", ipa: "/ˌek.wəˈnɪm.ə.ti/", def: "Mental calmness and composure, especially in difficult situations." },
+        { en: "Ubiquitous", as: "সৰ্বব্যাপী", ipa: "/juːˈbɪk.wɪ.təs/", def: "Present, appearing, or found everywhere." },
+        { en: "Perseverance", as: "অধ্যৱসায়, নিৰন্তৰ প্ৰচেষ্টা", ipa: "/ˌpɜː.sɪˈvɪə.rəns/", def: "Persistence in doing something despite difficulty or delay." }
+      ];
+
+      // --- State ---
+      let activeTab = "lookup";
+      let aiMode = "chat"; // chat | grammar | idiom | compare
+      let studyMode = "saved"; // saved | quiz
+      let transDir = "en|as";
+      let currentEntry = null;
+      let latestOtaMeta = null;
+      let speechRate = Number(localStorage.getItem("speech_rate") || "1");
+
+      let bookmarks = JSON.parse(localStorage.getItem("abhidhan_saved") || "[]");
+      let recents = JSON.parse(localStorage.getItem("abhidhan_recents") || "[]");
+      let lookupCache = JSON.parse(localStorage.getItem("abhidhan_cache") || "{}");
+      let chatLog = JSON.parse(localStorage.getItem("abhidhan_chat") || "[]");
+      let quizState = { score: 0, streak: 0, total: 0, current: null, answered: false };
+
+      const mainView = document.getElementById("mainView");
+      const searchInput = document.getElementById("searchInput");
+      const suggestBox = document.getElementById("suggestBox");
+      const island = document.getElementById("island");
+      const islandDot = document.getElementById("islandDot");
+      const islandText = document.getElementById("islandText");
+      const verBadge = document.getElementById("verBadge");
+      const otaPill = document.getElementById("otaPill");
+
+      verBadge.textContent = `v${EFFECTIVE_VERSION} • ${BOOT_INFO.source === "ota" ? "OTA Live" : "APK"}`;
+
+      function haptic(ms = 10) {
+        if (navigator.vibrate) try { navigator.vibrate(ms); } catch {}
+      }
+
+      function toast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(el._t);
+        el._t = setTimeout(() => el.classList.remove("show"), 2600);
+      }
+
+      function setIsland(text, state = "ok") {
+        islandText.textContent = text;
+        islandDot.className = "dot" + (state === "busy" ? " busy" : state === "warn" ? " warn" : state === "err" ? " err" : "");
+        island.classList.toggle("expanded", state === "busy");
+      }
+
+      function esc(s = "") {
+        return String(s).replace(/[&<>"']/g, (m) => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        }[m]));
+      }
+
+      // --- Theme & Visual Customization ---
+      const mqDark = window.matchMedia("(prefers-color-scheme: dark)");
+
+      function applyTheme(mode) {
+        localStorage.setItem("theme_mode", mode);
+        const dark = mode === "dark" || (mode === "auto" && mqDark.matches);
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+        document.getElementById("themeBtn").textContent = mode === "auto" ? "◐ Auto" : dark ? "☾ Dark" : "☀ Light";
+      }
+
+      function applyPalette(p) {
+        localStorage.setItem("accent_palette", p);
+        if (p === "ocean") delete document.documentElement.dataset.palette;
+        else document.documentElement.dataset.palette = p;
+      }
+
+      function applyFontScale(sc) {
+        localStorage.setItem("font_scale", sc);
+        document.documentElement.style.setProperty("--font-scale", sc);
+      }
+
+      mqDark.addEventListener("change", () => {
+        if ((localStorage.getItem("theme_mode") || "auto") === "auto") applyTheme("auto");
+      });
+
+      document.getElementById("themeBtn").onclick = () => {
+        haptic();
+        const order = ["auto", "dark", "light"];
+        const curr = localStorage.getItem("theme_mode") || "auto";
+        applyTheme(order[(order.indexOf(curr) + 1) % order.length]);
+      };
+
+      // --- Robust Fetch with Timeout (Works natively via CapacitorHttp on Android) ---
+      async function fetchJSON(url, options = {}, timeoutMs = 10000) {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+        try {
+          const res = await fetch(url, { ...options, signal: ctrl.signal });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          return await res.json();
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      async function fetchText(url, timeoutMs = 15000) {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+        try {
+          const res = await fetch(url, { cache: "no-store", signal: ctrl.signal });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          return await res.text();
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      // --- Multi-Engine Live Online APIs ---
+      // Engine 1: Google Translate GTX (Zero-key, supports dj=1 rich JSON: translations, dict by POS, romanization)
+      async function googleGtxTranslate(text, sl, tl) {
+        const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${encodeURIComponent(sl)}&tl=${encodeURIComponent(tl)}&dt=t&dt=bd&dt=rm&dj=1&q=${encodeURIComponent(text)}`;
+        const data = await fetchJSON(url, {}, 9000);
+        const sentences = data.sentences || [];
+        const trans = sentences.map((s) => s.trans || "").join("").trim();
+        const translit = sentences.map((s) => s.translit || "").filter(Boolean).join(" ").trim();
+        const srcTranslit = sentences.map((s) => s.src_translit || "").filter(Boolean).join(" ").trim();
+        const dictGroups = (data.dict || []).map((g) => ({
+          pos: g.pos || "term",
+          terms: (g.terms || []).slice(0, 8),
+          entries: (g.entry || []).slice(0, 5).map((e) => ({
+            word: e.word,
+            rev: (e.reverse_translation || []).slice(0, 4)
+          }))
+        }));
+        return { trans, translit, srcTranslit, dictGroups, provider: "Google GTX" };
+      }
+
+      // Engine 2: MyMemory Fallback Translator
+      async function myMemoryTranslate(text, sl, tl) {
+        const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${sl}|${tl}`;
+        const data = await fetchJSON(url, {}, 9000);
+        const trans = (data?.responseData?.translatedText || "").trim();
+        if (!trans || trans.includes("MYMEMORY WARNING")) throw new Error("MyMemory quota");
+        const extras = (data.matches || []).map((m) => m.translation).filter((t) => t && t !== trans).slice(0, 4);
+        return {
+          trans,
+          translit: "",
+          srcTranslit: "",
+          dictGroups: extras.length ? [{ pos: "alternatives", terms: extras, entries: [] }] : [],
+          provider: "MyMemory"
+        };
+      }
+
+      async function liveTranslate(text, sl, tl) {
+        try {
+          return await googleGtxTranslate(text, sl, tl);
+        } catch (e1) {
+          return await myMemoryTranslate(text, sl, tl);
+        }
+      }
+
+      // Engine 3: Free Dictionary API (IPA, MP3 Audio, Definitions, Examples, Synonyms/Antonyms)
+      async function fetchFreeDict(word) {
+        try {
+          const arr = await fetchJSON(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`, {}, 7000);
+          if (!Array.isArray(arr) || !arr[0]) return null;
+          const d = arr[0];
+          let ipa = d.phonetic || "";
+          let audio = "";
+          for (const p of (d.phonetics || [])) {
+            if (!ipa && p.text) ipa = p.text;
+            if (!audio && p.audio) audio = p.audio;
+          }
+          const meanings = (d.meanings || []).slice(0, 4).map((m) => ({
+            pos: m.partOfSpeech,
+            defs: (m.definitions || []).slice(0, 3).map((x) => ({ text: x.definition, example: x.example || "" })),
+            syns: (m.synonyms || []).slice(0, 7),
+            ants: (m.antonyms || []).slice(0, 7)
+          }));
+          return { word: d.word, ipa, audio, meanings, source: "FreeDict" };
+        } catch {
+          return null;
+        }
+      }
+
+      // Engine 4: English Wiktionary REST API Fallback (handles rare, scientific, medical & Assamese loanwords)
+      async function fetchWiktionaryEn(word) {
+        try {
+          const data = await fetchJSON(`https://en.wiktionary.org/api/rest_v1/page/definition/${encodeURIComponent(word)}`, {}, 7000);
+          const blocks = data.en || Object.values(data)[0] || [];
+          if (!blocks.length) return null;
+          const stripHtml = (h) => String(h || "").replace(/<[^>]+>/g, "").trim();
+          const meanings = blocks.slice(0, 3).map((b) => ({
+            pos: b.partOfSpeech || "entry",
+            defs: (b.definitions || []).slice(0, 3).map((d) => ({
+              text: stripHtml(d.definition),
+              example: stripHtml(d.examples?.[0] || "")
+            })).filter((d) => d.text),
+            syns: [],
+            ants: []
+          })).filter((m) => m.defs.length);
+          if (!meanings.length) return null;
+          return { word, ipa: "", audio: "", meanings, source: "Wiktionary" };
+        } catch {
+          return null;
+        }
+      }
+
+      // --- Gemini AI Engine ---
+      function getGeminiKey() { return (localStorage.getItem("gemini_api_key") || "").trim(); }
+      function getGeminiModel() { return localStorage.getItem("gemini_model") || "gemini-2.5-flash"; }
+
+      async function callGemini(prompt, expectJSON = false) {
+        const key = getGeminiKey();
+        if (!key) throw new Error("NO_KEY");
+        const models = [getGeminiModel(), "gemini-2.0-flash"].filter((v, i, a) => a.indexOf(v) === i);
+        let lastErr = null;
+        for (const model of models) {
+          try {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`;
+            const body = {
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: expectJSON ? { responseMimeType: "application/json" } : {}
+            };
+            const data = await fetchJSON(url, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(body)
+            }, 22000);
+            const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+            if (!raw) throw new Error("Empty AI response");
+            return expectJSON ? JSON.parse(raw) : raw;
+          } catch (e) {
+            lastErr = e;
+          }
+        }
+        throw lastErr || new Error("Gemini request failed");
+      }
+
+      // --- Audio Pronunciation ---
+      function playPronunciation(audioUrl, text) {
+        haptic();
+        if (audioUrl) {
+          const a = new Audio(audioUrl);
+          a.playbackRate = speechRate;
+          a.play().catch(() => speakTTS(text));
+        } else {
+          speakTTS(text);
+        }
+      }
+
+      function speakTTS(text) {
+        if ("speechSynthesis" in window && text) {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = "en-US";
+          u.rate = speechRate;
+          window.speechSynthesis.speak(u);
+        } else {
+          toast("Speech playback unavailable on this device");
+        }
+      }
+
+      // --- Live Autocomplete Suggestions ---
+      let sugTimer = null;
+      searchInput.addEventListener("input", () => {
+        const q = searchInput.value.trim();
+        clearTimeout(sugTimer);
+        if (q.length < 2) { suggestBox.classList.remove("open"); return; }
+        sugTimer = setTimeout(async () => {
+          try {
+            const isAs = /[\u0980-\u09FF]/.test(q);
+            let items = [];
+            if (isAs) {
+              const res = await fetchJSON(`https://as.wiktionary.org/w/api.php?action=opensearch&search=${encodeURIComponent(q)}&limit=6&origin=*`, {}, 4000);
+              items = Array.isArray(res[1]) ? res[1] : [];
+            } else {
+              const res = await fetchJSON(`https://api.datamuse.com/sug?s=${encodeURIComponent(q)}&max=6`, {}, 4000);
+              items = (res || []).map((x) => x.word);
+            }
+            if (!items.length || document.activeElement !== searchInput) {
+              suggestBox.classList.remove("open");
+              return;
+            }
+            suggestBox.innerHTML = items.map((w) => `<div class="suggest-item" data-s="${esc(w)}"><span>${esc(w)}</span><span style="opacity:.45">↗</span></div>`).join("");
+            suggestBox.classList.add("open");
+            suggestBox.querySelectorAll(".suggest-item").forEach((el) => {
+              el.onclick = () => {
+                suggestBox.classList.remove("open");
+                lookupWord(el.dataset.s);
+              };
+            });
+          } catch {
+            suggestBox.classList.remove("open");
+          }
+        }, 220);
+      });
+
+      document.addEventListener("click", (e) => {
+        if (!e.target.closest(".search-wrap")) suggestBox.classList.remove("open");
+      });
+
+      // --- Core Lookup Pipeline ---
+      async function lookupWord(raw) {
+        const q = String(raw || "").trim();
+        if (!q) return;
+        haptic();
+        suggestBox.classList.remove("open");
+        if (activeTab !== "lookup") setTab("lookup", false);
+        searchInput.value = q;
+        setIsland(`Searching "${q.slice(0, 15)}"...`, "busy");
+
+        mainView.innerHTML = `
+          <div class="card">
+            <div class="skel" style="width:52%;height:26px;"></div>
+            <div class="skel" style="width:32%;"></div>
+            <div class="skel" style="width:86%;height:22px;margin-top:14px;"></div>
+            <div class="skel" style="width:100%;height:58px;"></div>
+          </div>
+        `;
+
+        const cacheKey = q.toLowerCase();
+        try {
+          const isAs = /[\u0980-\u09FF]/.test(q);
+          const tr = await liveTranslate(q, isAs ? "as" : "en", isAs ? "en" : "as");
+
+          const enCandidate = isAs ? (tr.trans || q) : q;
+          const asDisplay = isAs ? q : (tr.trans || "");
+          const romanAs = isAs ? tr.srcTranslit : tr.translit;
+
+          const enHead = enCandidate.split(/[\s,;\/]+/)[0].replace(/[^a-zA-Z'-]/g, "");
+          let dict = null;
+          if (enHead && enHead.length <= 32) {
+            dict = (await fetchFreeDict(enHead)) || (await fetchWiktionaryEn(enHead));
+          }
+
+          currentEntry = {
+            query: q,
+            en: dict?.word || enCandidate,
+            as: asDisplay,
+            roman: romanAs,
+            ipa: dict?.ipa || "",
+            audio: dict?.audio || "",
+            dictGroups: tr.dictGroups || [],
+            meanings: dict?.meanings || [],
+            provider: [tr.provider, dict?.source].filter(Boolean).join(" + "),
+            ai: null,
+            ts: Date.now()
+          };
+
+          // Cache locally for instant recall & offline fallback
+          lookupCache[cacheKey] = currentEntry;
+          const keys = Object.keys(lookupCache);
+          if (keys.length > 150) delete lookupCache[keys[0]];
+          localStorage.setItem("abhidhan_cache", JSON.stringify(lookupCache));
+
+          recents = [q, ...recents.filter((x) => x.toLowerCase() !== cacheKey)].slice(0, 14);
+          localStorage.setItem("abhidhan_recents", JSON.stringify(recents));
+
+          renderLookupCard(currentEntry);
+          setIsland(`Live • ${currentEntry.provider}`, "ok");
+
+          if (getGeminiKey() && localStorage.getItem("auto_ai") === "true") {
+            runAIDeepExplain();
+          }
+        } catch (err) {
+          if (lookupCache[cacheKey]) {
+            currentEntry = lookupCache[cacheKey];
+            renderLookupCard(currentEntry, true);
+            setIsland("Loaded from Local Cache", "warn");
+            toast("Offline: showing cached lookup");
+          } else {
+            setIsland("Network Unavailable", "err");
+            mainView.innerHTML = `
+              <div class="card empty">
+                <strong>Could not reach live dictionary servers</strong><br/>
+                <small style="display:block;margin-top:6px;">${esc(err.message)}</small>
+                <button class="btn-soft" id="retryBtn">Retry Lookup</button>
+                <button class="btn-soft" id="diagJumpBtn">Run Network Diagnostics</button>
+              </div>
+            `;
+            document.getElementById("retryBtn").onclick = () => lookupWord(q);
+            document.getElementById("diagJumpBtn").onclick = () => setTab("settings");
+          }
+        }
+      }
+
+      function renderLookupCard(e, fromCache = false) {
+        const saved = bookmarks.some((b) => b.en.toLowerCase() === e.en.toLowerCase());
+        const syns = [...new Set(e.meanings.flatMap((m) => m.syns || []))].slice(0, 9);
+        const ants = [...new Set(e.meanings.flatMap((m) => m.ants || []))].slice(0, 9);
+
+        mainView.innerHTML = `
+          <article class="card">
+            <div class="row-between">
+              <div>
+                <div class="word-h">${esc(e.en)}</div>
+                ${e.ipa ? `<div class="sub-line">${esc(e.ipa)}</div>` : ""}
+                <div class="badges">
+                  ${fromCache ? `<span class="badge warn">Cached</span>` : `<span class="badge ok">${esc(e.provider || "Live")}</span>`}
+                  ${e.meanings.map((m) => `<span class="badge">${esc(m.pos)}</span>`).join("")}
+                </div>
+              </div>
+              <div class="icon-row">
+                <button class="c-btn" id="speakBtn" title="Pronounce">🔊</button>
+                <button class="c-btn" id="copyBtn" title="Copy">⧉</button>
+                <button class="c-btn" id="saveBtn" title="Save" style="color:${saved ? "#f59e0b" : "var(--text)"}">★</button>
+              </div>
+            </div>
+
+            <div class="as-hero">${esc(e.as || "—")}</div>
+            ${e.roman ? `<div class="roman-line">Pronunciation: ${esc(e.roman)}</div>` : ""}
+
+            ${e.dictGroups?.length ? `
+              <div class="sec-lbl">Bilingual Meanings</div>
+              <ul class="box-list">
+                ${e.dictGroups.map((g) => `
+                  <li class="box-item">
+                    <strong style="color:var(--accent);text-transform:capitalize;">${esc(g.pos)}:</strong>
+                    ${esc(g.terms.join(", "))}
+                  </li>
+                `).join("")}
+              </ul>` : ""}
+
+            ${e.meanings.map((m) => `
+              <div class="sec-lbl">${esc(m.pos)} Definitions</div>
+              <ul class="box-list">
+                ${m.defs.map((d) => `
+                  <li class="box-item">
+                    ${esc(d.text)}
+                    ${d.example ? `<small>“${esc(d.example)}”</small>` : ""}
+                  </li>
+                `).join("")}
+              </ul>
+            `).join("")}
+
+            ${syns.length ? `
+              <div class="sec-lbl">Synonyms</div>
+              <div class="tags">${syns.map((s) => `<span class="tag" data-jump="${esc(s)}">${esc(s)}</span>`).join("")}</div>` : ""}
+
+            ${ants.length ? `
+              <div class="sec-lbl">Antonyms</div>
+              <div class="tags">${ants.map((a) => `<span class="tag" data-jump="${esc(a)}">${esc(a)}</span>`).join("")}</div>` : ""}
+
+            <button class="btn-grad" id="aiDeepBtn">✦ AI Deep Analysis (Nuance, Idioms & Assamese Examples)</button>
+          </article>
+          <div id="aiSlot"></div>
+        `;
+
+        document.getElementById("speakBtn").onclick = () => playPronunciation(e.audio, e.en);
+        document.getElementById("copyBtn").onclick = () => {
+          const txt = `${e.en} (${e.ipa || ""}) — ${e.as}`;
+          navigator.clipboard?.writeText(txt).then(() => toast("Copied to clipboard")).catch(() => toast(txt));
+        };
+        document.getElementById("saveBtn").onclick = (ev) => {
+          haptic();
+          const idx = bookmarks.findIndex((b) => b.en.toLowerCase() === e.en.toLowerCase());
+          if (idx >= 0) {
+            bookmarks.splice(idx, 1);
+            ev.target.style.color = "var(--text)";
+            toast("Removed from Vault");
+          } else {
+            bookmarks.unshift({
+              en: e.en, as: e.as, ipa: e.ipa,
+              def: e.meanings[0]?.defs[0]?.text || e.dictGroups?.[0]?.terms?.join(", ") || ""
+            });
+            ev.target.style.color = "#f59e0b";
+            toast("Saved to Vault & Quiz");
+          }
+          localStorage.setItem("abhidhan_saved", JSON.stringify(bookmarks));
+        };
+
+        mainView.querySelectorAll("[data-jump]").forEach((el) => {
+          el.onclick = () => lookupWord(el.dataset.jump);
+        });
+        document.getElementById("aiDeepBtn").onclick = runAIDeepExplain;
+        if (e.ai) renderAICard(e.ai);
+      }
+
+      async function runAIDeepExplain() {
+        if (!currentEntry) return;
+        const slot = document.getElementById("aiSlot");
+        if (!getGeminiKey()) {
+          slot.innerHTML = `
+            <div class="card ai-glow">
+              <span class="badge ai">✦ Gemini AI</span>
+              <p style="font-size:0.9rem;margin-top:10px;line-height:1.5;">
+                Add your free <strong>Gemini API Key</strong> in <strong>System</strong> to unlock authentic Assamese nuance breakdowns, collocations, idioms, etymology, and bilingual example sentences.
+              </p>
+              <button class="btn-grad" id="goAiSet">Configure Free Gemini Key</button>
+            </div>
+          `;
+          document.getElementById("goAiSet").onclick = () => setTab("settings");
+          return;
+        }
+
+        setIsland("Gemini AI Analyzing...", "busy");
+        slot.innerHTML = `<div class="card ai-glow"><div class="skel" style="width:45%"></div><div class="skel" style="width:100%"></div><div class="skel" style="width:82%"></div></div>`;
+
+        try {
+          const prompt = `You are a master English-Assamese lexicographer. Always use authentic Assamese script (use ৰ and ৱ, never Bengali র).
+Analyze: "${currentEntry.en}" (Assamese: "${currentEntry.as}").
+Return ONLY valid JSON with these exact keys:
+{
+  "assamese_natural": "Most natural Assamese meaning(s)",
+  "register_nuance": "Tone, formality, and exact usage guidance",
+  "etymology": "Concise word origin",
+  "collocations": ["common phrase 1", "common phrase 2", "common phrase 3"],
+  "examples": [
+    {"en": "Daily conversational sentence", "as": "Natural Assamese translation"},
+    {"en": "Formal or literary sentence", "as": "Natural Assamese translation"}
+  ],
+  "memory_hook": "Quick vivid trick to remember this word"
+}`;
+          const ai = await callGemini(prompt, true);
+          currentEntry.ai = ai;
+          renderAICard(ai);
+          setIsland("Live • Gemini AI Ready", "ok");
+        } catch (err) {
+          setIsland("AI Request Failed", "err");
+          slot.innerHTML = `<div class="card ai-glow">AI Error: ${esc(err.message)}</div>`;
+        }
+      }
+
+      function renderAICard(ai) {
+        const slot = document.getElementById("aiSlot");
+        if (!slot) return;
+        slot.innerHTML = `
+          <section class="card ai-glow">
+            <span class="badge ai">✦ AI Deep Analysis</span>
+            <div class="as-hero" style="font-size:1.25rem;margin-top:10px;">${esc(ai.assamese_natural)}</div>
+            <div class="box-item" style="margin-top:8px;"><strong>Nuance & Register:</strong> ${esc(ai.register_nuance)}</div>
+            ${ai.etymology ? `<div class="box-item" style="margin-top:8px;"><strong>Etymology:</strong> ${esc(ai.etymology)}</div>` : ""}
+            ${ai.collocations?.length ? `
+              <div class="sec-lbl">Common Collocations</div>
+              <div class="tags">${ai.collocations.map((c) => `<span class="tag">${esc(c)}</span>`).join("")}</div>` : ""}
+            ${ai.examples?.length ? `
+              <div class="sec-lbl">Bilingual Examples</div>
+              <ul class="box-list">
+                ${ai.examples.map((ex) => `
+                  <li class="box-item">
+                    <div>“${esc(ex.en)}”</div>
+                    <div style="margin-top:5px;color:var(--accent);font-weight:700;">“${esc(ex.as)}”</div>
+                  </li>
+                `).join("")}
+              </ul>` : ""}
+            ${ai.memory_hook ? `<div class="box-item" style="margin-top:10px;"><strong>Memory Hook:</strong> ${esc(ai.memory_hook)}</div>` : ""}
+          </section>
+        `;
+      }
+
+      // --- Tab 1: Home / Lookup ---
+      function renderLookupTab() {
+        if (currentEntry) { renderLookupCard(currentEntry); return; }
+        const dayIdx = Math.floor(Date.now() / 86400000) % WOTD_POOL.length;
+        const wotd = WOTD_POOL[dayIdx];
+        mainView.innerHTML = `
+          <div class="card ai-glow" style="cursor:pointer;" id="wotdCard">
+            <div class="row-between">
+              <span class="badge ai">✦ Word of the Day</span>
+              <span style="font-size:0.78rem;color:var(--text-2);font-weight:600;">Tap to explore ↗</span>
+            </div>
+            <div class="word-h" style="font-size:1.45rem;margin-top:10px;">${esc(wotd.en)}</div>
+            <div class="sub-line">${esc(wotd.ipa)}</div>
+            <div class="as-hero" style="font-size:1.22rem;margin:8px 0 4px;">${esc(wotd.as)}</div>
+            <div style="font-size:0.88rem;color:var(--text-2);line-height:1.45;">${esc(wotd.def)}</div>
+          </div>
+
+          ${recents.length ? `
+            <div class="card">
+              <div class="sec-lbl" style="margin-top:0;">Recent Lookups</div>
+              <div class="tags">
+                ${recents.map((w) => `<span class="tag" data-jump="${esc(w)}">${esc(w)}</span>`).join("")}
+              </div>
+            </div>` : ""}
+
+          <div class="card">
+            <div class="sec-lbl" style="margin-top:0;">Quick Pro Tools</div>
+            <div class="box-list">
+              <div class="box-item" style="cursor:pointer;" id="goTr"><strong>⇄ Live Paragraph Translator</strong><small>Translate full English or Assamese sentences with pronunciation</small></div>
+              <div class="box-item" style="cursor:pointer;" id="goAi"><strong>✦ AI Language Studio</strong><small>Grammar fixer, Assamese proverbs, word comparison & tutor</small></div>
+              <div class="box-item" style="cursor:pointer;" id="goQz"><strong>★ Flashcard Quiz</strong><small>Practice saved & cached vocabulary offline or online</small></div>
+            </div>
+          </div>
+        `;
+        document.getElementById("wotdCard").onclick = () => lookupWord(wotd.en);
+        document.getElementById("goTr").onclick = () => setTab("translate");
+        document.getElementById("goAi").onclick = () => setTab("ai");
+        document.getElementById("goQz").onclick = () => { studyMode = "quiz"; setTab("study"); };
+        mainView.querySelectorAll("[data-jump]").forEach((el) => {
+          el.onclick = () => lookupWord(el.dataset.jump);
+        });
+      }
+
+      // --- Tab 2: Live Sentence / Paragraph Translator ---
+      function renderTranslateTab() {
+        const [sl, tl] = transDir.split("|");
+        const fromLabel = sl === "en" ? "English" : "অসমীয়া (Assamese)";
+        const toLabel = tl === "as" ? "অসমীয়া (Assamese)" : "English";
+
+        mainView.innerHTML = `
+          <div class="card">
+            <div class="row-between" style="align-items:center;">
+              <span class="badge">${fromLabel}</span>
+              <button class="pill" id="swapDirBtn">⇄ Swap</button>
+              <span class="badge ai">${toLabel}</span>
+            </div>
+            <textarea id="trInput" class="field" rows="4" placeholder="Type or paste a sentence or paragraph in ${fromLabel}..."></textarea>
+            <div style="display:flex;gap:8px;margin-top:10px;">
+              <button class="btn-grad" id="runTrBtn" style="margin-top:0;">Translate Live</button>
+              <button class="btn-soft" id="aiPolishBtn" style="margin-top:0;width:auto;white-space:nowrap;">✦ AI Polish</button>
+            </div>
+          </div>
+          <div id="trOutput"></div>
+        `;
+
+        document.getElementById("swapDirBtn").onclick = () => {
+          haptic();
+          transDir = transDir === "en|as" ? "as|en" : "en|as";
+          renderTranslateTab();
+        };
+
+        document.getElementById("runTrBtn").onclick = async () => {
+          const text = document.getElementById("trInput").value.trim();
+          if (!text) return;
+          const out = document.getElementById("trOutput");
+          setIsland("Translating...", "busy");
+          out.innerHTML = `<div class="card"><div class="skel" style="width:70%"></div><div class="skel" style="width:95%"></div></div>`;
+          try {
+            const res = await liveTranslate(text, sl, tl);
+            setIsland(`Translated • ${res.provider}`, "ok");
+            out.innerHTML = `
+              <div class="card">
+                <div class="row-between">
+                  <span class="badge ok">${esc(res.provider)}</span>
+                  <div class="icon-row">
+                    ${tl === "en" ? `<button class="c-btn" id="trSpeak">🔊</button>` : ""}
+                    <button class="c-btn" id="trCopy">⧉</button>
+                  </div>
+                </div>
+                <div class="as-hero" style="font-size:1.25rem;margin-top:12px;">${esc(res.trans)}</div>
+                ${res.translit ? `<div class="roman-line">${esc(res.translit)}</div>` : ""}
+              </div>
+            `;
+            document.getElementById("trCopy").onclick = () => navigator.clipboard?.writeText(res.trans).then(() => toast("Translation copied"));
+            const sp = document.getElementById("trSpeak");
+            if (sp) sp.onclick = () => speakTTS(res.trans);
+          } catch (err) {
+            setIsland("Translate Failed", "err");
+            out.innerHTML = `<div class="card empty">Translation failed: ${esc(err.message)}</div>`;
+          }
+        };
+
+        document.getElementById("aiPolishBtn").onclick = async () => {
+          const text = document.getElementById("trInput").value.trim();
+          if (!text) return;
+          if (!getGeminiKey()) { toast("Add free Gemini API key in System tab"); setTab("settings"); return; }
+          const out = document.getElementById("trOutput");
+          setIsland("AI Translating...", "busy");
+          out.innerHTML = `<div class="card ai-glow"><div class="skel" style="width:60%"></div><div class="skel" style="width:100%"></div></div>`;
+          try {
+            const prompt = `Translate this text from ${fromLabel} to ${toLabel}. Always use authentic Assamese script (ৰ and ৱ).
+Provide:
+1) Natural everyday translation
+2) Formal / literary translation
+3) Brief grammar or tone note.
+
+Text: "${text}"`;
+            const reply = await callGemini(prompt, false);
+            setIsland("AI Translation Ready", "ok");
+            out.innerHTML = `<div class="card ai-glow"><span class="badge ai">✦ Gemini Natural Translation</span><div style="margin-top:10px;white-space:pre-wrap;line-height:1.55;font-size:0.93rem;">${esc(reply)}</div></div>`;
+          } catch (err) {
+            setIsland("AI Error", "err");
+            out.innerHTML = `<div class="card ai-glow">AI error: ${esc(err.message)}</div>`;
+          }
+        };
+      }
+
+      // --- Tab 3: AI Language Studio ---
+      function renderAITab() {
+        const prompts = {
+          chat: { ph: "Ask anything in English or অসমীয়া...", hint: "Try: “Explain the difference between ‘since’ and ‘for’ in Assamese”" },
+          grammar: { ph: "Paste an English sentence to fix & explain...", hint: "Fixes grammar errors and explains the rule in Assamese + English." },
+          idiom: { ph: "Enter an English idiom or Assamese ফকৰা-যোজনা...", hint: "Try: “Blessing in disguise” or “অধিক মাছত বগলী কণা”" },
+          compare: { ph: "Enter two words (e.g. Affect vs Effect)...", hint: "Side-by-side nuance breakdown with Assamese meanings." }
+        };
+        const cfg = prompts[aiMode];
+
+        mainView.innerHTML = `
+          <div class="card ai-glow">
+            <span class="badge ai">✦ AI Language Studio</span>
+            <div class="seg four">
+              <button class="seg-b ${aiMode === "chat" ? "active" : ""}" data-am="chat">Tutor</button>
+              <button class="seg-b ${aiMode === "grammar" ? "active" : ""}" data-am="grammar">Grammar</button>
+              <button class="seg-b ${aiMode === "idiom" ? "active" : ""}" data-am="idiom">Idioms</button>
+              <button class="seg-b ${aiMode === "compare" ? "active" : ""}" data-am="compare">Compare</button>
+            </div>
+            <p style="font-size:0.82rem;color:var(--text-2);margin-top:9px;">${cfg.hint}</p>
+            <div style="display:flex;gap:8px;margin-top:10px;">
+              <input id="aiInput" class="field" style="margin-top:0;" placeholder="${cfg.ph}" />
+              <button class="go-btn" id="aiSend" style="height:auto;padding:0 16px;">Ask</button>
+            </div>
+          </div>
+          <div class="chat-wrap" id="aiFeed">
+            ${chatLog.length ? chatLog.map((m) => `<div class="bubble ${m.role}">${esc(m.text)}</div>`).join("") : `<div class="empty">Your AI Studio responses appear here.</div>`}
+          </div>
+          ${chatLog.length ? `<button class="btn-soft" id="clearChatBtn">Clear Conversation</button>` : ""}
+        `;
+
+        mainView.querySelectorAll("[data-am]").forEach((b) => {
+          b.onclick = () => { aiMode = b.dataset.am; renderAITab(); };
+        });
+
+        const send = async () => {
+          const inp = document.getElementById("aiInput");
+          const msg = inp.value.trim();
+          if (!msg) return;
+          if (!getGeminiKey()) { toast("Add your free Gemini API key in System"); setTab("settings"); return; }
+          inp.value = "";
+          chatLog.push({ role: "user", text: `[${aiMode.toUpperCase()}] ${msg}` });
+          renderAITab();
+          setIsland("AI Studio Thinking...", "busy");
+
+          const sysMap = {
+            chat: "You are an expert English-Assamese language tutor. Always use authentic Assamese script (ৰ, ৱ).",
+            grammar: "Correct the English grammar, show the fixed sentence clearly, then explain each correction concisely in both English and Assamese (use ৰ, ৱ).",
+            idiom: "Explain this idiom/proverb clearly: literal meaning, real figurative meaning, equivalent Assamese proverb (ফকৰা-যোজনা) or English equivalent, and 2 examples.",
+            compare: "Compare these words clearly: core difference, exact Assamese equivalents (use ৰ, ৱ), common mistakes, and bilingual example sentences."
+          };
+
+          try {
+            const reply = await callGemini(`${sysMap[aiMode]}\n\nUser input: ${msg}`, false);
+            chatLog.push({ role: "ai", text: reply });
+            chatLog = chatLog.slice(-24);
+            localStorage.setItem("abhidhan_chat", JSON.stringify(chatLog));
+            setIsland("AI Studio Ready", "ok");
+            renderAITab();
+          } catch (err) {
+            setIsland("AI Error", "err");
+            chatLog.push({ role: "ai", text: "Error: " + err.message });
+            renderAITab();
+          }
+        };
+
+        document.getElementById("aiSend").onclick = send;
+        document.getElementById("aiInput").addEventListener("keydown", (e) => { if (e.key === "Enter") send(); });
+        const clr = document.getElementById("clearChatBtn");
+        if (clr) clr.onclick = () => { chatLog = []; localStorage.setItem("abhidhan_chat", "[]"); renderAITab(); };
+      }
+
+      // --- Tab 4: Vault & Interactive Quiz ---
+      function buildQuizQuestion() {
+        const pool = [
+          ...bookmarks.map((b) => ({ en: b.en, as: b.as })),
+          ...Object.values(lookupCache).map((c) => ({ en: c.en, as: c.as })),
+          ...WOTD_POOL.map((w) => ({ en: w.en, as: w.as }))
+        ].filter((x) => x.en && x.as);
+
+        const unique = [];
+        const seen = new Set();
+        for (const p of pool) {
+          const k = p.en.toLowerCase();
+          if (!seen.has(k)) { seen.add(k); unique.push(p); }
+        }
+        const target = unique[Math.floor(Math.random() * unique.length)];
+        const distractors = unique.filter((u) => u.en !== target.en).sort(() => Math.random() - 0.5).slice(0, 3);
+        const options = [target, ...distractors].sort(() => Math.random() - 0.5);
+        quizState.current = { target, options };
+        quizState.answered = false;
+      }
+
+      function renderStudyTab() {
+        mainView.innerHTML = `
+          <div class="card" style="padding:12px;">
+            <div class="seg two" style="margin-top:0;">
+              <button class="seg-b ${studyMode === "saved" ? "active" : ""}" data-sm="saved">★ Saved (${bookmarks.length})</button>
+              <button class="seg-b ${studyMode === "quiz" ? "active" : ""}" data-sm="quiz">🎯 Vocab Quiz</button>
+            </div>
+          </div>
+          <div id="studyBody"></div>
+        `;
+        mainView.querySelectorAll("[data-sm]").forEach((b) => {
+          b.onclick = () => { studyMode = b.dataset.sm; renderStudyTab(); };
+        });
+
+        const body = document.getElementById("studyBody");
+        if (studyMode === "saved") {
+          if (!bookmarks.length) {
+            body.innerHTML = `<div class="card empty">No saved words yet.<br/>Tap ★ on any lookup result to add words to your Vault & Quiz.</div>`;
+            return;
+          }
+          body.innerHTML = bookmarks.map((b, i) => `
+            <div class="card" style="cursor:pointer;" data-open="${esc(b.en)}">
+              <div class="row-between">
+                <div>
+                  <div class="word-h" style="font-size:1.25rem;">${esc(b.en)}</div>
+                  ${b.ipa ? `<div class="sub-line">${esc(b.ipa)}</div>` : ""}
+                </div>
+                <button class="c-btn" data-rm="${i}">✕</button>
+              </div>
+              <div class="as-hero" style="font-size:1.18rem;margin:7px 0 3px;">${esc(b.as)}</div>
+              ${b.def ? `<div style="font-size:0.84rem;color:var(--text-2);">${esc(b.def)}</div>` : ""}
+            </div>
+          `).join("");
+
+          body.querySelectorAll("[data-open]").forEach((el) => { el.onclick = () => lookupWord(el.dataset.open); });
+          body.querySelectorAll("[data-rm]").forEach((btn) => {
+            btn.onclick = (e) => {
+              e.stopPropagation();
+              bookmarks.splice(Number(btn.dataset.rm), 1);
+              localStorage.setItem("abhidhan_saved", JSON.stringify(bookmarks));
+              renderStudyTab();
+            };
+          });
+        } else {
+          if (!quizState.current) buildQuizQuestion();
+          const { target, options } = quizState.current;
+          body.innerHTML = `
+            <div class="card ai-glow">
+              <div class="row-between">
+                <span class="badge ai">Score: ${quizState.score}/${quizState.total}</span>
+                <span class="badge ok">🔥 Streak: ${quizState.streak}</span>
+              </div>
+              <div class="sec-lbl">Select the Assamese meaning for:</div>
+              <div class="word-h" style="font-size:1.65rem;margin-bottom:10px;">${esc(target.en)}</div>
+              ${options.map((o, idx) => `<button class="quiz-opt" data-qi="${idx}">${esc(o.as)}</button>`).join("")}
+              <button class="btn-soft" id="nextQBtn" style="display:none;margin-top:14px;">Next Word →</button>
+            </div>
+          `;
+          body.querySelectorAll(".quiz-opt").forEach((btn) => {
+            btn.onclick = () => {
+              if (quizState.answered) return;
+              quizState.answered = true;
+              quizState.total++;
+              const picked = options[Number(btn.dataset.qi)];
+              const ok = picked.en === target.en;
+              if (ok) { quizState.score++; quizState.streak++; btn.classList.add("correct"); haptic(15); }
+              else {
+                quizState.streak = 0;
+                btn.classList.add("wrong");
+                haptic(40);
+                body.querySelectorAll(".quiz-opt").forEach((b2, j) => {
+                  if (options[j].en === target.en) b2.classList.add("correct");
+                });
+              }
+              document.getElementById("nextQBtn").style.display = "block";
+            };
+          });
+          document.getElementById("nextQBtn").onclick = () => { buildQuizQuestion(); renderStudyTab(); };
+        }
+      }
+
+      // --- OTA Update Engine (GitHub Raw + jsDelivr CDN + Custom URL) ---
+      function getOtaBaseUrl() {
+        const saved = (localStorage.getItem("ota_base_url") || "").trim();
+        if (saved) return saved.replace(/\/+$/, "");
+        if (BOOT_INFO.defaultRepo && !BOOT_INFO.defaultRepo.includes("__GITHUB_REPO__")) {
+          return `https://raw.githubusercontent.com/${BOOT_INFO.defaultRepo}/main`;
+        }
+        return "";
+      }
+
+      function compareSemver(a, b) {
+        const pa = String(a || "0.0.0").split(".").map(Number);
+        const pb = String(b || "0.0.0").split(".").map(Number);
+        for (let i = 0; i < 3; i++) {
+          const d = (pa[i] || 0) - (pb[i] || 0);
+          if (d !== 0) return d;
+        }
+        return 0;
+      }
+
+      function getOtaFallbackBase(base) {
+        const m = base.match(/^https:\/\/raw\.githubusercontent\.com\/([^/]+)\/([^/]+)\/([^/]+)$/);
+        if (m) return `https://cdn.jsdelivr.net/gh/${m[1]}/${m[2]}@${m[3]}`;
+        return null;
+      }
+
+      async function checkOtaUpdate(silent = false) {
+        const base = getOtaBaseUrl();
+        if (!base) {
+          if (!silent) toast("Set your GitHub repo or OTA URL in System tab");
+          return null;
+        }
+        if (!silent) setIsland("Checking OTA...", "busy");
+        const candidates = [base, getOtaFallbackBase(base)].filter(Boolean);
+        let meta = null;
+        let usedBase = base;
+        for (const b of candidates) {
+          try {
+            meta = await fetchJSON(`${b}/version.json?t=${Date.now()}`, { cache: "no-store" }, 8000);
+            usedBase = b;
+            break;
+          } catch {}
+        }
+        if (!meta || !meta.version) {
+          if (!silent) { setIsland("OTA Check Failed", "warn"); toast("Could not fetch version.json"); }
+          return null;
+        }
+        meta._base = usedBase;
+        latestOtaMeta = meta;
+        if (compareSemver(meta.version, EFFECTIVE_VERSION) > 0) {
+          otaPill.style.display = "inline-flex";
+          otaPill.className = "pill ota-alert";
+          otaPill.textContent = `⬇ v${meta.version}`;
+          setIsland(`OTA v${meta.version} Ready`, "ok");
+          if (!silent) toast(`Update v${meta.version} available!`);
+        } else {
+          otaPill.style.display = "none";
+          if (!silent) { setIsland("Up to Date", "ok"); toast(`You are on the latest v${EFFECTIVE_VERSION}`); }
+        }
+        return meta;
+      }
+
+      function openOtaDb() {
+        return new Promise((resolve, reject) => {
+          const req = indexedDB.open("AbhidhanOTA_DB", 1);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains("bundles")) db.createObjectStore("bundles", { keyPath: "id" });
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function installOtaUpdate(progTrack, progFill, statusEl) {
+        const meta = latestOtaMeta || await checkOtaUpdate(false);
+        if (!meta) return;
+        const fileUrl = `${meta._base}/${meta.file || "app.html"}?t=${Date.now()}`;
+        if (progTrack) { progTrack.style.display = "block"; progFill.style.width = "35%"; }
+        if (statusEl) statusEl.textContent = `Downloading v${meta.version}...`;
+        setIsland(`Downloading v${meta.version}...`, "busy");
+
+        try {
+          const html = await fetchText(fileUrl, 20000);
+          if (!html.includes("ABHIDHAN_APP_MARKER") || html.length < 4000) {
+            throw new Error("Integrity verification failed");
+          }
+          if (progFill) progFill.style.width = "78%";
+          if (statusEl) statusEl.textContent = "Verifying & saving to IndexedDB...";
+
+          const db = await openOtaDb();
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction("bundles", "readwrite");
+            tx.objectStore("bundles").put({ id: "latest", version: meta.version, html, savedAt: Date.now() });
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+          });
+
+          if (progFill) progFill.style.width = "100%";
+          if (statusEl) statusEl.textContent = `Installed v${meta.version}! Reloading...`;
+          toast(`Updated to v${meta.version}!`);
+          setTimeout(() => location.reload(), 650);
+        } catch (err) {
+          setIsland("OTA Failed", "err");
+          if (statusEl) statusEl.textContent = "Update error: " + err.message;
+          toast("OTA failed: " + err.message);
+        }
+      }
+
+      async function factoryResetOta() {
+        const db = await openOtaDb();
+        await new Promise((resolve) => {
+          const tx = db.transaction("bundles", "readwrite");
+          tx.objectStore("bundles").delete("latest");
+          tx.oncomplete = () => resolve();
+        });
+        toast("Cleared OTA cache. Reloading factory APK...");
+        setTimeout(() => location.reload(), 600);
+      }
+
+      // --- Tab 5: System (OTA, Network Diagnostics, Theme, AI Config) ---
+      function renderSettingsTab() {
+        const tMode = localStorage.getItem("theme_mode") || "auto";
+        const pal = localStorage.getItem("accent_palette") || "ocean";
+        const fScale = localStorage.getItem("font_scale") || "1";
+        const autoAI = localStorage.getItem("auto_ai") === "true";
+        const autoOta = localStorage.getItem("auto_ota") !== "false";
+
+        mainView.innerHTML = `
+          <div class="card ai-glow">
+            <div class="row-between">
+              <span class="badge ai">⚡ OTA Live Updater</span>
+              <span class="badge ok">v${esc(EFFECTIVE_VERSION)} (${esc(BOOT_INFO.source)})</span>
+            </div>
+            <p style="font-size:0.83rem;color:var(--text-2);margin-top:8px;line-height:1.45;">
+              Update the app directly from GitHub or Neocities without rebuilding or reinstalling the APK. Includes crash-safe automatic rollback.
+            </p>
+            <input id="otaUrlInput" class="field" placeholder="https://raw.githubusercontent.com/user/repo/main" value="${esc(getOtaBaseUrl())}" />
+            <label style="display:flex;align-items:center;gap:9px;margin-top:10px;font-size:0.84rem;font-weight:600;">
+              <input type="checkbox" id="autoOtaChk" ${autoOta ? "checked" : ""} /> Auto-check OTA updates on launch
+            </label>
+            <div style="display:flex;gap:8px;margin-top:10px;">
+              <button class="btn-grad" id="checkOtaBtn" style="margin-top:0;">Check & Install OTA</button>
+              <button class="btn-soft" id="saveOtaBtn" style="margin-top:0;width:auto;">Save URL</button>
+            </div>
+            <div class="prog-track" id="otaProg"><div class="prog-fill" id="otaFill"></div></div>
+            <div id="otaStatus" style="font-size:0.82rem;color:var(--text-2);margin-top:8px;"></div>
+            ${latestOtaMeta?.changelog ? `
+              <div class="box-item" style="margin-top:8px;font-size:0.82rem;">
+                <strong>Latest v${esc(latestOtaMeta.version)} notes:</strong><br/>
+                • ${latestOtaMeta.changelog.map(esc).join("<br/>• ")}
+              </div>` : ""}
+            ${BOOT_INFO.source === "ota" ? `<button class="btn-soft" id="resetOtaBtn">↺ Revert to Factory APK (v${esc(BOOT_INFO.apkVersion)})</button>` : ""}
+          </div>
+
+          <div class="card">
+            <div class="row-between" style="align-items:center;">
+              <div class="word-h" style="font-size:1.15rem;">Live Network Diagnostics</div>
+              <button class="pill" id="runDiagBtn">Run Test</button>
+            </div>
+            <p style="font-size:0.82rem;color:var(--text-2);margin-top:4px;">Verify every online engine & CapacitorHttp bridge in real time.</p>
+            <div id="diagBox"></div>
+          </div>
+
+          <div class="card">
+            <div class="word-h" style="font-size:1.15rem;">Gemini AI Engine</div>
+            <p style="font-size:0.82rem;color:var(--text-2);margin-top:4px;">Free API key from Google AI Studio (stored locally only).</p>
+            <input id="apiKeyInp" type="password" class="field" placeholder="AIza..." value="${esc(getGeminiKey())}" />
+            <div class="seg two">
+              <button class="seg-b ${getGeminiModel() === "gemini-2.5-flash" ? "active" : ""}" data-mod="gemini-2.5-flash">Gemini 2.5 Flash</button>
+              <button class="seg-b ${getGeminiModel() === "gemini-2.0-flash" ? "active" : ""}" data-mod="gemini-2.0-flash">Gemini 2.0 Flash</button>
+            </div>
+            <label style="display:flex;align-items:center;gap:9px;margin-top:10px;font-size:0.84rem;font-weight:600;">
+              <input type="checkbox" id="autoAiChk" ${autoAI ? "checked" : ""} /> Auto-run AI Deep Analysis on every lookup
+            </label>
+            <button class="btn-grad" id="saveAiBtn">Save AI Config</button>
+          </div>
+
+          <div class="card">
+            <div class="word-h" style="font-size:1.15rem;">Appearance & Audio</div>
+            <div class="sec-lbl">Theme</div>
+            <div class="seg">
+              <button class="seg-b ${tMode === "auto" ? "active" : ""}" data-tm="auto">Auto</button>
+              <button class="seg-b ${tMode === "light" ? "active" : ""}" data-tm="light">Light</button>
+              <button class="seg-b ${tMode === "dark" ? "active" : ""}" data-tm="dark">Dark</button>
+            </div>
+            <div class="sec-lbl">Accent Palette</div>
+            <div class="seg">
+              <button class="seg-b ${pal === "ocean" ? "active" : ""}" data-pal="ocean">Ocean</button>
+              <button class="seg-b ${pal === "violet" ? "active" : ""}" data-pal="violet">Violet</button>
+              <button class="seg-b ${pal === "emerald" ? "active" : ""}" data-pal="emerald">Emerald</button>
+            </div>
+            <div class="sec-lbl">Text Size & Speech Speed</div>
+            <div class="seg">
+              <button class="seg-b ${fScale === "0.94" ? "active" : ""}" data-fs="0.94">Compact</button>
+              <button class="seg-b ${fScale === "1" ? "active" : ""}" data-fs="1">Standard</button>
+              <button class="seg-b ${fScale === "1.1" ? "active" : ""}" data-fs="1.1">Large</button>
+            </div>
+            <div class="seg two" style="margin-top:8px;">
+              <button class="seg-b ${speechRate === 0.78 ? "active" : ""}" data-sr="0.78">Slow Audio (0.78x)</button>
+              <button class="seg-b ${speechRate === 1 ? "active" : ""}" data-sr="1">Normal Audio (1.0x)</button>
+            </div>
+          </div>
+        `;
+
+        // OTA handlers
+        document.getElementById("saveOtaBtn").onclick = () => {
+          localStorage.setItem("ota_base_url", document.getElementById("otaUrlInput").value.trim());
+          localStorage.setItem("auto_ota", document.getElementById("autoOtaChk").checked ? "true" : "false");
+          toast("OTA settings saved");
+        };
+        document.getElementById("checkOtaBtn").onclick = async () => {
+          localStorage.setItem("ota_base_url", document.getElementById("otaUrlInput").value.trim());
+          const st = document.getElementById("otaStatus");
+          const meta = await checkOtaUpdate(false);
+          if (meta && compareSemver(meta.version, EFFECTIVE_VERSION) > 0) {
+            await installOtaUpdate(document.getElementById("otaProg"), document.getElementById("otaFill"), st);
+          } else if (meta) {
+            st.textContent = `Up to date (v${EFFECTIVE_VERSION}). Server has v${meta.version}.`;
+          }
+        };
+        const rBtn = document.getElementById("resetOtaBtn");
+        if (rBtn) rBtn.onclick = factoryResetOta;
+
+        // Diagnostics handler
+        document.getElementById("runDiagBtn").onclick = async () => {
+          const box = document.getElementById("diagBox");
+          const tests = [
+            { name: "Google GTX Translate", fn: () => googleGtxTranslate("hello", "en", "as") },
+            { name: "Free Dictionary API", fn: () => fetchFreeDict("water").then((r) => { if (!r) throw new Error("No data"); }) },
+            { name: "English Wiktionary", fn: () => fetchWiktionaryEn("river").then((r) => { if (!r) throw new Error("No data"); }) },
+            { name: "Datamuse Autocomplete", fn: () => fetchJSON("https://api.datamuse.com/sug?s=cou&max=2", {}, 5000) }
+          ];
+          box.innerHTML = tests.map((t, i) => `<div class="diag-row" id="dg-${i}"><span>${t.name}</span><span>Testing...</span></div>`).join("");
+          for (let i = 0; i < tests.length; i++) {
+            const t0 = performance.now();
+            const row = document.getElementById(`dg-${i}`);
+            try {
+              await tests[i].fn();
+              const ms = Math.round(performance.now() - t0);
+              row.innerHTML = `<span>${tests[i].name}</span><span style="color:var(--ok);font-weight:700;">● OK (${ms}ms)</span>`;
+            } catch (e) {
+              row.innerHTML = `<span>${tests[i].name}</span><span style="color:var(--err);font-weight:700;">✕ ${esc(e.message)}</span>`;
+            }
+          }
+        };
+
+        // AI & Appearance handlers
+        mainView.querySelectorAll("[data-mod]").forEach((b) => {
+          b.onclick = () => { localStorage.setItem("gemini_model", b.dataset.mod); renderSettingsTab(); };
+        });
+        document.getElementById("saveAiBtn").onclick = () => {
+          localStorage.setItem("gemini_api_key", document.getElementById("apiKeyInp").value.trim());
+          localStorage.setItem("auto_ai", document.getElementById("autoAiChk").checked ? "true" : "false");
+          toast("AI configuration saved");
+        };
+        mainView.querySelectorAll("[data-tm]").forEach((b) => {
+          b.onclick = () => { applyTheme(b.dataset.tm); renderSettingsTab(); };
+        });
+        mainView.querySelectorAll("[data-pal]").forEach((b) => {
+          b.onclick = () => { applyPalette(b.dataset.pal); renderSettingsTab(); };
+        });
+        mainView.querySelectorAll("[data-fs]").forEach((b) => {
+          b.onclick = () => { applyFontScale(b.dataset.fs); renderSettingsTab(); };
+        });
+        mainView.querySelectorAll("[data-sr]").forEach((b) => {
+          b.onclick = () => { speechRate = Number(b.dataset.sr); localStorage.setItem("speech_rate", String(speechRate)); renderSettingsTab(); };
+        });
+      }
+
+      // --- Navigation ---
+      function setTab(tab, doRender = true) {
+        activeTab = tab;
+        document.querySelectorAll(".nav-b").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+        document.getElementById("searchBarArea").style.display = tab === "lookup" ? "block" : "none";
+        if (!doRender) return;
+        if (tab === "lookup") renderLookupTab();
+        else if (tab === "translate") renderTranslateTab();
+        else if (tab === "ai") renderAITab();
+        else if (tab === "study") renderStudyTab();
+        else if (tab === "settings") renderSettingsTab();
+      }
+
+      document.querySelectorAll(".nav-b").forEach((b) => {
+        b.onclick = () => { haptic(); setTab(b.dataset.tab); };
+      });
+
+      otaPill.onclick = () => setTab("settings");
+      island.onclick = () => { if (latestOtaMeta && compareSemver(latestOtaMeta.version, EFFECTIVE_VERSION) > 0) setTab("settings"); };
+
+      // --- Assamese Virtual Keyboard (Authentic ৰ & ৱ) ---
+      const AS_KEYS = [
+        "অ","আ","ই","ঈ","উ","ঊ","ঋ","এ","ঐ",
+        "ও","ঔ","ক","খ","গ","ঘ","ঙ","চ","ছ",
+        "জ","ঝ","ঞ","ট","ঠ","ড","ঢ","ণ","ত",
+        "থ","দ","ধ","ন","প","ফ","ব","ভ","ম",
+        "য","ৰ","ল","ৱ","শ","ষ","স","হ","ক্ষ",
+        "ড়","ঢ়","য়","ং","ঃ","ঁ","া","ি","ী",
+        "ু","ূ","ৃ","ে","ৈ","ো","ৌ","্","⌫"
+      ];
+      const kbGrid = document.getElementById("kbGrid");
+      AS_KEYS.forEach((k) => {
+        const b = document.createElement("button");
+        b.className = "kb-key";
+        b.textContent = k;
+        b.onclick = () => {
+          haptic(6);
+          if (k === "⌫") searchInput.value = searchInput.value.slice(0, -1);
+          else searchInput.value += k;
+          searchInput.dispatchEvent(new Event("input"));
+        };
+        kbGrid.appendChild(b);
+      });
+      document.getElementById("kbToggle").onclick = () => {
+        haptic();
+        document.getElementById("kbDrawer").classList.toggle("open");
+      };
+
+      // --- Voice Search ---
+      document.getElementById("micBtn").onclick = () => {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) { toast("Voice search not supported in this WebView"); return; }
+        const rec = new SR();
+        rec.lang = "en-US";
+        setIsland("Listening...", "busy");
+        rec.onresult = (e) => {
+          const text = e.results[0][0].transcript;
+          searchInput.value = text;
+          lookupWord(text);
+        };
+        rec.onerror = () => setIsland("Online • Multi-Engine", "ok");
+        rec.start();
+      };
+
+      // --- Search Events ---
+      document.getElementById("searchBtn").onclick = () => lookupWord(searchInput.value);
+      searchInput.addEventListener("keydown", (e) => { if (e.key === "Enter") lookupWord(searchInput.value); });
+      document.querySelectorAll(".chip").forEach((c) => { c.onclick = () => lookupWord(c.dataset.q); });
+
+      // --- Boot Init ---
+      applyTheme(localStorage.getItem("theme_mode") || "auto");
+      applyPalette(localStorage.getItem("accent_palette") || "ocean");
+      applyFontScale(localStorage.getItem("font_scale") || "1");
+      renderLookupTab();
+
+      const rbNotice = localStorage.getItem("abhidhan_ota_rollback_notice");
+      if (rbNotice) {
+        localStorage.removeItem("abhidhan_ota_rollback_notice");
+        toast(rbNotice);
+      }
+
+      if (localStorage.getItem("auto_ota") !== "false") {
+        setTimeout(() => checkOtaUpdate(true), 2200);
+      }
+    })();
+  </script>
+</body>
+</html>
