@@ -1,12 +1,11 @@
 {
-  "version": "2.5.0",
-  "minApkVersion": "2.5.0",
+  "version": "2.6.0",
+  "minApkVersion": "2.6.0",
   "releasedAt": "2026-12-29",
   "file": "app.html",
   "changelog": [
-    "Deep Fix for True Transparent Status & Bottom Navigation Bars: strips Capacitor CoordinatorLayout fitsSystemWindows=true + opaque statusBarBackground, consumes WindowInsets so WebView renders 100% edge-to-edge behind both bars",
-    "Deep Fix for APK Launcher Icon: bumps Android versionCode (25+) to defeat launcher icon cache, removes all Capacitor default drawables, generates adaptive + monochrome icons in CI, and verifies APK contents post-build",
-    "Zero-Reflow 120Hz Smooth Scrolling: removed synchronous layout reads in touchmove, removed mid-scroll backdrop-filter toggle and giant will-change layer, enabled native Android GPU stretch overscroll + content-visibility",
-    "Added Native Shell Inspector in System tab to verify edge-to-edge status and exact Android inset measurements"
+    "Moved all native Android build logic into visible root file setup-android.py with a tiny 36-line GitHub Actions workflow for effortless mobile editing",
+    "True edge-to-edge transparent top status bar and bottom 3-button navigation bar with IME-aware bottom padding",
+    "Guaranteed custom adaptive + monochrome APK launcher icon with automatic versionCode bump and post-build APK audit"
   ]
 }
