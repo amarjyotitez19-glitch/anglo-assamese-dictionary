@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Abhidhan AI • Booting...</title>
-  <style>
+  <style id="bootStyle">
     :root { color-scheme: light dark; }
     html, body {
       margin: 0; padding: 0; height: 100%;
@@ -13,12 +13,9 @@
       display: grid; place-items: center;
     }
     @media (prefers-color-scheme: light) {
-      html, body { background: #f2f4f8; color: #0b0f19; }
+      html, body { background: #f1f4f9; color: #0a0f1c; }
     }
-    .boot {
-      text-align: center;
-      padding: 28px;
-    }
+    .boot { text-align: center; padding: 28px; }
     .ring {
       width: 44px; height: 44px; margin: 0 auto 14px;
       border-radius: 50%;
@@ -27,19 +24,19 @@
       animation: spin 0.8s linear infinite;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
-    .boot h1 { font-size: 1.15rem; margin: 0 0 6px; letter-spacing: -0.02em; }
+    .boot h1 { font-size: 1.18rem; margin: 0 0 6px; letter-spacing: -0.02em; }
     .boot p { font-size: 0.82rem; opacity: 0.68; margin: 0; }
   </style>
 </head>
 <body>
-  <div class="boot">
+  <div class="boot" id="bootScreen">
     <div class="ring"></div>
-    <h1>অভিধান AI</h1>
+    <h1>অভিধান AI Pro</h1>
     <p id="bootStatus">Starting engine...</p>
   </div>
   <script>
     (async function () {
-      const APK_VERSION = "2.0.0";
+      const APK_VERSION = "2.1.0";
       const DEFAULT_GH_REPO = "__GITHUB_REPO__";
       window.__ABHIDHAN_BOOT__ = {
         apkVersion: APK_VERSION,
@@ -100,29 +97,57 @@
         } catch {}
       }
 
-      function fetchLocalApp() {
-        return new Promise((resolve, reject) => {
+      async function fetchLocalApp() {
+        try {
+          const res = await fetch("./app.html", { cache: "no-store" });
+          if (res.ok) return await res.text();
+        } catch {}
+        return await new Promise((resolve, reject) => {
           const xhr = new XMLHttpRequest();
           xhr.open("GET", "./app.html", true);
           xhr.onload = () => {
-            if (xhr.status >= 200 && xhr.status < 300 || (xhr.status === 0 && xhr.responseText)) {
+            if ((xhr.status >= 200 && xhr.status < 300) || (xhr.status === 0 && xhr.responseText)) {
               resolve(xhr.responseText);
             } else {
-              reject(new Error("Local app.html load failed: " + xhr.status));
+              reject(new Error("Local app.html failed: HTTP " + xhr.status));
             }
           };
-          xhr.onerror = () => reject(new Error("Local XHR error"));
+          xhr.onerror = () => reject(new Error("Local XHR failed"));
           xhr.send();
         });
       }
 
-      function mountHtml(html) {
-        document.open();
-        document.write(html);
-        document.close();
+      // Mount HTML safely via DOMParser so Capacitor native bridge is never re-injected
+      function mountAppSafely(html) {
+        const parsed = new DOMParser().parseFromString(html, "text/html");
+        if (parsed.title) document.title = parsed.title;
+
+        const bootStyle = document.getElementById("bootStyle");
+        if (bootStyle) bootStyle.remove();
+
+        parsed.head.querySelectorAll('style, meta[name="theme-color"]').forEach((node) => {
+          document.head.appendChild(document.importNode(node, true));
+        });
+
+        const scripts = [];
+        parsed.body.querySelectorAll("script").forEach((sc) => {
+          scripts.push(sc.textContent || "");
+          sc.remove();
+        });
+
+        document.body.innerHTML = "";
+        Array.from(parsed.body.childNodes).forEach((node) => {
+          document.body.appendChild(document.importNode(node, true));
+        });
+
+        for (const code of scripts) {
+          const el = document.createElement("script");
+          el.textContent = code;
+          document.body.appendChild(el);
+        }
       }
 
-      // Crash-recovery rollback check
+      // Crash-safe rollback check
       if (localStorage.getItem("abhidhan_ota_boot_guard") === "pending") {
         statusEl.textContent = "Recovering safe version...";
         await clearOtaBundle();
@@ -136,14 +161,14 @@
         window.__ABHIDHAN_BOOT__.source = "ota";
         window.__ABHIDHAN_BOOT__.activeVersion = ota.version;
         localStorage.setItem("abhidhan_ota_boot_guard", "pending");
-        mountHtml(ota.html);
+        mountAppSafely(ota.html);
         return;
       }
 
       try {
         statusEl.textContent = "Loading v" + APK_VERSION + "...";
         const localHtml = await fetchLocalApp();
-        mountHtml(localHtml);
+        mountAppSafely(localHtml);
       } catch (err) {
         statusEl.textContent = "Boot error: " + err.message;
       }

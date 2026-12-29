@@ -682,7 +682,7 @@
       <div class="hdr-top">
         <div class="brand">
           <h1>অভিধান AI Pro</h1>
-          <small id="verBadge">v2.0.0 • Live Online + OTA</small>
+          <small id="verBadge">v2.1.0 • Live Online + OTA</small>
         </div>
         <div class="hdr-actions">
           <button class="pill" id="otaPill" style="display:none;">⬇ Update</button>
@@ -729,7 +729,7 @@
       // Mark OTA boot as healthy immediately
       localStorage.removeItem("abhidhan_ota_boot_guard");
 
-      const APP_VERSION = "2.0.0";
+      const APP_VERSION = "2.1.0";
       const BOOT_INFO = window.__ABHIDHAN_BOOT__ || { apkVersion: APP_VERSION, defaultRepo: "__GITHUB_REPO__", source: "bundled", activeVersion: APP_VERSION };
       const EFFECTIVE_VERSION = BOOT_INFO.activeVersion || APP_VERSION;
 
@@ -826,29 +826,90 @@
         applyTheme(order[(order.indexOf(curr) + 1) % order.length]);
       };
 
-      // --- Robust Fetch with Timeout (Works natively via CapacitorHttp on Android) ---
-      async function fetchJSON(url, options = {}, timeoutMs = 10000) {
-        const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+      // --- Dual-Transport HTTP Engine (Native CapacitorHttp.request + Clean Web Fetch Fallback) ---
+      function getNativeHttpPlugin() {
         try {
-          const res = await fetch(url, { ...options, signal: ctrl.signal });
+          const cap = window.Capacitor;
+          if (cap && typeof cap.isNativePlatform === "function" && cap.isNativePlatform()) {
+            const p = cap.Plugins && cap.Plugins.CapacitorHttp;
+            if (p && typeof p.request === "function") return p;
+          }
+        } catch {}
+        return null;
+      }
+
+      async function smartHttp(url, { method = "GET", headers = {}, body = null, responseType = "json", timeoutMs = 10000 } = {}) {
+        const nativeHttp = getNativeHttpPlugin();
+        const reqHeaders = { Accept: responseType === "json" ? "application/json, text/plain, */*" : "*/*", ...headers };
+
+        // 1. Primary on Android APK: Native CapacitorHttp.request() (zero CORS, zero fetch monkey-patch)
+        if (nativeHttp) {
+          try {
+            const nativeOpts = {
+              url,
+              method,
+              headers: reqHeaders,
+              connectTimeout: timeoutMs,
+              readTimeout: timeoutMs,
+              responseType: responseType === "text" ? "text" : "json"
+            };
+            if (body !== null && body !== undefined) {
+              if (typeof body === "string") {
+                try { nativeOpts.data = JSON.parse(body); } catch { nativeOpts.data = body; }
+              } else {
+                nativeOpts.data = body;
+              }
+            }
+            const res = await nativeHttp.request(nativeOpts);
+            if (res.status < 200 || res.status >= 300) {
+              throw new Error("HTTP " + res.status);
+            }
+            if (responseType === "text") {
+              return typeof res.data === "string" ? res.data : JSON.stringify(res.data);
+            }
+            if (typeof res.data === "string") {
+              return JSON.parse(res.data);
+            }
+            return res.data;
+          } catch (nativeErr) {
+            if (String(nativeErr && nativeErr.message || "").startsWith("HTTP ")) throw nativeErr;
+          }
+        }
+
+        // 2. Clean browser fetch fallback (unpatched native WebView / Browser fetch)
+        const fetchOpts = { method, headers: reqHeaders };
+        if (body !== null && body !== undefined) {
+          fetchOpts.body = typeof body === "string" ? body : JSON.stringify(body);
+        }
+        let timerId = null;
+        const timeoutPromise = new Promise((_, reject) => {
+          timerId = setTimeout(() => reject(new Error("Request timed out")), timeoutMs);
+        });
+        try {
+          const res = await Promise.race([window.fetch(url, fetchOpts), timeoutPromise]);
           if (!res.ok) throw new Error("HTTP " + res.status);
-          return await res.json();
+          return responseType === "text" ? await res.text() : await res.json();
         } finally {
-          clearTimeout(timer);
+          clearTimeout(timerId);
         }
       }
 
+      async function fetchJSON(url, options = {}, timeoutMs = 10000) {
+        return await smartHttp(url, {
+          method: options.method || "GET",
+          headers: options.headers || {},
+          body: options.body || null,
+          responseType: "json",
+          timeoutMs
+        });
+      }
+
       async function fetchText(url, timeoutMs = 15000) {
-        const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), timeoutMs);
-        try {
-          const res = await fetch(url, { cache: "no-store", signal: ctrl.signal });
-          if (!res.ok) throw new Error("HTTP " + res.status);
-          return await res.text();
-        } finally {
-          clearTimeout(timer);
-        }
+        return await smartHttp(url, {
+          method: "GET",
+          responseType: "text",
+          timeoutMs
+        });
       }
 
       // --- Multi-Engine Live Online APIs ---
@@ -1810,16 +1871,23 @@ Text: "${text}"`;
         const rBtn = document.getElementById("resetOtaBtn");
         if (rBtn) rBtn.onclick = factoryResetOta;
 
-        // Diagnostics handler
+        // Diagnostics handler (shows transport + real errors for all live engines & OTA)
         document.getElementById("runDiagBtn").onclick = async () => {
           const box = document.getElementById("diagBox");
+          const transport = getNativeHttpPlugin() ? "Native CapacitorHttp" : "Web Fetch";
+          const otaBase = getOtaBaseUrl();
           const tests = [
             { name: "Google GTX Translate", fn: () => googleGtxTranslate("hello", "en", "as") },
-            { name: "Free Dictionary API", fn: () => fetchFreeDict("water").then((r) => { if (!r) throw new Error("No data"); }) },
-            { name: "English Wiktionary", fn: () => fetchWiktionaryEn("river").then((r) => { if (!r) throw new Error("No data"); }) },
-            { name: "Datamuse Autocomplete", fn: () => fetchJSON("https://api.datamuse.com/sug?s=cou&max=2", {}, 5000) }
+            { name: "Free Dictionary API", fn: () => fetchJSON("https://api.dictionaryapi.dev/api/v2/entries/en/water", {}, 8000) },
+            { name: "English Wiktionary", fn: () => fetchJSON("https://en.wiktionary.org/api/rest_v1/page/definition/river", {}, 8000) },
+            { name: "MyMemory Backup", fn: () => myMemoryTranslate("peace", "en", "as") },
+            { name: "Datamuse Autocomplete", fn: () => fetchJSON("https://api.datamuse.com/sug?s=cou&max=2", {}, 6000) }
           ];
-          box.innerHTML = tests.map((t, i) => `<div class="diag-row" id="dg-${i}"><span>${t.name}</span><span>Testing...</span></div>`).join("");
+          if (otaBase) {
+            tests.push({ name: "OTA Manifest Server", fn: () => fetchJSON(`${otaBase}/version.json?t=${Date.now()}`, {}, 8000) });
+          }
+          box.innerHTML = `<div class="diag-row"><span>Active HTTP Bridge</span><span style="color:var(--accent);font-weight:700;">${esc(transport)}</span></div>` +
+            tests.map((t, i) => `<div class="diag-row" id="dg-${i}"><span>${t.name}</span><span>Testing...</span></div>`).join("");
           for (let i = 0; i < tests.length; i++) {
             const t0 = performance.now();
             const row = document.getElementById(`dg-${i}`);
