@@ -1,11 +1,13 @@
 {
-  "version": "2.6.1",
+  "version": "2.7.0",
   "minApkVersion": "2.6.0",
   "releasedAt": "2026-12-29",
   "file": "app.html",
   "changelog": [
-    "Fixed Gemini AI 'Error: HTTP 404' by migrating from retired gemini-2.5-flash / gemini-2.0-flash to active Free Tier models (gemini-3.5-flash-lite, gemini-3.8-flash, gemini-4-hydrogen)",
-    "Added automatic live Gemini model discovery fallback (/v1beta/models) and detailed error reporting",
-    "Upgraded AI Studio Grammar mode to answer Assamese & English grammar questions as well as sentence corrections"
+    "Safe Markdown rendering in AI Studio & AI Polish with animated typing bubble, auto-scroll, starter prompt chips, and per-message Copy/Listen actions",
+    "New 3D Flip Flashcards with Spaced Mastery tracking in Vault alongside Saved words & Bidirectional Quiz",
+    "Daily Streak & Mastery Stats, interactive Word-of-the-Day carousel, and authentic Assamese Proverb of the Day (ফকৰা-যোজনা)",
+    "Translator Phrasebook packs (Greetings, Healthcare, Travel, Formal) + saved Translation History + live character counter",
+    "UI bug fixes: fixed scroll-to-top IME animation, added smooth bottom glass edge scrim, 5th Aurora Rose icon pack, and live Gemini AI check in Diagnostics"
   ]
 }
