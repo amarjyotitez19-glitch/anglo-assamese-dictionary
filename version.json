@@ -1,12 +1,12 @@
 {
-  "version": "2.3.0",
-  "minApkVersion": "2.1.0",
+  "version": "2.4.0",
+  "minApkVersion": "2.4.0",
   "releasedAt": "2026-12-29",
   "file": "app.html",
   "changelog": [
-    "Custom App Icon Pack: Android Adaptive Launcher Icons + crisp in-app SF-style SVG icon pack with 4 selectable Brand Icon themes",
-    "Realme UI / iPhone 18 Pro scrolling effects: elastic rubber-band overscroll, pull-to-refresh live lookup, scroll-reactive header, floating scroll-to-top button, and staggered card reveals",
-    "Liquid-glass sliding navbar indicator pill with radial touch ripple burst, icon spring pop, and haptic tap feedback",
-    "DNS preconnect hints, per-tab scroll memory, and Android hardware back-button navigation"
+    "Guaranteed Android APK Adaptive Launcher Icon (auto-generated in GitHub Actions even if icon folders are skipped on mobile upload, plus default Capacitor drawable cleanup)",
+    "True Edge-to-Edge Transparent Top Status Bar & Bottom System Navigation Bar via native MainActivity.java WindowCompat + live Light/Dark icon contrast sync + exact Android inset measurement",
+    "Removed 'Online • Fast Engine' pill button and replaced it with a sleek zero-height top shimmer progress bar",
+    "Eliminated card visibility glitches, fixed elastic scroll interference on inputs/horizontal chips, auto-hide dock when typing, and smoothed navbar slider & tap ripples"
   ]
 }

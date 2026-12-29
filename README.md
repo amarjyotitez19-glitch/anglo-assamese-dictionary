@@ -1,21 +1,18 @@
-# অভিধান AI Pro v2.3.0 (Icon Pack, Scrolling Physics & Navbar Motion)
+# অভিধান AI Pro v2.4.0 (Fixed APK Icon, True Transparent Bars & Bug-Free UI)
 
-## What's New in v2.3.0
-- **Complete App Icon Pack**:
-  - **Native Android Adaptive Launcher Icons** (`assets/icons/mipmap-*` for `mdpi` through `xxxhdpi` + `mipmap-anydpi-v26` adaptive XMLs) featuring a frosted liquid-glass Assamese `অ` + AI sparkle emblem.
-  - **Crisp In-App SVG Icon Pack**: Replaced generic emojis with custom SF-style vector icons across the navbar, search bar, lookup actions, translator, and settings.
-  - **4 Selectable In-App Brand Icon Styles** in **System**: *Cobalt*, *Titanium*, *Assam Gold*, and *Emerald*.
-- **Realme UI / iPhone 18 Pro Scrolling Effects**:
-  - Elastic rubber-band overscroll physics on top & bottom edges with spring snap-back.
-  - Pull-to-Refresh live lookup gesture on Lookup cards.
-  - Scroll-reactive frosted header compression, Dynamic Island compact mode, staggered GPU card reveals, and a floating Scroll-to-Top pill.
-- **Liquid-Glass Navbar Tap Effects**:
-  - Fluid sliding glass pill indicator (`translate3d` + elastic spring stretch), radial touch ripple burst, icon spring pop animation, and haptic feedback.
-- **Performance & UX Optimizations**:
-  - DNS/TLS `<link rel="preconnect">` hints for faster first lookups.
-  - Per-tab scroll position memory & delegated keyboard events.
-  - Android hardware back-button support via `@capacitor/app`.
+## Fixed & Upgraded in v2.4.0
+1. **Guaranteed Custom APK Launcher Icon**:
+   - Removes Capacitor's default `mipmap-*` and `drawable-v24/ic_launcher_foreground.xml` / `drawable/ic_launcher_background.xml`.
+   - Uses `assets/icons/` when uploaded **OR automatically generates the full adaptive icon pack (`mdpi`–`xxxhdpi` + `mipmap-anydpi-v26`) inside GitHub Actions**—so the custom icon is always set even if you upload only the root files from your phone!
+2. **Removed "Online • Fast Engine" Pill Button**:
+   - Replaced with a clean, zero-height 3px top shimmer progress bar that only appears during live requests.
+3. **True Transparent Top Status Bar & Bottom System Navigation Bar**:
+   - Native `MainActivity.java` enables `WindowCompat.setDecorFitsSystemWindows(window, false)`, disables Android 10+ contrast scrims (`enforceStatusBarContrast=false`, `enforceNavigationBarContrast=false`), injects exact Android system-bar insets (`--native-safe-top` / `--native-safe-bottom`), and syncs status/nav icon light/dark contrast automatically when you switch themes.
+4. **Bug Fixes & UI Smoothness**:
+   - Removed `IntersectionObserver` card invisibility glitches (replaced with GPU keyframe reveals).
+   - Auto-hides floating navbar when Android soft keyboard opens.
+   - Elastic pull-to-refresh ignores horizontal chip swipes and textareas.
+   - Jitter-free navbar slider & tap ripple on rapid taps.
 
-## Two Ways to Update
-1. **Instant OTA (UI Icon Pack + Scroll FX + Navbar Tap FX)**: Upload `app.html` and `version.json` to your GitHub `main` branch, then tap the update banner inside the app.
-2. **Full APK Rebuild (also installs the Native Android Launcher Icon & Hardware Back Button)**: Upload all extracted files (including `assets/icons/`, `index.html`, and `.github/workflows/build-apk.yml`) and install the fresh APK from GitHub Actions.
+## Upgrade Instructions (APK Rebuild Required for Icon & Transparent System Bars)
+Upload `index.html`, `app.html`, `version.json`, `icon-512.png`, and `.github/workflows/build-apk.yml` (uploading `assets/icons/` is optional because GitHub Actions auto-generates them if missing!), wait ~3 minutes in **Actions**, and install the new `Abhidhan-AI-Pro-APK`.

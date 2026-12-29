@@ -13,6 +13,7 @@
       --bg: #f1f4f9;
       --mesh-1: rgba(37, 99, 235, 0.14);
       --mesh-2: rgba(139, 92, 246, 0.13);
+      --mesh-3: rgba(14, 165, 233, 0.10);
       --glass: rgba(255, 255, 255, 0.76);
       --glass-strong: rgba(255, 255, 255, 0.90);
       --card: rgba(255, 255, 255, 0.92);
@@ -29,16 +30,16 @@
       --ok: #16a34a;
       --warn: #d97706;
       --err: #dc2626;
-      --island-bg: #0b0f19;
-      --island-fg: #ffffff;
+      --toast-bg: rgba(15, 23, 42, 0.92);
+      --toast-fg: #ffffff;
       --shadow: 0 10px 26px -12px rgba(15, 23, 42, 0.12);
       --radius-xl: 26px;
       --radius-lg: 20px;
       --radius-md: 15px;
-      --safe-top: env(safe-area-inset-top, 14px);
-      --safe-bottom: env(safe-area-inset-bottom, 14px);
+      --safe-top: var(--native-safe-top, env(safe-area-inset-top, 24px));
+      --safe-bottom: var(--native-safe-bottom, env(safe-area-inset-bottom, 16px));
       --spring: cubic-bezier(0.22, 1, 0.36, 1);
-      --spring-bounce: cubic-bezier(0.34, 1.42, 0.64, 1);
+      --spring-bounce: cubic-bezier(0.32, 1.32, 0.6, 1);
       --font-scale: 1;
     }
 
@@ -46,7 +47,8 @@
       --bg: #05070c;
       --mesh-1: rgba(56, 189, 248, 0.13);
       --mesh-2: rgba(168, 85, 247, 0.16);
-      --glass: rgba(18, 22, 34, 0.78);
+      --mesh-3: rgba(37, 99, 235, 0.11);
+      --glass: rgba(16, 20, 32, 0.78);
       --glass-strong: rgba(20, 25, 40, 0.90);
       --card: rgba(19, 24, 37, 0.92);
       --card-ai: linear-gradient(180deg, rgba(124, 58, 237, 0.14), rgba(19, 24, 37, 0.95));
@@ -60,12 +62,11 @@
       --ok: #22c55e;
       --warn: #f59e0b;
       --err: #f87171;
-      --island-bg: #000000;
-      --island-fg: #f8fafc;
+      --toast-bg: rgba(15, 23, 42, 0.94);
+      --toast-fg: #f8fafc;
       --shadow: 0 16px 34px -14px rgba(0, 0, 0, 0.62);
     }
 
-    /* Selectable App Icon Pack & Accent Themes */
     [data-icon-pack="titanium"] {
       --brand-grad: linear-gradient(135deg, #475569 0%, #1e293b 52%, #6366f1 100%);
       --ai-grad: linear-gradient(135deg, #6366f1 0%, #8b5cf6 58%, #38bdf8 100%);
@@ -85,7 +86,6 @@
       --accent-soft: rgba(16, 185, 129, 0.18);
     }
 
-    /* Visual performance modes */
     [data-perf="full"] .card {
       background: var(--glass);
       backdrop-filter: blur(22px);
@@ -108,12 +108,14 @@
 
     html, body {
       height: 100%;
+      width: 100%;
       background-color: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Noto Sans Bengali", "Segoe UI", Roboto, sans-serif;
       font-size: calc(16px * var(--font-scale));
       overscroll-behavior-y: none;
       -webkit-font-smoothing: antialiased;
+      overflow: hidden;
     }
 
     body::before {
@@ -121,93 +123,65 @@
       position: fixed;
       inset: 0;
       background:
-        radial-gradient(circle at 12% 8%, var(--mesh-1), transparent 44%),
-        radial-gradient(circle at 88% 20%, var(--mesh-2), transparent 46%);
+        radial-gradient(circle at 12% 6%, var(--mesh-1), transparent 44%),
+        radial-gradient(circle at 88% 18%, var(--mesh-2), transparent 46%),
+        radial-gradient(circle at 50% 96%, var(--mesh-3), transparent 42%);
       pointer-events: none;
       z-index: 0;
       transform: translateZ(0);
     }
 
-    .svg-ic {
-      width: 20px; height: 20px;
-      display: inline-block;
-      vertical-align: middle;
-      flex-shrink: 0;
+    .top-loader {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      z-index: 90;
+      opacity: 0;
+      pointer-events: none;
+      overflow: hidden;
+      transition: opacity 0.2s ease;
     }
+    .top-loader.active { opacity: 1; }
+    .top-loader::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      width: 45%;
+      background: var(--ai-grad);
+      border-radius: 999px;
+      animation: loaderGlide 1.05s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+    @keyframes loaderGlide {
+      0% { transform: translateX(-110%); }
+      100% { transform: translateX(260%); }
+    }
+
+    .svg-ic { width: 20px; height: 20px; display: inline-block; vertical-align: middle; flex-shrink: 0; }
     .svg-ic.sm { width: 16px; height: 16px; }
-    .svg-ic.lg { width: 22px; height: 22px; }
 
     .shell {
       position: relative;
       z-index: 1;
       display: flex;
       flex-direction: column;
-      height: 100dvh;
+      height: 100%;
+      width: 100%;
       max-width: 660px;
       margin: 0 auto;
     }
 
-    /* Dynamic Island */
-    .island-bar {
-      padding-top: calc(var(--safe-top) + 7px);
-      display: flex;
-      justify-content: center;
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      pointer-events: none;
-    }
-
-    .island {
-      pointer-events: auto;
-      background: var(--island-bg);
-      color: var(--island-fg);
-      border-radius: 999px;
-      padding: 7px 16px;
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      font-size: 0.74rem;
-      font-weight: 600;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.14);
-      transition: transform 0.28s var(--spring), padding 0.28s var(--spring);
-      min-width: 158px;
-      justify-content: center;
-      cursor: pointer;
-    }
-    .island.expanded { padding: 8px 22px; transform: scale(1.04); }
-    .island.compact { transform: scale(0.93); padding: 6px 14px; }
-
-    .dot {
-      width: 8px; height: 8px; border-radius: 50%;
-      background: var(--ok);
-      box-shadow: 0 0 9px var(--ok);
-      flex-shrink: 0;
-    }
-    .dot.busy { background: #a855f7; box-shadow: 0 0 11px #a855f7; animation: pulse 0.85s infinite; }
-    .dot.warn { background: var(--warn); box-shadow: 0 0 9px var(--warn); }
-    .dot.err { background: var(--err); box-shadow: 0 0 9px var(--err); }
-
-    @keyframes pulse {
-      0%, 100% { transform: scale(0.8); opacity: 0.6; }
-      50% { transform: scale(1.3); opacity: 1; }
-    }
-
-    /* Scroll-Reactive Header */
     header {
-      padding: 9px 18px 9px;
+      padding: calc(var(--safe-top) + 10px) 18px 10px;
       position: relative;
       z-index: 30;
       border-bottom: 1px solid transparent;
-      transition: padding 0.25s var(--spring), background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+      transition: background 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease;
     }
 
     header.scrolled {
-      padding-top: 6px;
-      padding-bottom: 8px;
       background: var(--glass);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
       border-bottom-color: var(--border);
       box-shadow: 0 8px 22px -14px rgba(0, 0, 0, 0.28);
     }
@@ -216,17 +190,12 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 9px;
-      transition: margin 0.24s var(--spring);
+      margin-bottom: 10px;
+      transition: margin 0.22s var(--spring);
     }
-    header.scrolled .hdr-top { margin-bottom: 7px; }
+    header.scrolled .hdr-top { margin-bottom: 8px; }
 
-    .brand-wrap {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      cursor: pointer;
-    }
+    .brand-wrap { display: flex; align-items: center; gap: 10px; cursor: pointer; }
 
     .app-emblem {
       width: 40px; height: 40px;
@@ -239,763 +208,389 @@
       flex-shrink: 0;
     }
     .brand-wrap:active .app-emblem { transform: scale(0.9); }
-    header.scrolled .app-emblem { transform: scale(0.92); }
-    .app-emblem span {
-      color: #fff; font-size: 1.32rem; font-weight: 800; line-height: 1;
-      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
-    }
-    .app-emblem i {
-      position: absolute; top: 4px; right: 5px;
-      font-style: normal; font-size: 0.56rem; color: #e0f2fe;
-    }
+    header.scrolled .app-emblem { transform: scale(0.93); }
+    .app-emblem span { color: #fff; font-size: 1.32rem; font-weight: 800; line-height: 1; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.22); }
+    .app-emblem i { position: absolute; top: 4px; right: 5px; font-style: normal; font-size: 0.56rem; color: #e0f2fe; }
 
     .brand h1 {
-      font-size: 1.24rem;
-      font-weight: 800;
-      letter-spacing: -0.03em;
+      font-size: 1.24rem; font-weight: 800; letter-spacing: -0.03em;
       background: var(--ai-grad);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
       line-height: 1.15;
     }
-
-    .brand small {
-      display: block;
-      font-size: 0.7rem;
-      color: var(--text-2);
-      font-weight: 600;
-    }
+    .brand small { display: block; font-size: 0.7rem; color: var(--text-2); font-weight: 600; }
 
     .hdr-actions { display: flex; gap: 7px; align-items: center; }
 
     .pill {
-      height: 35px;
-      padding: 0 12px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--glass-strong);
-      color: var(--text);
-      font-size: 0.77rem;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      cursor: pointer;
-      transition: transform 0.16s var(--spring-bounce);
+      height: 35px; padding: 0 12px;
+      border-radius: 999px; border: 1px solid var(--border);
+      background: var(--glass-strong); color: var(--text);
+      font-size: 0.77rem; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 6px;
+      cursor: pointer; transition: transform 0.16s var(--spring-bounce);
     }
     .pill:active { transform: scale(0.9); }
     .pill.ota-alert { background: var(--ai-grad); color: #fff; border: none; }
 
-    /* Search Bar & Autocomplete */
     .search-wrap { position: relative; }
 
     .search-bar {
-      display: flex;
-      align-items: center;
-      gap: 5px;
+      display: flex; align-items: center; gap: 5px;
       background: var(--glass-strong);
-      backdrop-filter: blur(22px);
-      -webkit-backdrop-filter: blur(22px);
+      backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
       border: 1px solid var(--border);
       box-shadow: var(--shadow), inset 0 1px 0 var(--highlight);
-      border-radius: 22px;
-      padding: 4px 6px 4px 14px;
+      border-radius: 22px; padding: 4px 6px 4px 14px;
       transition: border-color 0.18s, box-shadow 0.18s;
     }
-
-    .search-bar:focus-within {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow);
-    }
-
+    .search-bar:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow); }
     .search-bar input {
-      flex: 1;
-      min-width: 0;
-      border: none;
-      background: transparent;
-      color: var(--text);
-      font-size: 0.97rem;
-      font-weight: 500;
-      padding: 9px 0;
-      outline: none;
+      flex: 1; min-width: 0; border: none; background: transparent;
+      color: var(--text); font-size: 0.97rem; font-weight: 500; padding: 9px 0; outline: none;
     }
     .search-bar input::placeholder { color: var(--text-2); }
 
     .tool-btn {
-      width: 34px; height: 34px;
-      border-radius: 12px;
-      border: none;
-      background: var(--subtle);
-      color: var(--text);
-      font-size: 0.9rem;
-      font-weight: 700;
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      flex-shrink: 0;
+      width: 34px; height: 34px; border-radius: 12px; border: none;
+      background: var(--subtle); color: var(--text);
+      font-size: 0.9rem; font-weight: 700; display: grid; place-items: center;
+      cursor: pointer; flex-shrink: 0;
       transition: transform 0.15s var(--spring-bounce), background 0.15s;
     }
     .tool-btn:active { transform: scale(0.84); background: var(--accent-soft); color: var(--accent); }
 
     .go-btn {
-      height: 34px;
-      padding: 0 13px;
-      border-radius: 12px;
-      border: none;
-      background: var(--ai-grad);
-      color: #fff;
-      font-size: 0.81rem;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      cursor: pointer;
-      flex-shrink: 0;
-      transition: transform 0.15s var(--spring-bounce);
+      height: 34px; padding: 0 13px; border-radius: 12px; border: none;
+      background: var(--ai-grad); color: #fff; font-size: 0.81rem; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 4px;
+      cursor: pointer; flex-shrink: 0; transition: transform 0.15s var(--spring-bounce);
     }
     .go-btn:active { transform: scale(0.9); }
 
     .suggest-box {
-      position: absolute;
-      top: calc(100% + 6px);
-      left: 0; right: 0;
-      background: var(--glass-strong);
-      backdrop-filter: blur(24px);
-      -webkit-backdrop-filter: blur(24px);
-      border: 1px solid var(--border);
-      border-radius: 20px;
+      position: absolute; top: calc(100% + 6px); left: 0; right: 0;
+      background: var(--glass-strong); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--border); border-radius: 20px;
       box-shadow: 0 16px 36px rgba(0, 0, 0, 0.22);
-      overflow: hidden;
-      z-index: 60;
-      display: none;
+      overflow: hidden; z-index: 60; display: none;
     }
-    .suggest-box.open { display: block; animation: rise 0.2s var(--spring) both; }
-
+    .suggest-box.open { display: block; animation: cardEnter 0.18s var(--spring) both; }
     .suggest-item {
-      padding: 11px 16px;
-      font-size: 0.92rem;
-      font-weight: 600;
-      border-bottom: 1px solid var(--border);
-      cursor: pointer;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      padding: 11px 16px; font-size: 0.92rem; font-weight: 600;
+      border-bottom: 1px solid var(--border); cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center;
     }
     .suggest-item:last-child { border-bottom: none; }
     .suggest-item:active { background: var(--accent-soft); }
 
-    .chip-strip {
-      display: flex;
-      gap: 7px;
-      overflow-x: auto;
-      padding: 8px 2px 2px;
-      scrollbar-width: none;
-      transition: opacity 0.2s, max-height 0.24s var(--spring);
-      max-height: 44px;
-    }
+    .chip-strip { display: flex; gap: 7px; overflow-x: auto; padding: 8px 2px 2px; scrollbar-width: none; }
     .chip-strip::-webkit-scrollbar { display: none; }
-    header.scrolled .chip-strip { opacity: 0.92; }
-
     .chip {
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text-2);
-      border-radius: 999px;
-      padding: 5px 12px;
-      font-size: 0.75rem;
-      font-weight: 600;
-      white-space: nowrap;
-      cursor: pointer;
+      border: 1px solid var(--border); background: var(--card); color: var(--text-2);
+      border-radius: 999px; padding: 5px 12px; font-size: 0.75rem; font-weight: 600;
+      white-space: nowrap; cursor: pointer;
       transition: transform 0.15s var(--spring-bounce), background 0.15s;
     }
     .chip:active { background: var(--accent-soft); color: var(--accent); transform: scale(0.92); }
 
-    /* Main Scroll Canvas — 120Hz Realme UI / iOS Smooth Scroll + Elastic Stage */
     main {
-      flex: 1;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      overscroll-behavior-y: contain;
-      padding: 6px 18px calc(126px + var(--safe-bottom));
-      scroll-padding-bottom: 120px;
+      flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain;
+      padding: 6px 18px calc(116px + var(--safe-bottom));
+      scroll-padding-bottom: calc(116px + var(--safe-bottom));
       position: relative;
     }
 
-    /* Pull-to-Refresh Indicator */
     .ptr-indicator {
-      height: 0;
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: height 0.24s var(--spring), opacity 0.2s;
-      opacity: 0;
+      height: 0; overflow: hidden; display: flex; align-items: center; justify-content: center;
+      transition: height 0.24s var(--spring), opacity 0.2s; opacity: 0;
     }
     .ptr-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: var(--glass-strong);
-      border: 1px solid var(--border);
-      color: var(--accent);
-      font-size: 0.75rem;
-      font-weight: 700;
-      box-shadow: var(--shadow);
+      display: inline-flex; align-items: center; gap: 7px; padding: 6px 14px;
+      border-radius: 999px; background: var(--glass-strong); border: 1px solid var(--border);
+      color: var(--accent); font-size: 0.75rem; font-weight: 700; box-shadow: var(--shadow);
     }
 
-    #scrollStage {
-      will-change: transform;
-      transform: translate3d(0, 0, 0);
-    }
+    #scrollStage { will-change: transform; transform: translate3d(0, 0, 0); }
 
-    /* Scroll-to-Top Floating Button */
     .scroll-top-btn {
       position: fixed;
       right: max(18px, calc(50% - 310px));
       bottom: calc(88px + var(--safe-bottom));
-      width: 42px; height: 42px;
-      border-radius: 50%;
-      border: 1px solid var(--border);
-      background: var(--glass-strong);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      color: var(--accent);
-      display: grid;
-      place-items: center;
+      width: 42px; height: 42px; border-radius: 50%;
+      border: 1px solid var(--border); background: var(--glass-strong);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      color: var(--accent); display: grid; place-items: center;
       box-shadow: 0 12px 26px rgba(0, 0, 0, 0.22);
-      cursor: pointer;
-      z-index: 48;
-      opacity: 0;
-      pointer-events: none;
-      transform: translate3d(0, 16px, 0) scale(0.84);
-      transition: opacity 0.22s ease, transform 0.3s var(--spring-bounce);
+      cursor: pointer; z-index: 48;
+      opacity: 0; pointer-events: none;
+      transform: translate3d(0, 14px, 0) scale(0.84);
+      transition: opacity 0.22s ease, transform 0.28s var(--spring-bounce);
     }
-    .scroll-top-btn.show {
-      opacity: 1;
-      pointer-events: auto;
-      transform: translate3d(0, 0, 0) scale(1);
-    }
+    .scroll-top-btn.show { opacity: 1; pointer-events: auto; transform: translate3d(0, 0, 0) scale(1); }
     .scroll-top-btn:active { transform: scale(0.86); }
 
-    /* GPU-Optimized Cards with Staggered Scroll Reveal */
     .card {
-      background: var(--card);
-      border: 1px solid var(--border);
+      background: var(--card); border: 1px solid var(--border);
       box-shadow: var(--shadow), inset 0 1px 0 var(--highlight);
-      border-radius: var(--radius-xl);
-      padding: 18px;
-      margin-bottom: 14px;
+      border-radius: var(--radius-xl); padding: 18px; margin-bottom: 14px;
       contain: layout style paint;
-      opacity: 0;
-      transform: translate3d(0, 14px, 0) scale(0.985);
-      transition: opacity 0.36s var(--spring), transform 0.42s var(--spring);
+      animation: cardEnter 0.28s var(--spring) both;
     }
-    .card.in-view {
-      opacity: 1;
-      transform: translate3d(0, 0, 0) scale(1);
+    .card:nth-child(2) { animation-delay: 35ms; }
+    .card:nth-child(3) { animation-delay: 70ms; }
+    .card:nth-child(4) { animation-delay: 105ms; }
+    .card.no-anim { animation: none; }
+
+    @keyframes cardEnter {
+      from { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.99); }
+      to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
     }
 
-    @keyframes rise {
-      from { opacity: 0; transform: translate3d(0, 10px, 0); }
-      to { opacity: 1; transform: translate3d(0, 0, 0); }
-    }
-
-    .card.ai-glow {
-      border-color: rgba(124, 58, 237, 0.32);
-      background: var(--card-ai);
-    }
-
+    .card.ai-glow { border-color: rgba(124, 58, 237, 0.32); background: var(--card-ai); }
     .row-between { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-
-    .word-h {
-      font-size: 1.56rem;
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      line-height: 1.15;
-      word-break: break-word;
-    }
-
+    .word-h { font-size: 1.56rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; word-break: break-word; }
     .sub-line { font-size: 0.84rem; color: var(--text-2); margin-top: 3px; }
-
-    .as-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin: 12px 0 4px;
-    }
-
-    .as-hero {
-      font-size: 1.42rem;
-      font-weight: 800;
-      color: var(--accent);
-      line-height: 1.4;
-      word-break: break-word;
-    }
-
-    .roman-line {
-      font-size: 0.83rem;
-      color: var(--text-2);
-      font-style: italic;
-      margin-bottom: 8px;
-    }
-
+    .as-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 12px 0 4px; }
+    .as-hero { font-size: 1.42rem; font-weight: 800; color: var(--accent); line-height: 1.4; word-break: break-word; }
+    .roman-line { font-size: 0.83rem; color: var(--text-2); font-style: italic; margin-bottom: 8px; }
     .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-
     .badge {
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 0.69rem;
-      font-weight: 800;
-      background: var(--accent-soft);
-      color: var(--accent);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
+      padding: 3px 9px; border-radius: 999px; font-size: 0.69rem; font-weight: 800;
+      background: var(--accent-soft); color: var(--accent);
+      text-transform: uppercase; letter-spacing: 0.04em;
+      display: inline-flex; align-items: center; gap: 4px;
     }
     .badge.ai { background: var(--ai-grad); color: #fff; }
     .badge.ok { background: rgba(22, 163, 74, 0.14); color: var(--ok); }
     .badge.warn { background: rgba(217, 119, 6, 0.16); color: var(--warn); }
 
     .icon-row { display: flex; gap: 6px; flex-shrink: 0; }
-
     .c-btn {
-      width: 37px; height: 37px;
-      border-radius: 50%;
-      border: 1px solid var(--border);
-      background: var(--subtle);
-      color: var(--text);
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      transition: transform 0.16s var(--spring-bounce), background 0.15s, color 0.15s;
+      width: 37px; height: 37px; border-radius: 50%; border: 1px solid var(--border);
+      background: var(--subtle); color: var(--text); display: grid; place-items: center;
+      cursor: pointer; transition: transform 0.16s var(--spring-bounce), background 0.15s, color 0.15s;
     }
     .c-btn:active { transform: scale(0.84); background: var(--accent-soft); color: var(--accent); }
 
-    .sec-lbl {
-      font-size: 0.71rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--text-2);
-      margin: 13px 0 7px;
-    }
-
+    .sec-lbl { font-size: 0.71rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-2); margin: 13px 0 7px; }
     .box-list { display: flex; flex-direction: column; gap: 8px; list-style: none; }
-
     .box-item {
-      background: var(--subtle);
-      border-radius: var(--radius-md);
-      padding: 11px 13px;
-      font-size: 0.91rem;
-      line-height: 1.5;
-      transition: transform 0.15s var(--spring), background 0.15s;
+      background: var(--subtle); border-radius: var(--radius-md); padding: 11px 13px;
+      font-size: 0.91rem; line-height: 1.5; transition: transform 0.15s var(--spring), background 0.15s;
     }
     .box-item.clickable { cursor: pointer; display: flex; align-items: center; gap: 12px; }
     .box-item.clickable:active { transform: scale(0.98); background: var(--accent-soft); }
-
     .tool-tile-ic {
-      width: 36px; height: 36px;
-      border-radius: 12px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      display: grid; place-items: center;
-      flex-shrink: 0;
+      width: 36px; height: 36px; border-radius: 12px; background: var(--accent-soft); color: var(--accent);
+      display: grid; place-items: center; flex-shrink: 0;
     }
-
-    .box-item small {
-      display: block;
-      margin-top: 3px;
-      color: var(--text-2);
-      font-style: italic;
-    }
+    .box-item small { display: block; margin-top: 3px; color: var(--text-2); font-style: italic; }
 
     .tags { display: flex; flex-wrap: wrap; gap: 6px; }
-
     .tag {
-      padding: 5px 11px;
-      border-radius: 12px;
-      background: var(--subtle);
-      color: var(--text);
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
+      padding: 5px 11px; border-radius: 12px; background: var(--subtle); color: var(--text);
+      font-size: 0.8rem; font-weight: 600; cursor: pointer;
       transition: transform 0.15s var(--spring-bounce), background 0.15s;
     }
     .tag:active { background: var(--accent-soft); color: var(--accent); transform: scale(0.92); }
 
-    .quick-ai-row {
-      display: flex;
-      gap: 6px;
-      margin-top: 12px;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
+    .quick-ai-row { display: flex; gap: 6px; margin-top: 12px; overflow-x: auto; scrollbar-width: none; }
     .quick-ai-row::-webkit-scrollbar { display: none; }
-
     .qai-btn {
-      border: 1px solid rgba(124, 58, 237, 0.28);
-      background: rgba(124, 58, 237, 0.09);
-      color: var(--text);
-      border-radius: 12px;
-      padding: 7px 11px;
-      font-size: 0.76rem;
-      font-weight: 700;
-      white-space: nowrap;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
+      border: 1px solid rgba(124, 58, 237, 0.28); background: rgba(124, 58, 237, 0.09); color: var(--text);
+      border-radius: 12px; padding: 7px 11px; font-size: 0.76rem; font-weight: 700;
+      white-space: nowrap; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
       transition: transform 0.15s var(--spring-bounce);
     }
     .qai-btn:active { transform: scale(0.93); background: var(--accent-soft); }
 
     .btn-grad {
-      width: 100%;
-      margin-top: 11px;
-      border: none;
-      border-radius: 16px;
-      padding: 12px 16px;
-      background: var(--ai-grad);
-      color: #fff;
-      font-size: 0.89rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
+      width: 100%; margin-top: 11px; border: none; border-radius: 16px; padding: 12px 16px;
+      background: var(--ai-grad); color: #fff; font-size: 0.89rem; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
       box-shadow: 0 8px 20px -6px rgba(124, 58, 237, 0.45);
       transition: transform 0.16s var(--spring-bounce);
     }
     .btn-grad:active { transform: scale(0.96); }
 
     .btn-soft {
-      width: 100%;
-      margin-top: 9px;
-      border: 1px solid var(--border);
-      border-radius: 15px;
-      padding: 10px 14px;
-      background: var(--subtle);
-      color: var(--text);
-      font-size: 0.84rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
+      width: 100%; margin-top: 9px; border: 1px solid var(--border); border-radius: 15px; padding: 10px 14px;
+      background: var(--subtle); color: var(--text); font-size: 0.84rem; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       transition: transform 0.15s var(--spring-bounce);
     }
     .btn-soft:active { transform: scale(0.96); }
 
     .field, textarea.field {
-      width: 100%;
-      margin-top: 8px;
-      padding: 11px 14px;
-      border-radius: 15px;
-      border: 1px solid var(--border);
-      background: var(--subtle);
-      color: var(--text);
-      font-family: inherit;
-      font-size: 0.93rem;
-      outline: none;
-      resize: vertical;
+      width: 100%; margin-top: 8px; padding: 11px 14px; border-radius: 15px;
+      border: 1px solid var(--border); background: var(--subtle); color: var(--text);
+      font-family: inherit; font-size: 0.93rem; outline: none; resize: vertical;
     }
     .field:focus { border-color: var(--accent); }
 
-    .seg {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      background: var(--subtle);
-      padding: 4px;
-      border-radius: 14px;
-      gap: 4px;
-      margin-top: 8px;
-    }
+    .seg { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--subtle); padding: 4px; border-radius: 14px; gap: 4px; margin-top: 8px; }
     .seg.four { grid-template-columns: repeat(4, 1fr); }
     .seg.two { grid-template-columns: repeat(2, 1fr); }
-
     .seg-b {
-      border: none;
-      background: transparent;
-      color: var(--text-2);
-      padding: 8px 4px;
-      border-radius: 11px;
-      font-size: 0.77rem;
-      font-weight: 700;
-      cursor: pointer;
+      border: none; background: transparent; color: var(--text-2); padding: 8px 4px; border-radius: 11px;
+      font-size: 0.77rem; font-weight: 700; cursor: pointer;
       transition: background 0.18s, color 0.18s, transform 0.14s var(--spring-bounce);
     }
     .seg-b:active { transform: scale(0.94); }
-    .seg-b.active {
-      background: var(--card);
-      color: var(--text);
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
-    }
+    .seg-b.active { background: var(--card); color: var(--text); box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12); }
 
-    /* Brand Icon Pack Picker Grid */
-    .icon-pack-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      margin-top: 10px;
-    }
+    .icon-pack-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
     .pack-card {
-      border: 1.5px solid var(--border);
-      background: var(--subtle);
-      border-radius: 16px;
-      padding: 10px 6px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      cursor: pointer;
-      transition: transform 0.18s var(--spring-bounce), border-color 0.2s, background 0.2s;
+      border: 1.5px solid var(--border); background: var(--subtle); border-radius: 16px;
+      padding: 10px 6px; display: flex; flex-direction: column; align-items: center; gap: 6px;
+      cursor: pointer; transition: transform 0.18s var(--spring-bounce), border-color 0.2s, background 0.2s;
     }
     .pack-card:active { transform: scale(0.92); }
-    .pack-card.active {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-    }
+    .pack-card.active { border-color: var(--accent); background: var(--accent-soft); }
     .pack-swatch {
-      width: 42px; height: 42px;
-      border-radius: 13px;
-      display: grid; place-items: center;
-      color: #fff; font-size: 1.3rem; font-weight: 800;
-      position: relative;
+      width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center;
+      color: #fff; font-size: 1.3rem; font-weight: 800; position: relative;
       box-shadow: 0 6px 14px -4px rgba(0, 0, 0, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.4);
     }
     .pack-swatch i { position: absolute; top: 4px; right: 5px; font-style: normal; font-size: 0.55rem; color: #e0f2fe; }
     .pack-card small { font-size: 0.69rem; font-weight: 700; color: var(--text); }
 
-    /* Chat Bubbles */
     .chat-wrap { display: flex; flex-direction: column; gap: 10px; }
-    .bubble {
-      padding: 13px 15px;
-      border-radius: 19px;
-      font-size: 0.9rem;
-      line-height: 1.55;
-      max-width: 93%;
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
+    .bubble { padding: 13px 15px; border-radius: 19px; font-size: 0.9rem; line-height: 1.55; max-width: 93%; white-space: pre-wrap; word-break: break-word; }
     .bubble.user { align-self: flex-end; background: var(--accent); color: #fff; border-bottom-right-radius: 6px; }
     .bubble.ai { align-self: flex-start; background: var(--card); border: 1px solid var(--border); border-bottom-left-radius: 6px; }
 
-    /* Quiz */
     .quiz-opt {
-      width: 100%;
-      text-align: left;
-      padding: 13px 15px;
-      margin-top: 8px;
-      border-radius: 15px;
-      border: 1px solid var(--border);
-      background: var(--subtle);
-      color: var(--text);
-      font-size: 0.93rem;
-      font-weight: 600;
-      cursor: pointer;
+      width: 100%; text-align: left; padding: 13px 15px; margin-top: 8px; border-radius: 15px;
+      border: 1px solid var(--border); background: var(--subtle); color: var(--text);
+      font-size: 0.93rem; font-weight: 600; cursor: pointer;
       transition: transform 0.14s var(--spring-bounce), background 0.16s;
     }
     .quiz-opt:active { transform: scale(0.98); }
     .quiz-opt.correct { background: rgba(22, 163, 74, 0.22); border-color: var(--ok); color: var(--ok); }
     .quiz-opt.wrong { background: rgba(220, 38, 38, 0.18); border-color: var(--err); color: var(--err); }
 
-    .diag-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 9px 12px;
-      background: var(--subtle);
-      border-radius: 12px;
-      margin-top: 7px;
-      font-size: 0.83rem;
-    }
-
-    .prog-track {
-      width: 100%; height: 7px;
-      background: var(--subtle);
-      border-radius: 999px;
-      overflow: hidden;
-      margin-top: 10px;
-      display: none;
-    }
+    .diag-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 12px; background: var(--subtle); border-radius: 12px; margin-top: 7px; font-size: 0.83rem; }
+    .prog-track { width: 100%; height: 7px; background: var(--subtle); border-radius: 999px; overflow: hidden; margin-top: 10px; display: none; }
     .prog-fill { height: 100%; width: 0%; background: var(--ai-grad); transition: width 0.2s; }
 
-    /* Assamese Virtual Keyboard */
     .kb-drawer {
-      display: none;
-      background: var(--glass-strong);
-      backdrop-filter: blur(22px);
-      -webkit-backdrop-filter: blur(22px);
-      border-top: 1px solid var(--border);
-      padding: 10px 8px calc(94px + var(--safe-bottom));
-      max-height: 38vh;
-      overflow-y: auto;
-      z-index: 35;
+      display: none; background: var(--glass-strong); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+      border-top: 1px solid var(--border); padding: 10px 8px calc(92px + var(--safe-bottom));
+      max-height: 38vh; overflow-y: auto; z-index: 35;
     }
-    .kb-drawer.open { display: block; animation: rise 0.22s var(--spring) both; }
+    .kb-drawer.open { display: block; animation: cardEnter 0.2s var(--spring) both; }
     .kb-grid { display: grid; grid-template-columns: repeat(9, 1fr); gap: 5px; }
     .kb-key {
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
-      border-radius: 10px;
-      padding: 8px 0;
-      font-size: 1rem;
-      font-weight: 600;
-      cursor: pointer;
+      border: 1px solid var(--border); background: var(--card); color: var(--text);
+      border-radius: 10px; padding: 8px 0; font-size: 1rem; font-weight: 600; cursor: pointer;
       transition: transform 0.12s var(--spring-bounce), background 0.12s;
     }
     .kb-key:active { background: var(--accent); color: #fff; transform: scale(0.88); }
 
-    /* =====================================================================
-       FLOATING LIQUID-GLASS NAVBAR WITH SLIDING PILL, RIPPLE & SPRING POP
-       ===================================================================== */
     nav.dock {
       position: fixed;
-      bottom: calc(12px + var(--safe-bottom));
+      bottom: calc(10px + var(--safe-bottom));
       left: 50%;
-      transform: translateX(-50%);
+      transform: translate3d(-50%, 0, 0);
       width: calc(100% - 28px);
       max-width: 470px;
       background: var(--glass-strong);
-      backdrop-filter: blur(28px);
-      -webkit-backdrop-filter: blur(28px);
+      backdrop-filter: blur(28px); -webkit-backdrop-filter: blur(28px);
       border: 1px solid var(--border);
-      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.26), inset 0 1px 0 var(--highlight);
-      border-radius: 30px;
-      padding: 5px;
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      z-index: 55;
-      overflow: hidden;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.24), inset 0 1px 0 var(--highlight);
+      border-radius: 30px; padding: 5px;
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      z-index: 55; overflow: hidden;
+      transition: transform 0.28s var(--spring), opacity 0.22s ease;
+    }
+    body.ime-open nav.dock,
+    body.ime-open .scroll-top-btn {
+      transform: translate3d(-50%, 110px, 0);
+      opacity: 0;
+      pointer-events: none;
     }
 
     .dock-slider {
-      position: absolute;
-      top: 5px;
-      bottom: 5px;
-      left: 5px;
-      width: calc((100% - 10px) / 5);
-      border-radius: 24px;
-      background: var(--accent-soft);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.35), 0 6px 16px -6px rgba(0, 122, 255, 0.35);
-      pointer-events: none;
-      z-index: 0;
+      position: absolute; top: 5px; bottom: 5px; left: 5px;
+      width: calc((100% - 10px) / 5); border-radius: 24px;
+      background: var(--accent-soft); border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.34), 0 6px 16px -6px rgba(0, 122, 255, 0.32);
+      pointer-events: none; z-index: 0;
       transform: translate3d(0%, 0, 0);
-      transition: transform 0.42s var(--spring-bounce);
+      transition: transform 0.38s var(--spring-bounce);
       will-change: transform;
-    }
-    .dock-slider.stretch {
-      transition: transform 0.42s var(--spring-bounce);
     }
 
     .nav-b {
-      position: relative;
-      z-index: 1;
-      overflow: hidden;
-      border: none;
-      background: transparent;
-      color: var(--text-2);
-      padding: 8px 2px 7px;
-      border-radius: 24px;
-      font-size: 0.66rem;
-      font-weight: 700;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      cursor: pointer;
-      transition: color 0.22s ease, transform 0.16s var(--spring-bounce);
+      position: relative; z-index: 1; overflow: hidden;
+      border: none; background: transparent; color: var(--text-2);
+      padding: 8px 2px 7px; border-radius: 24px;
+      font-size: 0.66rem; font-weight: 700;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      cursor: pointer; transition: color 0.2s ease, transform 0.15s var(--spring-bounce);
     }
     .nav-b:active { transform: scale(0.9); }
     .nav-b.active { color: var(--accent); }
-
-    .nav-ic {
-      display: grid;
-      place-items: center;
-      width: 24px; height: 24px;
-      transition: transform 0.26s var(--spring-bounce);
-    }
+    .nav-ic { display: grid; place-items: center; width: 24px; height: 24px; transition: transform 0.24s var(--spring-bounce); }
     .nav-b.active .nav-ic { transform: translateY(-1px) scale(1.06); }
-    .nav-b.pop .nav-ic { animation: navPop 0.38s var(--spring-bounce); }
+    .nav-b.pop .nav-ic { animation: navPop 0.34s var(--spring-bounce); }
 
     @keyframes navPop {
-      0% { transform: scale(0.78); }
-      52% { transform: translateY(-3px) scale(1.22); }
+      0% { transform: scale(0.8); }
+      52% { transform: translateY(-3px) scale(1.2); }
       100% { transform: translateY(-1px) scale(1.06); }
     }
 
     .nav-ripple {
-      position: absolute;
-      border-radius: 50%;
+      position: absolute; border-radius: 50%;
       background: radial-gradient(circle, var(--accent) 0%, transparent 72%);
-      opacity: 0.35;
-      pointer-events: none;
+      opacity: 0.35; pointer-events: none;
       transform: translate(-50%, -50%) scale(0);
-      animation: navRippleAnim 0.44s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+      animation: navRippleAnim 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
     }
     @keyframes navRippleAnim {
-      0% { transform: translate(-50%, -50%) scale(0); opacity: 0.42; }
-      100% { transform: translate(-50%, -50%) scale(2.8); opacity: 0; }
+      0% { transform: translate(-50%, -50%) scale(0); opacity: 0.4; }
+      100% { transform: translate(-50%, -50%) scale(2.7); opacity: 0; }
     }
 
-    /* Skeleton & Toast */
     .skel {
       height: 16px; border-radius: 9px; margin-bottom: 10px;
       background: linear-gradient(90deg, var(--subtle) 25%, var(--border) 50%, var(--subtle) 75%);
-      background-size: 200% 100%;
-      animation: shim 1.05s infinite;
+      background-size: 200% 100%; animation: shim 1.05s infinite;
     }
     @keyframes shim { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
 
     .toast {
       position: fixed;
-      top: calc(var(--safe-top) + 56px);
+      top: calc(var(--safe-top) + 10px);
       left: 50%;
-      transform: translateX(-50%) translateY(-14px);
-      background: var(--island-bg);
-      color: var(--island-fg);
-      padding: 9px 16px;
-      border-radius: 999px;
-      font-size: 0.79rem;
-      font-weight: 600;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.22s, transform 0.24s var(--spring-bounce);
-      z-index: 80;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.3);
+      transform: translate3d(-50%, -16px, 0);
+      background: var(--toast-bg); color: var(--toast-fg);
+      padding: 9px 16px; border-radius: 999px; font-size: 0.79rem; font-weight: 600;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.2s, transform 0.24s var(--spring-bounce);
+      z-index: 85; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.32);
+      white-space: nowrap; max-width: calc(100vw - 32px); overflow: hidden; text-overflow: ellipsis;
     }
-    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast.show { opacity: 1; transform: translate3d(-50%, 0, 0); }
 
     .empty { text-align: center; color: var(--text-2); padding: 28px 14px; font-size: 0.89rem; line-height: 1.5; }
   </style>
 </head>
 <body>
+  <div class="top-loader" id="topLoader"></div>
   <div class="toast" id="toast"></div>
 
   <div class="shell">
-    <div class="island-bar">
-      <div class="island" id="island">
-        <span class="dot" id="islandDot"></span>
-        <span id="islandText">Online • Fast Engine</span>
-      </div>
-    </div>
-
     <header id="appHeader">
       <div class="hdr-top">
         <div class="brand-wrap" id="brandHomeBtn">
           <div class="app-emblem" id="appEmblem"><span>অ</span><i>✦</i></div>
           <div class="brand">
             <h1>অভিধান AI Pro</h1>
-            <small id="verBadge">v2.3.0 • Fast Online + OTA</small>
+            <small id="verBadge">v2.4.0 • Online + OTA</small>
           </div>
         </div>
         <div class="hdr-actions">
@@ -1052,14 +647,12 @@
 
   <script>
     (function () {
-      // Confirm healthy OTA boot immediately
       localStorage.removeItem("abhidhan_ota_boot_guard");
 
-      const APP_VERSION = "2.3.0";
+      const APP_VERSION = "2.4.0";
       const BOOT_INFO = window.__ABHIDHAN_BOOT__ || { apkVersion: APP_VERSION, defaultRepo: "__GITHUB_REPO__", source: "bundled", activeVersion: APP_VERSION };
       const EFFECTIVE_VERSION = BOOT_INFO.activeVersion || APP_VERSION;
 
-      // --- Crisp Custom SF-Style SVG Icon Pack ---
       const SVG_ICONS = {
         search: `<svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7" fill="currentColor" fill-opacity="0.12"/><path d="M20 20l-3.8-3.8"/></svg>`,
         translate: `<svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h12"/><path d="M12 3l4 4-4 4"/><path d="M20 17H8"/><path d="M12 13l-4 4 4 4"/></svg>`,
@@ -1103,7 +696,6 @@
         { en: "Perspicacious", as: "তীক্ষ্ণদৃষ্টিসম্পন্ন, বিচক্ষণ", ipa: "/ˌpɜː.spɪˈkeɪ.ʃəs/", def: "Having a ready insight into and understanding of things." }
       ];
 
-      // --- State ---
       const TAB_ORDER = ["lookup", "translate", "ai", "study", "settings"];
       const tabScrollPos = { lookup: 0, translate: 0, ai: 0, study: 0, settings: 0 };
       let activeTab = "lookup";
@@ -1119,6 +711,7 @@
       let sugSeq = 0;
       let activeAudio = null;
       let lastBackPress = 0;
+      let busyCounter = 0;
       const sugCache = new Map();
 
       function safeReadJSON(key, fallback) {
@@ -1143,6 +736,7 @@
       let chatLog = safeReadJSON("abhidhan_chat", []);
       let quizState = { score: 0, streak: 0, total: 0, current: null, answered: false };
 
+      const topLoader = document.getElementById("topLoader");
       const appHeader = document.getElementById("appHeader");
       const mainScroller = document.getElementById("mainScroller");
       const scrollStage = document.getElementById("scrollStage");
@@ -1156,14 +750,10 @@
       const micBtn = document.getElementById("micBtn");
       const searchBtn = document.getElementById("searchBtn");
       const suggestBox = document.getElementById("suggestBox");
-      const island = document.getElementById("island");
-      const islandDot = document.getElementById("islandDot");
-      const islandText = document.getElementById("islandText");
       const verBadge = document.getElementById("verBadge");
       const otaPill = document.getElementById("otaPill");
       const dockSlider = document.getElementById("dockSlider");
 
-      // Hydrate static SVG chrome
       clearBtn.innerHTML = SVG_ICONS.clear;
       pasteBtn.innerHTML = SVG_ICONS.paste;
       micBtn.innerHTML = SVG_ICONS.mic;
@@ -1175,6 +765,41 @@
 
       verBadge.textContent = `v${EFFECTIVE_VERSION} • ${BOOT_INFO.source === "ota" ? "OTA Live" : "APK"}`;
 
+      function syncNativeInsets() {
+        try {
+          if (window.AbhidhanNative && typeof window.AbhidhanNative.getInsets === "function") {
+            const parsed = JSON.parse(window.AbhidhanNative.getInsets());
+            if (typeof parsed.top === "number") document.documentElement.style.setProperty("--native-safe-top", `${parsed.top}px`);
+            if (typeof parsed.bottom === "number") document.documentElement.style.setProperty("--native-safe-bottom", `${parsed.bottom}px`);
+          }
+        } catch {}
+      }
+
+      window.__onNativeInsets = function (topDp, bottomDp, imeOpen) {
+        if (typeof topDp === "number") document.documentElement.style.setProperty("--native-safe-top", `${topDp}px`);
+        if (typeof bottomDp === "number") document.documentElement.style.setProperty("--native-safe-bottom", `${bottomDp}px`);
+        document.body.classList.toggle("ime-open", Boolean(imeOpen));
+      };
+
+      document.addEventListener("focusin", (e) => {
+        if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) {
+          document.body.classList.add("ime-open");
+        }
+      });
+      document.addEventListener("focusout", () => {
+        setTimeout(() => {
+          const el = document.activeElement;
+          if (!el || (el.tagName !== "INPUT" && el.tagName !== "TEXTAREA")) {
+            document.body.classList.remove("ime-open");
+          }
+        }, 120);
+      });
+
+      function setLoading(isBusy) {
+        busyCounter = Math.max(0, busyCounter + (isBusy ? 1 : -1));
+        topLoader.classList.toggle("active", busyCounter > 0);
+      }
+
       function haptic(ms = 9) {
         if (navigator.vibrate) try { navigator.vibrate(ms); } catch {}
       }
@@ -1185,12 +810,6 @@
         el.classList.add("show");
         clearTimeout(el._t);
         el._t = setTimeout(() => el.classList.remove("show"), 2300);
-      }
-
-      function setIsland(text, state = "ok") {
-        islandText.textContent = text;
-        islandDot.className = "dot" + (state === "busy" ? " busy" : state === "warn" ? " warn" : state === "err" ? " err" : "");
-        island.classList.toggle("expanded", state === "busy");
       }
 
       function esc(s = "") {
@@ -1205,41 +824,13 @@
         pasteBtn.style.display = hasText ? "none" : "grid";
       }
 
-      // --- Staggered GPU Scroll Reveal Engine ---
-      let cardObserver = null;
-      function observeCards() {
-        const cards = mainView.querySelectorAll(".card");
-        if (!cards.length) return;
-        const isEco = document.documentElement.dataset.perf === "eco";
-        if (isEco || !("IntersectionObserver" in window)) {
-          cards.forEach((c) => c.classList.add("in-view"));
-          return;
-        }
-        if (cardObserver) cardObserver.disconnect();
-        cardObserver = new IntersectionObserver((entries) => {
-          let delayIdx = 0;
-          entries.forEach((en) => {
-            if (en.isIntersecting) {
-              en.target.style.transitionDelay = `${Math.min(delayIdx * 42, 168)}ms`;
-              en.target.classList.add("in-view");
-              cardObserver.unobserve(en.target);
-              delayIdx++;
-            }
-          });
-        }, { root: mainScroller, rootMargin: "40px 0px", threshold: 0.02 });
-        cards.forEach((c) => cardObserver.observe(c));
-      }
-
-      // --- Realme UI / iOS Smooth Scrolling Effects + Elastic Rubber-Band + Pull-to-Refresh ---
       let scrollTicking = false;
       mainScroller.addEventListener("scroll", () => {
         if (scrollTicking) return;
         scrollTicking = true;
         requestAnimationFrame(() => {
           const y = mainScroller.scrollTop;
-          const isScrolled = y > 16;
-          appHeader.classList.toggle("scrolled", isScrolled);
-          island.classList.toggle("compact", isScrolled && !island.classList.contains("expanded"));
+          appHeader.classList.toggle("scrolled", y > 14);
           scrollTopBtn.classList.toggle("show", y > 220);
           tabScrollPos[activeTab] = y;
           scrollTicking = false;
@@ -1251,13 +842,15 @@
         mainScroller.scrollTo({ top: 0, behavior: "smooth" });
       };
 
-      // Elastic rubber-band touch physics & Pull-to-Refresh
-      let touchStartY = 0;
-      let pullingMode = null; // "top" | "bottom" | null
-      let pullDist = 0;
+      let touchStartX = 0, touchStartY = 0, touchBlocked = false, pullingMode = null, pullDist = 0;
 
       mainScroller.addEventListener("touchstart", (e) => {
-        if (document.documentElement.dataset.perf === "eco" || e.touches.length !== 1) return;
+        if (document.documentElement.dataset.perf === "eco" || e.touches.length !== 1) {
+          touchBlocked = true; return;
+        }
+        const target = e.target;
+        touchBlocked = Boolean(target && target.closest("textarea, input, .chip-strip, .quick-ai-row"));
+        touchStartX = e.touches[0].clientX;
         touchStartY = e.touches[0].clientY;
         pullingMode = null;
         pullDist = 0;
@@ -1265,45 +858,46 @@
       }, { passive: true });
 
       mainScroller.addEventListener("touchmove", (e) => {
-        if (document.documentElement.dataset.perf === "eco" || e.touches.length !== 1) return;
+        if (touchBlocked || e.touches.length !== 1) return;
+        const dx = e.touches[0].clientX - touchStartX;
         const dy = e.touches[0].clientY - touchStartY;
+        if (!pullingMode && Math.abs(dy) < Math.abs(dx) * 1.35) return;
+
         const atTop = mainScroller.scrollTop <= 0;
         const atBottom = mainScroller.scrollTop + mainScroller.clientHeight >= mainScroller.scrollHeight - 2;
 
-        if (atTop && dy > 6) {
+        if (atTop && dy > 8) {
           pullingMode = "top";
-          pullDist = Math.min(68, Math.pow(dy - 6, 0.74));
+          pullDist = Math.min(64, Math.pow(dy - 8, 0.74));
           scrollStage.style.transform = `translate3d(0, ${pullDist}px, 0)`;
           if (activeTab === "lookup" && currentEntry) {
             ptrIndicator.style.height = `${Math.min(44, pullDist * 0.78)}px`;
             ptrIndicator.style.opacity = String(Math.min(1, pullDist / 38));
-            ptrText.innerHTML = pullDist > 46
+            ptrText.innerHTML = pullDist > 45
               ? `${SVG_ICONS.refresh}<span>Release for live refresh</span>`
               : `${SVG_ICONS.refresh}<span>Pull to refresh live</span>`;
           }
         } else if (atBottom && dy < -10) {
           pullingMode = "bottom";
-          pullDist = Math.min(42, Math.pow(Math.abs(dy + 10), 0.68));
+          pullDist = Math.min(38, Math.pow(Math.abs(dy + 10), 0.66));
           scrollStage.style.transform = `translate3d(0, ${-pullDist}px, 0)`;
         }
       }, { passive: true });
 
-      mainScroller.addEventListener("touchend", () => {
+      function resetRubberBand() {
         if (!pullingMode) return;
-        const shouldRefresh = pullingMode === "top" && pullDist > 46 && activeTab === "lookup" && currentEntry;
-        scrollStage.style.transition = "transform 0.42s cubic-bezier(0.22, 1, 0.36, 1)";
+        const shouldRefresh = pullingMode === "top" && pullDist > 45 && activeTab === "lookup" && currentEntry;
+        scrollStage.style.transition = "transform 0.38s cubic-bezier(0.22, 1, 0.36, 1)";
         scrollStage.style.transform = "translate3d(0, 0, 0)";
         ptrIndicator.style.height = "0px";
         ptrIndicator.style.opacity = "0";
         pullingMode = null;
         pullDist = 0;
-        if (shouldRefresh) {
-          haptic(14);
-          lookupWord(currentEntry.query || currentEntry.en, true);
-        }
-      }, { passive: true });
+        if (shouldRefresh) { haptic(14); lookupWord(currentEntry.query || currentEntry.en, true); }
+      }
+      mainScroller.addEventListener("touchend", resetRubberBand, { passive: true });
+      mainScroller.addEventListener("touchcancel", resetRubberBand, { passive: true });
 
-      // --- Theme, Icon Pack & Performance Mode ---
       const mqDark = window.matchMedia("(prefers-color-scheme: dark)");
 
       function applyTheme(mode) {
@@ -1313,9 +907,12 @@
         const btn = document.getElementById("themeBtn");
         btn.innerHTML = mode === "auto"
           ? `${SVG_ICONS.auto}<span>Auto</span>`
-          : dark
-            ? `${SVG_ICONS.moon}<span>Dark</span>`
-            : `${SVG_ICONS.sun}<span>Light</span>`;
+          : dark ? `${SVG_ICONS.moon}<span>Dark</span>` : `${SVG_ICONS.sun}<span>Light</span>`;
+        try {
+          if (window.AbhidhanNative && typeof window.AbhidhanNative.setSystemBarTheme === "function") {
+            window.AbhidhanNative.setSystemBarTheme(!dark);
+          }
+        } catch {}
       }
 
       function applyIconPack(packId) {
@@ -1353,7 +950,6 @@
         mainScroller.scrollTo({ top: 0, behavior: "smooth" });
       };
 
-      // --- Dual-Transport HTTP Engine (Native CapacitorHttp.request + Unpatched Web Fetch) ---
       function getNativeHttpPlugin() {
         try {
           const cap = window.Capacitor;
@@ -1423,7 +1019,6 @@
         return await smartHttp(url, { method: "GET", responseType: "text", timeoutMs });
       }
 
-      // --- Multi-Engine Live Online APIs ---
       async function googleGtxTranslate(text, sl, tl) {
         const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${encodeURIComponent(sl)}&tl=${encodeURIComponent(tl)}&dt=t&dt=bd&dt=rm&dj=1&q=${encodeURIComponent(text)}`;
         const data = await fetchJSON(url, {}, 8500);
@@ -1465,8 +1060,7 @@
           const arr = await fetchJSON(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`, {}, 6500);
           if (!Array.isArray(arr) || !arr[0]) return null;
           const d = arr[0];
-          let ipa = d.phonetic || "";
-          let audio = "";
+          let ipa = d.phonetic || "", audio = "";
           for (const p of (d.phonetics || [])) {
             if (!ipa && p.text) ipa = p.text;
             if (!audio && p.audio) audio = p.audio;
@@ -1504,7 +1098,6 @@
         }
       }
 
-      // --- Gemini AI Engine ---
       function getGeminiKey() { return (localStorage.getItem("gemini_api_key") || "").trim(); }
       function getGeminiModel() { return localStorage.getItem("gemini_model") || "gemini-2.5-flash"; }
 
@@ -1535,7 +1128,6 @@
         throw lastErr || new Error("Gemini request failed");
       }
 
-      // --- Bilingual Audio Pronunciation ---
       function stopAudio() {
         if (activeAudio) {
           try { activeAudio.pause(); activeAudio.src = ""; } catch {}
@@ -1571,7 +1163,6 @@
         }
       }
 
-      // --- Cached Autocomplete ---
       let sugTimer = null;
       searchInput.addEventListener("input", () => {
         syncSearchButtons();
@@ -1617,7 +1208,6 @@
         if (!e.target.closest(".search-wrap")) suggestBox.classList.remove("open");
       });
 
-      // --- LRU Cache ---
       function putCache(key, entry) {
         delete lookupCache[key];
         lookupCache[key] = entry;
@@ -1626,11 +1216,11 @@
         safeSaveJSON("abhidhan_cache", lookupCache);
       }
 
-      // --- Parallel Multi-Engine Lookup ---
       async function lookupWord(raw, forceLive = false) {
         const q = String(raw || "").trim();
         if (!q) return;
         haptic();
+        searchInput.blur();
         suggestBox.classList.remove("open");
         if (activeTab !== "lookup") setTab("lookup", false);
         searchInput.value = q;
@@ -1647,14 +1237,13 @@
           recents = [q, ...recents.filter((x) => x.toLowerCase() !== cacheKey)].slice(0, 16);
           safeSaveJSON("abhidhan_recents", recents);
           renderLookupCard(cached, true);
-          setIsland("Instant Cache • 0ms", "ok");
           return;
         }
 
         const t0 = performance.now();
-        setIsland(`Searching "${q.slice(0, 15)}"...`, "busy");
+        setLoading(true);
         mainView.innerHTML = `
-          <div class="card in-view">
+          <div class="card no-anim">
             <div class="skel" style="width:52%;height:26px;"></div>
             <div class="skel" style="width:32%;"></div>
             <div class="skel" style="width:86%;height:22px;margin-top:14px;"></div>
@@ -1664,11 +1253,7 @@
 
         try {
           const isAs = /[\u0980-\u09FF]/.test(q);
-          let tr = null;
-          let dict = null;
-          let enCandidate = q;
-          let asDisplay = "";
-          let romanAs = "";
+          let tr = null, dict = null, enCandidate = q, asDisplay = "", romanAs = "";
 
           if (!isAs) {
             const enHead = q.split(/[\s,;\/]+/)[0].replace(/[^a-zA-Z'-]/g, "");
@@ -1720,7 +1305,6 @@
           safeSaveJSON("abhidhan_recents", recents);
 
           renderLookupCard(currentEntry, false);
-          setIsland(`Live • ${elapsed}ms`, "ok");
 
           if (getGeminiKey() && localStorage.getItem("auto_ai") === "true" && !currentEntry.ai) {
             runAIDeepExplain();
@@ -1730,21 +1314,21 @@
           if (cached) {
             currentEntry = cached;
             renderLookupCard(cached, true);
-            setIsland("Offline • Cache", "warn");
-            toast("Network failed — showing cached result");
+            toast("Offline — showing cached result");
           } else {
-            setIsland("Network Unavailable", "err");
             mainView.innerHTML = `
-              <div class="card in-view empty">
-                <strong>Could not reach live dictionary servers</strong><br/>
+              <div class="card empty">
+                <strong>Could not reach dictionary servers</strong><br/>
                 <small style="display:block;margin-top:6px;">${esc(err.message)}</small>
                 <button class="btn-soft" id="retryBtn">${SVG_ICONS.refresh}<span>Retry Lookup</span></button>
-                <button class="btn-soft" id="diagJumpBtn">${SVG_ICONS.settings}<span>Run Network Diagnostics</span></button>
+                <button class="btn-soft" id="diagJumpBtn">${SVG_ICONS.settings}<span>Network Diagnostics</span></button>
               </div>
             `;
             document.getElementById("retryBtn").onclick = () => lookupWord(q, true);
             document.getElementById("diagJumpBtn").onclick = () => setTab("settings");
           }
+        } finally {
+          setLoading(false);
         }
       }
 
@@ -1821,7 +1405,6 @@
           <div id="aiSlot"></div>
         `;
 
-        observeCards();
         const refBadge = document.getElementById("refreshLiveBadge");
         if (refBadge) refBadge.onclick = () => lookupWord(e.query || e.en, true);
 
@@ -1874,15 +1457,15 @@
           forms: `List the word family / verb conjugations / noun & adjective forms of "${currentEntry.en}" with short Assamese meanings (use ৰ and ৱ).`
         };
 
-        setIsland("AI Quick Insight...", "busy");
-        slot.innerHTML = `<div class="card in-view ai-glow"><div class="skel" style="width:45%"></div><div class="skel" style="width:95%"></div></div>`;
+        setLoading(true);
+        slot.innerHTML = `<div class="card ai-glow no-anim"><div class="skel" style="width:45%"></div><div class="skel" style="width:95%"></div></div>`;
         try {
           const text = await callGemini(promptMap[kind], false);
-          setIsland("AI Ready", "ok");
-          slot.innerHTML = `<section class="card in-view ai-glow"><span class="badge ai">✦ AI Quick Insight</span><div style="margin-top:10px;white-space:pre-wrap;line-height:1.55;font-size:0.91rem;">${esc(text)}</div></section>`;
+          slot.innerHTML = `<section class="card ai-glow"><span class="badge ai">✦ AI Quick Insight</span><div style="margin-top:10px;white-space:pre-wrap;line-height:1.55;font-size:0.91rem;">${esc(text)}</div></section>`;
         } catch (err) {
-          setIsland("AI Error", "err");
-          slot.innerHTML = `<div class="card in-view ai-glow">AI Error: ${esc(err.message)}</div>`;
+          slot.innerHTML = `<div class="card ai-glow">AI Error: ${esc(err.message)}</div>`;
+        } finally {
+          setLoading(false);
         }
       }
 
@@ -1891,7 +1474,7 @@
         const slot = document.getElementById("aiSlot");
         if (!getGeminiKey()) {
           slot.innerHTML = `
-            <div class="card in-view ai-glow">
+            <div class="card ai-glow">
               <span class="badge ai">✦ Gemini AI</span>
               <p style="font-size:0.89rem;margin-top:10px;line-height:1.5;">
                 Add your free <strong>Gemini API Key</strong> in <strong>System</strong> to unlock authentic Assamese nuance breakdowns, collocations, idioms, etymology, and bilingual example sentences.
@@ -1903,8 +1486,8 @@
           return;
         }
 
-        setIsland("Gemini AI Analyzing...", "busy");
-        slot.innerHTML = `<div class="card in-view ai-glow"><div class="skel" style="width:45%"></div><div class="skel" style="width:100%"></div><div class="skel" style="width:82%"></div></div>`;
+        setLoading(true);
+        slot.innerHTML = `<div class="card ai-glow no-anim"><div class="skel" style="width:45%"></div><div class="skel" style="width:100%"></div><div class="skel" style="width:82%"></div></div>`;
 
         try {
           const prompt = `You are a master English-Assamese lexicographer. Always use authentic Assamese script (use ৰ and ৱ, never Bengali র).
@@ -1925,10 +1508,10 @@ Return ONLY valid JSON with these exact keys:
           currentEntry.ai = ai;
           putCache((currentEntry.query || currentEntry.en).toLowerCase(), currentEntry);
           renderAICard(ai);
-          setIsland("Live • Gemini AI Ready", "ok");
         } catch (err) {
-          setIsland("AI Request Failed", "err");
-          slot.innerHTML = `<div class="card in-view ai-glow">AI Error: ${esc(err.message)}</div>`;
+          slot.innerHTML = `<div class="card ai-glow">AI Error: ${esc(err.message)}</div>`;
+        } finally {
+          setLoading(false);
         }
       }
 
@@ -1936,7 +1519,7 @@ Return ONLY valid JSON with these exact keys:
         const slot = document.getElementById("aiSlot");
         if (!slot) return;
         slot.innerHTML = `
-          <section class="card in-view ai-glow">
+          <section class="card ai-glow">
             <span class="badge ai">✦ AI Deep Analysis</span>
             <div class="as-hero" style="font-size:1.22rem;margin-top:10px;">${esc(ai.assamese_natural)}</div>
             <div class="box-item" style="margin-top:8px;"><strong>Nuance & Register:</strong> ${esc(ai.register_nuance)}</div>
@@ -1959,7 +1542,6 @@ Return ONLY valid JSON with these exact keys:
         `;
       }
 
-      // --- Tab 1: Home / Lookup ---
       function renderLookupTab() {
         if (currentEntry) { renderLookupCard(currentEntry); return; }
         const dayIdx = Math.floor(Date.now() / 86400000) % WOTD_POOL.length;
@@ -2019,7 +1601,6 @@ Return ONLY valid JSON with these exact keys:
             </div>
           </div>
         `;
-        observeCards();
         const bInst = document.getElementById("bannerInstallBtn");
         if (bInst) bInst.onclick = () => installOtaUpdate();
         document.getElementById("wotdCard").onclick = () => lookupWord(wotd.en);
@@ -2031,7 +1612,6 @@ Return ONLY valid JSON with these exact keys:
         mainView.querySelectorAll("[data-jump]").forEach((el) => { el.onclick = () => lookupWord(el.dataset.jump); });
       }
 
-      // --- Tab 2: Live Sentence Translator ---
       function renderTranslateTab() {
         const [sl, tl] = transDir.split("|");
         const fromLabel = sl === "en" ? "English" : "অসমীয়া (Assamese)";
@@ -2052,7 +1632,6 @@ Return ONLY valid JSON with these exact keys:
           </div>
           <div id="trOutput"></div>
         `;
-        observeCards();
 
         document.getElementById("swapDirBtn").onclick = () => {
           haptic();
@@ -2061,18 +1640,19 @@ Return ONLY valid JSON with these exact keys:
         };
 
         document.getElementById("runTrBtn").onclick = async () => {
-          const text = document.getElementById("trInput").value.trim();
+          const inp = document.getElementById("trInput");
+          const text = inp.value.trim();
           if (!text) return;
+          inp.blur();
           const out = document.getElementById("trOutput");
           const t0 = performance.now();
-          setIsland("Translating...", "busy");
-          out.innerHTML = `<div class="card in-view"><div class="skel" style="width:70%"></div><div class="skel" style="width:95%"></div></div>`;
+          setLoading(true);
+          out.innerHTML = `<div class="card no-anim"><div class="skel" style="width:70%"></div><div class="skel" style="width:95%"></div></div>`;
           try {
             const res = await liveTranslate(text, sl, tl);
             const ms = Math.round(performance.now() - t0);
-            setIsland(`Translated • ${ms}ms`, "ok");
             out.innerHTML = `
-              <div class="card in-view">
+              <div class="card">
                 <div class="row-between">
                   <span class="badge ok">${esc(res.provider)} • ${ms}ms</span>
                   <div class="icon-row">
@@ -2087,18 +1667,21 @@ Return ONLY valid JSON with these exact keys:
             document.getElementById("trCopy").onclick = () => navigator.clipboard?.writeText(res.trans).then(() => toast("Translation copied"));
             document.getElementById("trSpeak").onclick = () => playPronunciation("", res.trans, tl);
           } catch (err) {
-            setIsland("Translate Failed", "err");
-            out.innerHTML = `<div class="card in-view empty">Translation failed: ${esc(err.message)}</div>`;
+            out.innerHTML = `<div class="card empty">Translation failed: ${esc(err.message)}</div>`;
+          } finally {
+            setLoading(false);
           }
         };
 
         document.getElementById("aiPolishBtn").onclick = async () => {
-          const text = document.getElementById("trInput").value.trim();
+          const inp = document.getElementById("trInput");
+          const text = inp.value.trim();
           if (!text) return;
           if (!getGeminiKey()) { toast("Add free Gemini API key in System tab"); setTab("settings"); return; }
+          inp.blur();
           const out = document.getElementById("trOutput");
-          setIsland("AI Translating...", "busy");
-          out.innerHTML = `<div class="card in-view ai-glow"><div class="skel" style="width:60%"></div><div class="skel" style="width:100%"></div></div>`;
+          setLoading(true);
+          out.innerHTML = `<div class="card ai-glow no-anim"><div class="skel" style="width:60%"></div><div class="skel" style="width:100%"></div></div>`;
           try {
             const prompt = `Translate this text from ${fromLabel} to ${toLabel}. Always use authentic Assamese script (ৰ and ৱ).
 Provide:
@@ -2108,16 +1691,15 @@ Provide:
 
 Text: "${text}"`;
             const reply = await callGemini(prompt, false);
-            setIsland("AI Translation Ready", "ok");
-            out.innerHTML = `<div class="card in-view ai-glow"><span class="badge ai">✦ Gemini Natural Translation</span><div style="margin-top:10px;white-space:pre-wrap;line-height:1.55;font-size:0.92rem;">${esc(reply)}</div></div>`;
+            out.innerHTML = `<div class="card ai-glow"><span class="badge ai">✦ Gemini Natural Translation</span><div style="margin-top:10px;white-space:pre-wrap;line-height:1.55;font-size:0.92rem;">${esc(reply)}</div></div>`;
           } catch (err) {
-            setIsland("AI Error", "err");
-            out.innerHTML = `<div class="card in-view ai-glow">AI error: ${esc(err.message)}</div>`;
+            out.innerHTML = `<div class="card ai-glow">AI error: ${esc(err.message)}</div>`;
+          } finally {
+            setLoading(false);
           }
         };
       }
 
-      // --- Tab 3: AI Language Studio ---
       function renderAITab() {
         const prompts = {
           chat: { ph: "Ask anything in English or অসমীয়া...", hint: "Try: “Explain the difference between ‘since’ and ‘for’ in Assamese”" },
@@ -2147,7 +1729,6 @@ Text: "${text}"`;
           </div>
           ${chatLog.length ? `<button class="btn-soft" id="clearChatBtn">Clear Conversation</button>` : ""}
         `;
-        observeCards();
 
         mainView.querySelectorAll("[data-am]").forEach((b) => {
           b.onclick = () => { aiMode = b.dataset.am; renderAITab(); };
@@ -2159,9 +1740,10 @@ Text: "${text}"`;
           if (!msg) return;
           if (!getGeminiKey()) { toast("Add your free Gemini API key in System"); setTab("settings"); return; }
           inp.value = "";
+          inp.blur();
           chatLog.push({ role: "user", text: `[${aiMode.toUpperCase()}] ${msg}` });
           renderAITab();
-          setIsland("AI Studio Thinking...", "busy");
+          setLoading(true);
 
           const sysMap = {
             chat: "You are an expert English-Assamese language tutor. Always use authentic Assamese script (ৰ, ৱ).",
@@ -2175,12 +1757,12 @@ Text: "${text}"`;
             chatLog.push({ role: "ai", text: reply });
             chatLog = chatLog.slice(-24);
             safeSaveJSON("abhidhan_chat", chatLog);
-            setIsland("AI Studio Ready", "ok");
             renderAITab();
           } catch (err) {
-            setIsland("AI Error", "err");
             chatLog.push({ role: "ai", text: "Error: " + err.message });
             renderAITab();
+          } finally {
+            setLoading(false);
           }
         };
 
@@ -2190,7 +1772,6 @@ Text: "${text}"`;
         if (clr) clr.onclick = () => { chatLog = []; safeSaveJSON("abhidhan_chat", []); renderAITab(); };
       }
 
-      // --- Tab 4: Vault & Bidirectional Quiz ---
       function buildQuizQuestion() {
         const pool = [
           ...bookmarks.map((b) => ({ en: b.en, as: b.as })),
@@ -2198,8 +1779,7 @@ Text: "${text}"`;
           ...WOTD_POOL.map((w) => ({ en: w.en, as: w.as }))
         ].filter((x) => x.en && x.as);
 
-        const unique = [];
-        const seen = new Set();
+        const unique = [], seen = new Set();
         for (const p of pool) {
           const k = p.en.toLowerCase();
           if (!seen.has(k)) { seen.add(k); unique.push(p); }
@@ -2239,18 +1819,19 @@ Text: "${text}"`;
             <div id="vaultList"></div>
           `;
 
-          const renderVaultList = () => {
+          const renderVaultList = (animate = true) => {
             const listEl = document.getElementById("vaultList");
             if (!listEl) return;
             const filtered = vaultFilter
               ? bookmarks.filter((b) => (b.en + " " + b.as).toLowerCase().includes(vaultFilter.toLowerCase()))
               : bookmarks;
+            const cls = animate ? "card" : "card no-anim";
             listEl.innerHTML = !filtered.length
-              ? `<div class="card in-view empty">${bookmarks.length ? "No saved words match your filter." : "No saved words yet.<br/>Tap the star icon on any lookup result to save it here."}</div>`
+              ? `<div class="${cls} empty">${bookmarks.length ? "No saved words match your filter." : "No saved words yet.<br/>Tap the star icon on any lookup result to save it here."}</div>`
               : filtered.map((b) => {
                   const realIdx = bookmarks.indexOf(b);
                   return `
-                    <div class="card" style="cursor:pointer;" data-open="${esc(b.en)}">
+                    <div class="${cls}" style="cursor:pointer;" data-open="${esc(b.en)}">
                       <div class="row-between">
                         <div>
                           <div class="word-h" style="font-size:1.22rem;">${esc(b.en)}</div>
@@ -2263,7 +1844,6 @@ Text: "${text}"`;
                     </div>
                   `;
                 }).join("");
-            observeCards();
 
             listEl.querySelectorAll("[data-open]").forEach((el) => { el.onclick = () => lookupWord(el.dataset.open); });
             listEl.querySelectorAll("[data-rm]").forEach((btn) => {
@@ -2273,14 +1853,14 @@ Text: "${text}"`;
                 safeSaveJSON("abhidhan_saved", bookmarks);
                 const savedTabBtn = mainView.querySelector('[data-sm="saved"]');
                 if (savedTabBtn) savedTabBtn.textContent = `Saved (${bookmarks.length})`;
-                renderVaultList();
+                renderVaultList(false);
               };
             });
           };
 
-          renderVaultList();
+          renderVaultList(true);
           const vSearch = document.getElementById("vaultSearch");
-          vSearch.oninput = () => { vaultFilter = vSearch.value; renderVaultList(); };
+          vSearch.oninput = () => { vaultFilter = vSearch.value; renderVaultList(false); };
 
           document.getElementById("exportVaultBtn").onclick = () => {
             if (!bookmarks.length) { toast("Vault is empty"); return; }
@@ -2339,9 +1919,9 @@ Text: "${text}"`;
               <div class="word-h" style="font-size:1.58rem;margin-bottom:10px;">${esc(askText)}</div>
               ${options.map((o, idx) => `<button class="quiz-opt" data-qi="${idx}">${esc(quizDir === "en2as" ? o.as : o.en)}</button>`).join("")}
               <button class="btn-soft" id="nextQBtn" style="display:none;margin-top:14px;">Next Word →</button>
+              ${quizState.total > 0 ? `<button class="btn-soft" id="resetQuizBtn" style="margin-top:8px;">Reset Score</button>` : ""}
             </div>
           `;
-          observeCards();
           body.querySelectorAll("[data-qd]").forEach((b) => {
             b.onclick = () => { quizDir = b.dataset.qd; buildQuizQuestion(); renderStudyTab(); };
           });
@@ -2361,14 +1941,15 @@ Text: "${text}"`;
                   if (options[j].en === target.en) b2.classList.add("correct");
                 });
               }
-              document.getElementById("nextQBtn").style.display = "block";
+              document.getElementById("nextQBtn").style.display = "inline-flex";
             };
           });
           document.getElementById("nextQBtn").onclick = () => { buildQuizQuestion(); renderStudyTab(); };
+          const rq = document.getElementById("resetQuizBtn");
+          if (rq) rq.onclick = () => { quizState = { score: 0, streak: 0, total: 0, current: null, answered: false }; buildQuizQuestion(); renderStudyTab(); };
         }
       }
 
-      // --- OTA Update Engine ---
       function getOtaBaseUrl() {
         const saved = (localStorage.getItem("ota_base_url") || "").trim();
         if (saved) return saved.replace(/\/+$/, "");
@@ -2400,35 +1981,37 @@ Text: "${text}"`;
           if (!silent) toast("Set your GitHub repo or OTA URL in System tab");
           return null;
         }
-        if (!silent) setIsland("Checking OTA...", "busy");
-        const candidates = [base, getOtaFallbackBase(base)].filter(Boolean);
-        let meta = null;
-        let usedBase = base;
-        for (const b of candidates) {
-          try {
-            meta = await fetchJSON(`${b}/version.json?t=${Date.now()}`, {}, 8000);
-            usedBase = b;
-            break;
-          } catch {}
+        if (!silent) setLoading(true);
+        try {
+          const candidates = [base, getOtaFallbackBase(base)].filter(Boolean);
+          let meta = null, usedBase = base;
+          for (const b of candidates) {
+            try {
+              meta = await fetchJSON(`${b}/version.json?t=${Date.now()}`, {}, 8000);
+              usedBase = b;
+              break;
+            } catch {}
+          }
+          if (!meta || !meta.version) {
+            if (!silent) toast("Could not fetch version.json");
+            return null;
+          }
+          meta._base = usedBase;
+          latestOtaMeta = meta;
+          if (compareSemver(meta.version, EFFECTIVE_VERSION) > 0) {
+            otaPill.style.display = "inline-flex";
+            otaPill.className = "pill ota-alert";
+            otaPill.innerHTML = `${SVG_ICONS.download}<span>v${esc(meta.version)}</span>`;
+            if (activeTab === "lookup" && !currentEntry) renderLookupTab();
+            if (!silent) toast(`Update v${meta.version} available!`);
+          } else {
+            otaPill.style.display = "none";
+            if (!silent) toast(`Latest v${EFFECTIVE_VERSION} installed`);
+          }
+          return meta;
+        } finally {
+          if (!silent) setLoading(false);
         }
-        if (!meta || !meta.version) {
-          if (!silent) { setIsland("OTA Check Failed", "warn"); toast("Could not fetch version.json"); }
-          return null;
-        }
-        meta._base = usedBase;
-        latestOtaMeta = meta;
-        if (compareSemver(meta.version, EFFECTIVE_VERSION) > 0) {
-          otaPill.style.display = "inline-flex";
-          otaPill.className = "pill ota-alert";
-          otaPill.innerHTML = `${SVG_ICONS.download}<span>v${esc(meta.version)}</span>`;
-          setIsland(`OTA v${meta.version} Ready`, "ok");
-          if (activeTab === "lookup" && !currentEntry) renderLookupTab();
-          if (!silent) toast(`Update v${meta.version} available!`);
-        } else {
-          otaPill.style.display = "none";
-          if (!silent) { setIsland("Up to Date", "ok"); toast(`Latest v${EFFECTIVE_VERSION} installed`); }
-        }
-        return meta;
       }
 
       function openOtaDb() {
@@ -2449,7 +2032,7 @@ Text: "${text}"`;
         const fileUrl = `${meta._base}/${meta.file || "app.html"}?t=${Date.now()}`;
         if (progTrack) { progTrack.style.display = "block"; progFill.style.width = "35%"; }
         if (statusEl) statusEl.textContent = `Downloading v${meta.version}...`;
-        setIsland(`Downloading v${meta.version}...`, "busy");
+        setLoading(true);
 
         try {
           const html = await fetchText(fileUrl, 20000);
@@ -2472,9 +2055,10 @@ Text: "${text}"`;
           toast(`Updated to v${meta.version}!`);
           setTimeout(() => location.reload(), 600);
         } catch (err) {
-          setIsland("OTA Failed", "err");
           if (statusEl) statusEl.textContent = "Update error: " + err.message;
           toast("OTA failed: " + err.message);
+        } finally {
+          setLoading(false);
         }
       }
 
@@ -2489,7 +2073,6 @@ Text: "${text}"`;
         setTimeout(() => location.reload(), 550);
       }
 
-      // --- Tab 5: System ---
       function renderSettingsTab() {
         const tMode = localStorage.getItem("theme_mode") || "auto";
         const curPack = localStorage.getItem("icon_pack") || "cobalt";
@@ -2593,15 +2176,9 @@ Text: "${text}"`;
             <button class="btn-soft" id="clearCacheBtn">Clear Lookup Cache</button>
           </div>
         `;
-        observeCards();
 
         mainView.querySelectorAll("[data-pack]").forEach((btn) => {
-          btn.onclick = () => {
-            haptic(10);
-            applyIconPack(btn.dataset.pack);
-            toast("Icon pack updated");
-            renderSettingsTab();
-          };
+          btn.onclick = () => { haptic(10); applyIconPack(btn.dataset.pack); toast("Icon pack updated"); renderSettingsTab(); };
         });
 
         document.getElementById("saveOtaBtn").onclick = () => {
@@ -2633,9 +2210,7 @@ Text: "${text}"`;
             { name: "MyMemory Backup", fn: () => myMemoryTranslate("peace", "en", "as") },
             { name: "Datamuse Autocomplete", fn: () => fetchJSON("https://api.datamuse.com/sug?s=cou&max=2", {}, 6000) }
           ];
-          if (otaBase) {
-            tests.push({ name: "OTA Manifest Server", fn: () => fetchJSON(`${otaBase}/version.json?t=${Date.now()}`, {}, 8000) });
-          }
+          if (otaBase) tests.push({ name: "OTA Manifest Server", fn: () => fetchJSON(`${otaBase}/version.json?t=${Date.now()}`, {}, 8000) });
           box.innerHTML = `<div class="diag-row"><span>Active HTTP Bridge</span><span style="color:var(--accent);font-weight:700;">${esc(transport)}</span></div>` +
             tests.map((t, i) => `<div class="diag-row" id="dg-${i}"><span>${t.name}</span><span>Testing...</span></div>`).join("");
           for (let i = 0; i < tests.length; i++) {
@@ -2659,18 +2234,10 @@ Text: "${text}"`;
           localStorage.setItem("auto_ai", document.getElementById("autoAiChk").checked ? "true" : "false");
           toast("AI configuration saved");
         };
-        mainView.querySelectorAll("[data-pm]").forEach((b) => {
-          b.onclick = () => { applyPerfMode(b.dataset.pm); renderSettingsTab(); };
-        });
-        mainView.querySelectorAll("[data-tm]").forEach((b) => {
-          b.onclick = () => { applyTheme(b.dataset.tm); renderSettingsTab(); };
-        });
-        mainView.querySelectorAll("[data-fs]").forEach((b) => {
-          b.onclick = () => { applyFontScale(b.dataset.fs); renderSettingsTab(); };
-        });
-        mainView.querySelectorAll("[data-sr]").forEach((b) => {
-          b.onclick = () => { speechRate = Number(b.dataset.sr); localStorage.setItem("speech_rate", String(speechRate)); renderSettingsTab(); };
-        });
+        mainView.querySelectorAll("[data-pm]").forEach((b) => { b.onclick = () => { applyPerfMode(b.dataset.pm); renderSettingsTab(); }; });
+        mainView.querySelectorAll("[data-tm]").forEach((b) => { b.onclick = () => { applyTheme(b.dataset.tm); renderSettingsTab(); }; });
+        mainView.querySelectorAll("[data-fs]").forEach((b) => { b.onclick = () => { applyFontScale(b.dataset.fs); renderSettingsTab(); }; });
+        mainView.querySelectorAll("[data-sr]").forEach((b) => { b.onclick = () => { speechRate = Number(b.dataset.sr); localStorage.setItem("speech_rate", String(speechRate)); renderSettingsTab(); }; });
         document.getElementById("clearCacheBtn").onclick = () => {
           lookupCache = {};
           sugCache.clear();
@@ -2680,7 +2247,6 @@ Text: "${text}"`;
         };
       }
 
-      // --- Liquid-Glass Navbar Slider, Tap Ripple & Spring Pop ---
       function spawnNavRipple(btn, clientX, clientY) {
         if (document.documentElement.dataset.perf === "eco") return;
         const rect = btn.getBoundingClientRect();
@@ -2692,16 +2258,12 @@ Text: "${text}"`;
         r.style.left = `${clientX ? clientX - rect.left : rect.width / 2}px`;
         r.style.top = `${clientY ? clientY - rect.top : rect.height / 2}px`;
         btn.appendChild(r);
-        setTimeout(() => r.remove(), 460);
+        setTimeout(() => r.remove(), 440);
       }
 
       function moveDockSlider(tabName) {
         const idx = Math.max(0, TAB_ORDER.indexOf(tabName));
-        dockSlider.style.transform = `translate3d(${idx * 100}%, 0, 0) scaleX(1.07) scaleY(0.94)`;
-        clearTimeout(dockSlider._t);
-        dockSlider._t = setTimeout(() => {
-          dockSlider.style.transform = `translate3d(${idx * 100}%, 0, 0) scaleX(1) scaleY(1)`;
-        }, 160);
+        dockSlider.style.transform = `translate3d(${idx * 100}%, 0, 0)`;
       }
 
       function setTab(tab, doRender = true, tapEvent = null) {
@@ -2714,7 +2276,7 @@ Text: "${text}"`;
           b.classList.toggle("active", isMatch);
           b.classList.remove("pop");
           if (isMatch) {
-            void b.offsetWidth; // restart spring pop cleanly
+            void b.offsetWidth;
             b.classList.add("pop");
             if (tapEvent) spawnNavRipple(b, tapEvent.clientX, tapEvent.clientY);
           }
@@ -2731,25 +2293,15 @@ Text: "${text}"`;
 
         const targetScroll = tabScrollPos[tab] || 0;
         mainScroller.scrollTop = targetScroll;
-        appHeader.classList.toggle("scrolled", targetScroll > 16);
+        appHeader.classList.toggle("scrolled", targetScroll > 14);
         scrollTopBtn.classList.toggle("show", targetScroll > 220);
       }
 
       document.querySelectorAll(".nav-b").forEach((b) => {
-        b.onclick = (e) => {
-          haptic(10);
-          setTab(b.dataset.tab, true, e);
-        };
+        b.onclick = (e) => { haptic(10); setTab(b.dataset.tab, true, e); };
       });
-
       otaPill.onclick = () => setTab("settings");
-      island.onclick = () => {
-        haptic(8);
-        if (latestOtaMeta && compareSemver(latestOtaMeta.version, EFFECTIVE_VERSION) > 0) setTab("settings");
-        else mainScroller.scrollTo({ top: 0, behavior: "smooth" });
-      };
 
-      // --- Delegated Assamese Virtual Keyboard (Authentic ৰ & ৱ) ---
       const AS_KEYS = [
         "অ","আ","ই","ঈ","উ","ঊ","ঋ","এ","ঐ",
         "ও","ঔ","ক","খ","গ","ঘ","ঙ","চ","ছ",
@@ -2776,7 +2328,6 @@ Text: "${text}"`;
         document.getElementById("kbDrawer").classList.toggle("open");
       };
 
-      // --- Search Bar Actions ---
       clearBtn.onclick = () => {
         haptic(6);
         searchInput.value = "";
@@ -2804,14 +2355,17 @@ Text: "${text}"`;
         if (!SR) { toast("Voice search not supported in this WebView"); return; }
         const rec = new SR();
         rec.lang = "en-US";
-        setIsland("Listening...", "busy");
+        setLoading(true);
+        toast("Listening...");
         rec.onresult = (e) => {
+          setLoading(false);
           const text = e.results[0][0].transcript;
           searchInput.value = text;
           syncSearchButtons();
           lookupWord(text);
         };
-        rec.onerror = () => setIsland("Online • Fast Engine", "ok");
+        rec.onerror = () => setLoading(false);
+        rec.onend = () => setLoading(false);
         rec.start();
       };
 
@@ -2819,7 +2373,6 @@ Text: "${text}"`;
       searchInput.addEventListener("keydown", (e) => { if (e.key === "Enter") lookupWord(searchInput.value); });
       document.querySelectorAll(".chip").forEach((c) => { c.onclick = () => lookupWord(c.dataset.q); });
 
-      // --- Android Hardware Back Button Support (Capacitor App Plugin) ---
       try {
         const capApp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
         if (capApp && typeof capApp.addListener === "function") {
@@ -2830,17 +2383,13 @@ Text: "${text}"`;
             if (activeTab !== "lookup") { setTab("lookup"); return; }
             if (currentEntry) { currentEntry = null; renderLookupTab(); return; }
             const now = Date.now();
-            if (now - lastBackPress < 1800) {
-              capApp.exitApp();
-            } else {
-              lastBackPress = now;
-              toast("Press back again to exit");
-            }
+            if (now - lastBackPress < 1800) capApp.exitApp();
+            else { lastBackPress = now; toast("Press back again to exit"); }
           });
         }
       } catch {}
 
-      // --- Boot Init ---
+      syncNativeInsets();
       applyTheme(localStorage.getItem("theme_mode") || "auto");
       applyIconPack(localStorage.getItem("icon_pack") || "cobalt");
       applyFontScale(localStorage.getItem("font_scale") || "1");
