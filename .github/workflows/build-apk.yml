@@ -45,7 +45,7 @@ jobs:
           print("Configured OTA repo:", repo)
           PY
 
-      - name: Initialize Capacitor 6 with Native CapacitorHttp Bridge
+      - name: Initialize Capacitor 6 (Native CapacitorHttp Plugin Ready, Unpatched Fetch)
         run: |
           npm init -y
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
@@ -56,7 +56,7 @@ jobs:
             "webDir": "www",
             "plugins": {
               "CapacitorHttp": {
-                "enabled": true
+                "enabled": false
               }
             },
             "android": {
