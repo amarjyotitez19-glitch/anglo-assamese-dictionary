@@ -1,11 +1,11 @@
 {
-  "version": "2.6.0",
+  "version": "2.6.1",
   "minApkVersion": "2.6.0",
   "releasedAt": "2026-12-29",
   "file": "app.html",
   "changelog": [
-    "Moved all native Android build logic into visible root file setup-android.py with a tiny 36-line GitHub Actions workflow for effortless mobile editing",
-    "True edge-to-edge transparent top status bar and bottom 3-button navigation bar with IME-aware bottom padding",
-    "Guaranteed custom adaptive + monochrome APK launcher icon with automatic versionCode bump and post-build APK audit"
+    "Fixed Gemini AI 'Error: HTTP 404' by migrating from retired gemini-2.5-flash / gemini-2.0-flash to active Free Tier models (gemini-3.5-flash-lite, gemini-3.8-flash, gemini-4-hydrogen)",
+    "Added automatic live Gemini model discovery fallback (/v1beta/models) and detailed error reporting",
+    "Upgraded AI Studio Grammar mode to answer Assamese & English grammar questions as well as sentence corrections"
   ]
 }

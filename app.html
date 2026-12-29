@@ -600,7 +600,7 @@
           <div class="app-emblem" id="appEmblem"><span>অ</span><i>✦</i></div>
           <div class="brand">
             <h1>অভিধান AI Pro</h1>
-            <small id="verBadge">v2.6.0 • Online + OTA</small>
+            <small id="verBadge">v2.6.1 • Online + OTA</small>
           </div>
         </div>
         <div class="hdr-actions">
@@ -657,7 +657,7 @@
     (function () {
       localStorage.removeItem("abhidhan_ota_boot_guard");
 
-      const APP_VERSION = "2.6.0";
+      const APP_VERSION = "2.6.1";
       const BOOT_INFO = window.__ABHIDHAN_BOOT__ || { apkVersion: APP_VERSION, defaultRepo: "__GITHUB_REPO__", source: "bundled", activeVersion: APP_VERSION };
       const EFFECTIVE_VERSION = BOOT_INFO.activeVersion || APP_VERSION;
 
@@ -1012,7 +1012,14 @@
               }
             }
             const res = await nativeHttp.request(nativeOpts);
-            if (res.status < 200 || res.status >= 300) throw new Error("HTTP " + res.status);
+            if (res.status < 200 || res.status >= 300) {
+              let detail = "";
+              try {
+                const parsed = typeof res.data === "string" ? JSON.parse(res.data) : res.data;
+                detail = parsed?.error?.message || "";
+              } catch {}
+              throw new Error(detail ? `HTTP ${res.status}: ${detail}` : `HTTP ${res.status}`);
+            }
             if (responseType === "text") return typeof res.data === "string" ? res.data : JSON.stringify(res.data);
             return typeof res.data === "string" ? JSON.parse(res.data) : res.data;
           } catch (nativeErr) {
@@ -1030,7 +1037,11 @@
         });
         try {
           const res = await Promise.race([window.fetch(url, fetchOpts), timeoutPromise]);
-          if (!res.ok) throw new Error("HTTP " + res.status);
+          if (!res.ok) {
+            let detail = "";
+            try { const d = await res.clone().json(); detail = d?.error?.message || ""; } catch {}
+            throw new Error(detail ? `HTTP ${res.status}: ${detail}` : `HTTP ${res.status}`);
+          }
           return responseType === "text" ? await res.text() : await res.json();
         } finally {
           clearTimeout(timerId);
@@ -1130,29 +1141,85 @@
         }
       }
 
+      const ACTIVE_GEMINI_MODELS = [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash",
+        "gemini-4-hydrogen",
+        "gemini-3.6-flash"
+      ];
+
       function getGeminiKey() { return (localStorage.getItem("gemini_api_key") || "").trim(); }
-      function getGeminiModel() { return localStorage.getItem("gemini_model") || "gemini-2.5-flash"; }
+      function getGeminiModel() {
+        const saved = localStorage.getItem("gemini_model") || "";
+        if (!saved || saved.startsWith("gemini-2.") || saved.startsWith("gemini-1.")) {
+          return "gemini-3.5-flash-lite";
+        }
+        return saved;
+      }
+
+      async function discoverGeminiModel(key) {
+        try {
+          const res = await fetchJSON(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`, {}, 8000);
+          const list = Array.isArray(res?.models) ? res.models : [];
+          const usable = list
+            .filter((m) => (m.supportedGenerationMethods || []).includes("generateContent"))
+            .map((m) => String(m.name || "").replace(/^models\//, ""))
+            .filter((id) => id.startsWith("gemini-") && !id.includes("live") && !id.includes("tts") && !id.includes("image") && !id.includes("embedding") && !id.includes("transcribe") && !id.startsWith("gemini-2.") && !id.startsWith("gemini-1."));
+          return usable.slice(0, 3);
+        } catch {
+          return [];
+        }
+      }
 
       async function callGemini(prompt, expectJSON = false) {
         const key = getGeminiKey();
         if (!key) throw new Error("NO_KEY");
-        const models = [getGeminiModel(), "gemini-2.0-flash"].filter((v, i, a) => a.indexOf(v) === i);
+        const tried = new Set();
+        const queue = [getGeminiModel(), ...ACTIVE_GEMINI_MODELS].filter((v, i, a) => v && a.indexOf(v) === i);
         let lastErr = null;
-        for (const model of models) {
+
+        async function tryModel(model) {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+          const body = {
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: expectJSON ? { responseMimeType: "application/json" } : {}
+          };
+          const data = await fetchJSON(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body)
+          }, 26000);
+          const parts = data?.candidates?.[0]?.content?.parts || [];
+          const raw = parts.map((p) => p.text || "").join("").trim();
+          if (!raw) throw new Error("Empty AI response");
+          if (expectJSON) {
+            const cleaned = raw.replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
+            return JSON.parse(cleaned);
+          }
+          return raw;
+        }
+
+        for (const model of queue) {
+          tried.add(model);
           try {
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`;
-            const body = {
-              contents: [{ parts: [{ text: prompt }] }],
-              generationConfig: expectJSON ? { responseMimeType: "application/json" } : {}
-            };
-            const data = await fetchJSON(url, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(body)
-            }, 22000);
-            const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-            if (!raw) throw new Error("Empty AI response");
-            return expectJSON ? JSON.parse(raw) : raw;
+            const out = await tryModel(model);
+            if (model !== getGeminiModel()) localStorage.setItem("gemini_model", model);
+            return out;
+          } catch (e) {
+            lastErr = e;
+            const msg = String(e.message || "");
+            if (msg.includes("HTTP 401") || msg.includes("HTTP 403") || msg.includes("API_KEY_INVALID")) throw e;
+          }
+        }
+
+        // Dynamic auto-discovery if every known model returned 404
+        const discovered = await discoverGeminiModel(key);
+        for (const model of discovered) {
+          if (tried.has(model)) continue;
+          try {
+            const out = await tryModel(model);
+            localStorage.setItem("gemini_model", model);
+            return out;
           } catch (e) {
             lastErr = e;
           }
@@ -1779,7 +1846,7 @@ Text: "${text}"`;
 
           const sysMap = {
             chat: "You are an expert English-Assamese language tutor. Always use authentic Assamese script (ৰ, ৱ).",
-            grammar: "Correct the English grammar, show the fixed sentence clearly, then explain each correction concisely in both English and Assamese (use ৰ, ৱ).",
+            grammar: "You are a bilingual English and Assamese grammar expert (always use authentic Assamese script ৰ and ৱ). If the user asks a grammar question in Assamese or English, answer it clearly with examples. If the user provides a sentence to check, show the corrected sentence and explain each fix concisely.",
             idiom: "Explain this idiom/proverb clearly: literal meaning, real figurative meaning, equivalent Assamese proverb (ফকৰা-যোজনা) or English equivalent, and 2 examples.",
             compare: "Compare these words clearly: core difference, exact Assamese equivalents (use ৰ, ৱ), common mistakes, and bilingual example sentences."
           };
@@ -2172,9 +2239,10 @@ Text: "${text}"`;
             <div class="word-h" style="font-size:1.12rem;">Gemini AI Engine</div>
             <p style="font-size:0.81rem;color:var(--text-2);margin-top:4px;">Free API key from Google AI Studio (stored locally only).</p>
             <input id="apiKeyInp" type="password" class="field" placeholder="AIza..." value="${esc(getGeminiKey())}" />
-            <div class="seg two">
-              <button class="seg-b ${getGeminiModel() === "gemini-2.5-flash" ? "active" : ""}" data-mod="gemini-2.5-flash">Gemini 2.5 Flash</button>
-              <button class="seg-b ${getGeminiModel() === "gemini-2.0-flash" ? "active" : ""}" data-mod="gemini-2.0-flash">Gemini 2.0 Flash</button>
+            <div class="seg">
+              <button class="seg-b ${getGeminiModel() === "gemini-3.5-flash-lite" ? "active" : ""}" data-mod="gemini-3.5-flash-lite">3.5 Flash-Lite</button>
+              <button class="seg-b ${getGeminiModel() === "gemini-3.8-flash" ? "active" : ""}" data-mod="gemini-3.8-flash">3.8 Flash</button>
+              <button class="seg-b ${getGeminiModel() === "gemini-4-hydrogen" ? "active" : ""}" data-mod="gemini-4-hydrogen">4 Hydrogen</button>
             </div>
             <label style="display:flex;align-items:center;gap:9px;margin-top:10px;font-size:0.83rem;font-weight:600;">
               <input type="checkbox" id="autoAiChk" ${autoAI ? "checked" : ""} /> Auto-run AI Deep Analysis on every lookup
