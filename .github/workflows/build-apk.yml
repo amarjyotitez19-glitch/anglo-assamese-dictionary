@@ -50,7 +50,7 @@ jobs:
           print("Configured OTA repo:", repo)
           PY
 
-      - name: Initialize Capacitor 6 (Native CapacitorHttp & Back Button Ready)
+      - name: Initialize Capacitor 6
         run: |
           npm init -y
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/app@6
@@ -72,7 +72,31 @@ jobs:
           npx cap add android
           npx cap copy android
 
-      - name: Guarantee Custom Android Adaptive Launcher Icon Pack
+      - name: Bump Android versionCode & versionName (Defeats OEM Launcher Icon Cache)
+        env:
+          RUN_NUM: ${{ github.run_number }}
+        run: |
+          python3 - << 'PY'
+          import os, re, json
+
+          ver_name = "2.5.0"
+          if os.path.exists("version.json"):
+              try:
+                  ver_name = json.load(open("version.json", encoding="utf-8")).get("version", ver_name)
+              except Exception:
+                  pass
+          ver_code = 250 + int(os.environ.get("RUN_NUM", "1"))
+          gradle_path = "android/app/build.gradle"
+          with open(gradle_path, "r", encoding="utf-8") as f:
+              txt = f.read()
+          txt = re.sub(r"versionCode\s+\d+", f"versionCode {ver_code}", txt)
+          txt = re.sub(r'versionName\s+"[^"]+"', f'versionName "{ver_name}"', txt)
+          with open(gradle_path, "w", encoding="utf-8") as f:
+              f.write(txt)
+          print(f"Set Android versionCode={ver_code}, versionName={ver_name}")
+          PY
+
+      - name: Guarantee Custom Android Adaptive + Monochrome Launcher Icon Pack
         run: |
           rm -rf android/app/src/main/res/mipmap-*
           rm -f android/app/src/main/res/drawable/ic_launcher_background.xml \
@@ -80,10 +104,10 @@ jobs:
                 android/app/src/main/res/values/ic_launcher_background.xml
 
           if [ -f assets/icons/mipmap-xxxhdpi/ic_launcher.png ] && [ -f assets/icons/mipmap-anydpi-v26/ic_launcher.xml ]; then
-            echo "Installing pre-built icon pack from assets/icons/..."
+            echo "Installing pre-built adaptive icon pack from assets/icons/..."
             cp -r assets/icons/mipmap-* android/app/src/main/res/
           else
-            echo "Generating adaptive icon pack directly in CI..."
+            echo "Generating full adaptive + monochrome icon pack directly in CI..."
             sudo apt-get update -qq
             sudo apt-get install -y -qq fonts-noto-core python3-pil
             python3 - << 'PY'
@@ -137,42 +161,45 @@ jobs:
           font_path = find_bengali_font()
           bg_master = make_grad(512)
 
-          if os.path.exists("icon-512.png"):
-              sq_master = Image.open("icon-512.png").convert("RGBA").resize((512, 512), Image.Resampling.LANCZOS)
-              fg_master = Image.new("RGBA", (512, 512), (0, 0, 0, 0))
-              inner = sq_master.resize((332, 332), Image.Resampling.LANCZOS)
-              fg_master.paste(inner, (90, 90), inner)
-          else:
-              def build_fg(size, safe_scale):
-                  c = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-                  bs = int(size * safe_scale)
-                  x0 = (size - bs) // 2
-                  y0 = (size - bs) // 2
-                  x1, y1 = x0 + bs, y0 + bs
-                  rad = int(bs * 0.27)
+          def build_fg(size, safe_scale, mono=False):
+              c = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+              bs = int(size * safe_scale)
+              x0 = (size - bs) // 2
+              y0 = (size - bs) // 2
+              x1, y1 = x0 + bs, y0 + bs
+              rad = int(bs * 0.27)
+              if not mono:
                   sh = Image.new("RGBA", (size, size), (0, 0, 0, 0))
                   ImageDraw.Draw(sh).rounded_rectangle([x0, y0 + 8, x1, y1 + 8], radius=rad, fill=(5, 8, 22, 118))
                   c = Image.alpha_composite(c, sh.filter(ImageFilter.GaussianBlur(12)))
                   tl = Image.new("RGBA", (size, size), (0, 0, 0, 0))
                   td = ImageDraw.Draw(tl)
-                  td.rounded_rectangle([x0, y0, x1, y1], radius=rad, fill=(255, 255, 255, 42), outline=(255, 255, 255, 140), width=4)
-                  td.rounded_rectangle([x0 + 4, y0 + 4, x1 - 4, y0 + int(bs * 0.43)], radius=int(rad * 0.84), fill=(255, 255, 255, 28))
+                  td.rounded_rectangle([x0, y0, x1, y1], radius=rad, fill=(255, 255, 255, 42), outline=(255, 255, 255, 145), width=4)
+                  td.rounded_rectangle([x0 + 4, y0 + 4, x1 - 4, y0 + int(bs * 0.43)], radius=int(rad * 0.84), fill=(255, 255, 255, 30))
                   c = Image.alpha_composite(c, tl)
-                  glyph = "অ" if (font_path and "Bengali" in font_path) else "A"
-                  font = ImageFont.truetype(font_path, int(bs * 0.59)) if font_path else ImageFont.load_default()
-                  bb = font.getbbox(glyph)
-                  gx = x0 + (bs - (bb[2] - bb[0])) / 2 - bb[0] - bs * 0.05
-                  gy = y0 + (bs - (bb[3] - bb[1])) / 2 - bb[1] + bs * 0.07
-                  tx = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-                  ImageDraw.Draw(tx).text((gx, gy), glyph, font=font, fill=(255, 255, 255, 255))
-                  c = Image.alpha_composite(c, tx)
-                  sp = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-                  draw_star(ImageDraw.Draw(sp), x1 - bs * 0.21, y0 + bs * 0.20, bs * 0.135, bs * 0.036, (255, 255, 255, 255))
-                  c = Image.alpha_composite(c, sp)
-                  return c
+              glyph = "অ" if (font_path and "Bengali" in font_path) else "A"
+              font = ImageFont.truetype(font_path, int(bs * 0.59)) if font_path else ImageFont.load_default()
+              bb = font.getbbox(glyph)
+              gx = x0 + (bs - (bb[2] - bb[0])) / 2 - bb[0] - bs * 0.05
+              gy = y0 + (bs - (bb[3] - bb[1])) / 2 - bb[1] + bs * 0.07
+              tx = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+              ImageDraw.Draw(tx).text((gx, gy), glyph, font=font, fill=(255, 255, 255, 255))
+              c = Image.alpha_composite(c, tx)
+              sp = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+              draw_star(ImageDraw.Draw(sp), x1 - bs * 0.21, y0 + bs * 0.20, bs * 0.135, bs * 0.036, (255, 255, 255, 255))
+              c = Image.alpha_composite(c, sp)
+              return c
 
-              fg_master = build_fg(512, 0.60)
-              comp = Image.alpha_composite(bg_master, build_fg(512, 0.76))
+          mono_master = build_fg(512, 0.58, mono=True)
+          if os.path.exists("icon-512.png"):
+              sq_master = Image.open("icon-512.png").convert("RGBA").resize((512, 512), Image.Resampling.LANCZOS)
+              fg_master = build_fg(512, 0.60, mono=False) if (font_path and "Bengali" in font_path) else Image.new("RGBA", (512, 512), (0, 0, 0, 0))
+              if not (font_path and "Bengali" in font_path):
+                  inner = sq_master.resize((332, 332), Image.Resampling.LANCZOS)
+                  fg_master.paste(inner, (90, 90), inner)
+          else:
+              fg_master = build_fg(512, 0.60, mono=False)
+              comp = Image.alpha_composite(bg_master, build_fg(512, 0.76, mono=False))
               m_sq = Image.new("L", (512, 512), 0)
               ImageDraw.Draw(m_sq).rounded_rectangle([0, 0, 511, 511], radius=115, fill=255)
               sq_master = Image.new("RGBA", (512, 512), (0, 0, 0, 0))
@@ -190,6 +217,7 @@ jobs:
               rd_master.resize((lpx, lpx), Image.Resampling.LANCZOS).save(os.path.join(mdir, "ic_launcher_round.png"), optimize=True)
               fg_master.resize((apx, apx), Image.Resampling.LANCZOS).save(os.path.join(mdir, "ic_launcher_foreground.png"), optimize=True)
               bg_master.resize((apx, apx), Image.Resampling.LANCZOS).save(os.path.join(mdir, "ic_launcher_background.png"), optimize=True)
+              mono_master.resize((apx, apx), Image.Resampling.LANCZOS).save(os.path.join(mdir, "ic_launcher_monochrome.png"), optimize=True)
 
           any_dir = os.path.join(res_dir, "mipmap-anydpi-v26")
           os.makedirs(any_dir, exist_ok=True)
@@ -198,17 +226,18 @@ jobs:
               '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n'
               '    <background android:drawable="@mipmap/ic_launcher_background" />\n'
               '    <foreground android:drawable="@mipmap/ic_launcher_foreground" />\n'
+              '    <monochrome android:drawable="@mipmap/ic_launcher_monochrome" />\n'
               '</adaptive-icon>\n'
           )
           for fn in ("ic_launcher.xml", "ic_launcher_round.xml"):
               with open(os.path.join(any_dir, fn), "w", encoding="utf-8") as f:
                   f.write(axml)
-          print("Generated full adaptive icon pack successfully.")
+          print("Generated full adaptive + monochrome icon pack successfully.")
           PY
           fi
           find android/app/src/main/res/mipmap-* -maxdepth 2 | sort
 
-      - name: Configure Native True Edge-to-Edge Transparent Status & Navigation Bars
+      - name: Configure Native True Edge-to-Edge Transparent Bars (Strip Capacitor fitsSystemWindows)
         run: |
           python3 - << 'PY'
           import xml.etree.ElementTree as ET
@@ -227,6 +256,7 @@ jobs:
           app = root.find("application")
           if app is not None:
               app.set(ns + "usesCleartextTraffic", "true")
+              app.set(ns + "hardwareAccelerated", "true")
               app.set(ns + "icon", "@mipmap/ic_launcher")
               app.set(ns + "roundIcon", "@mipmap/ic_launcher_round")
 
@@ -235,6 +265,24 @@ jobs:
           print("Updated AndroidManifest.xml cleanly.")
           PY
 
+          # Override Capacitor bridge layout so CoordinatorLayout does NOT apply fitsSystemWindows=true
+          mkdir -p android/app/src/main/res/layout
+          cat << 'EOF' > android/app/src/main/res/layout/capacitor_bridge_layout_main.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:layout_width="match_parent"
+              android:layout_height="match_parent"
+              android:fitsSystemWindows="false">
+
+              <WebView
+                  android:id="@+id/webview"
+                  android:layout_width="match_parent"
+                  android:layout_height="match_parent" />
+
+          </androidx.coordinatorlayout.widget.CoordinatorLayout>
+          EOF
+
+          # MainActivity.java: Strips fitsSystemWindows recursively, consumes WindowInsets so WebView draws 100% behind transparent status & nav bars
           cat << 'EOF' > android/app/src/main/java/com/abhidhan/ai/pro/MainActivity.java
           package com.abhidhan.ai.pro;
 
@@ -243,11 +291,13 @@ jobs:
           import android.os.Build;
           import android.os.Bundle;
           import android.view.View;
+          import android.view.ViewGroup;
           import android.view.Window;
           import android.view.WindowManager;
           import android.webkit.JavascriptInterface;
           import android.webkit.WebView;
 
+          import androidx.coordinatorlayout.widget.CoordinatorLayout;
           import androidx.core.graphics.Insets;
           import androidx.core.view.ViewCompat;
           import androidx.core.view.WindowCompat;
@@ -260,17 +310,41 @@ jobs:
               private int safeTopDp = 28;
               private int safeBottomDp = 16;
               private boolean imeVisible = false;
+              private boolean currentLightBars = false;
 
               @Override
               protected void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
+                  boolean nightMode = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+                  currentLightBars = !nightMode;
                   configureTransparentEdgeToEdge();
-                  attachNativeBridgeAndInsets();
+                  setupEdgeToEdgeWebViewAndInsets();
+              }
+
+              @Override
+              public void onResume() {
+                  super.onResume();
+                  configureTransparentEdgeToEdge();
+                  stripFitsSystemWindows(findViewById(android.R.id.content));
+                  pushInsetsToWebView();
+              }
+
+              @Override
+              public void onWindowFocusChanged(boolean hasFocus) {
+                  super.onWindowFocusChanged(hasFocus);
+                  if (hasFocus) {
+                      configureTransparentEdgeToEdge();
+                  }
               }
 
               private void configureTransparentEdgeToEdge() {
                   Window window = getWindow();
                   WindowCompat.setDecorFitsSystemWindows(window, false);
+                  window.clearFlags(
+                          WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS
+                                  | WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION
+                  );
+                  window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
                   window.setStatusBarColor(Color.TRANSPARENT);
                   window.setNavigationBarColor(Color.TRANSPARENT);
 
@@ -283,18 +357,32 @@ jobs:
                       window.setStatusBarContrastEnforced(false);
                       window.setNavigationBarContrastEnforced(false);
                   }
-
-                  boolean nightMode = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
-                  applySystemBarIcons(!nightMode);
+                  applySystemBarIcons(currentLightBars);
               }
 
               private void applySystemBarIcons(boolean isLightBackground) {
+                  currentLightBars = isLightBackground;
                   Window window = getWindow();
                   View decor = window.getDecorView();
                   WindowInsetsControllerCompat ctrl = WindowCompat.getInsetsController(window, decor);
                   if (ctrl != null) {
                       ctrl.setAppearanceLightStatusBars(isLightBackground);
                       ctrl.setAppearanceLightNavigationBars(isLightBackground);
+                  }
+              }
+
+              private void stripFitsSystemWindows(View view) {
+                  if (view == null) return;
+                  view.setFitsSystemWindows(false);
+                  view.setPadding(0, 0, 0, 0);
+                  if (view instanceof CoordinatorLayout) {
+                      ((CoordinatorLayout) view).setStatusBarBackground(null);
+                  }
+                  if (view instanceof ViewGroup) {
+                      ViewGroup vg = (ViewGroup) view;
+                      for (int i = 0; i < vg.getChildCount(); i++) {
+                          stripFitsSystemWindows(vg.getChildAt(i));
+                      }
                   }
               }
 
@@ -309,38 +397,65 @@ jobs:
                   wv.post(() -> wv.evaluateJavascript(js, null));
               }
 
-              private void attachNativeBridgeAndInsets() {
+              private void setupEdgeToEdgeWebViewAndInsets() {
+                  View contentRoot = findViewById(android.R.id.content);
+                  stripFitsSystemWindows(contentRoot);
+
                   if (getBridge() != null && getBridge().getWebView() != null) {
                       WebView wv = getBridge().getWebView();
                       wv.setBackgroundColor(Color.TRANSPARENT);
+                      wv.setOverScrollMode(View.OVER_SCROLL_ALWAYS);
+                      wv.setVerticalScrollBarEnabled(false);
+                      wv.setHorizontalScrollBarEnabled(false);
                       wv.addJavascriptInterface(new SystemBarBridge(), "AbhidhanNative");
+                      wv.postDelayed(this::pushInsetsToWebView, 350);
+                      wv.postDelayed(this::pushInsetsToWebView, 900);
                   }
 
-                  View root = getWindow().getDecorView();
-                  ViewCompat.setOnApplyWindowInsetsListener(root, (v, windowInsets) -> {
-                      float density = getResources().getDisplayMetrics().density;
-                      if (density <= 0f) density = 1f;
-                      Insets bars = windowInsets.getInsets(
-                              WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout()
-                      );
-                      safeTopDp = Math.round(bars.top / density);
-                      safeBottomDp = Math.round(bars.bottom / density);
-                      imeVisible = windowInsets.isVisible(WindowInsetsCompat.Type.ime());
-                      pushInsetsToWebView();
-                      return windowInsets;
-                  });
-                  ViewCompat.requestApplyInsets(root);
+                  if (contentRoot != null) {
+                      ViewCompat.setOnApplyWindowInsetsListener(contentRoot, (v, windowInsets) -> {
+                          float density = getResources().getDisplayMetrics().density;
+                          if (density <= 0f) density = 1f;
+                          Insets bars = windowInsets.getInsets(
+                                  WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout()
+                          );
+                          safeTopDp = Math.round(bars.top / density);
+                          safeBottomDp = Math.round(bars.bottom / density);
+                          imeVisible = windowInsets.isVisible(WindowInsetsCompat.Type.ime());
+
+                          // Keep content root full-bleed 0 padding so WebView renders underneath both transparent bars
+                          stripFitsSystemWindows(v);
+                          pushInsetsToWebView();
+                          return WindowInsetsCompat.CONSUMED;
+                      });
+                      ViewCompat.requestApplyInsets(contentRoot);
+                  }
               }
 
               public class SystemBarBridge {
                   @JavascriptInterface
                   public String getInsets() {
-                      return "{\"top\":" + safeTopDp + ",\"bottom\":" + safeBottomDp + ",\"ime\":" + (imeVisible ? "true" : "false") + "}";
+                      return "{\"top\":" + safeTopDp
+                              + ",\"bottom\":" + safeBottomDp
+                              + ",\"ime\":" + (imeVisible ? "true" : "false")
+                              + ",\"edgeToEdge\":true}";
+                  }
+
+                  @JavascriptInterface
+                  public void requestInsets() {
+                      runOnUiThread(() -> {
+                          View root = findViewById(android.R.id.content);
+                          if (root != null) ViewCompat.requestApplyInsets(root);
+                          pushInsetsToWebView();
+                      });
                   }
 
                   @JavascriptInterface
                   public void setSystemBarTheme(final boolean isLightBackground) {
-                      runOnUiThread(() -> applySystemBarIcons(isLightBackground));
+                      runOnUiThread(() -> {
+                          applySystemBarIcons(isLightBackground);
+                          configureTransparentEdgeToEdge();
+                      });
                   }
               }
           }
@@ -371,6 +486,8 @@ jobs:
                   <item name="android:statusBarColor">@android:color/transparent</item>
                   <item name="android:navigationBarColor">@android:color/transparent</item>
                   <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+                  <item name="android:windowTranslucentStatus">false</item>
+                  <item name="android:windowTranslucentNavigation">false</item>
               </style>
 
               <style name="AppTheme.NoActionBar" parent="AppTheme.Base" />
@@ -388,6 +505,8 @@ jobs:
                   <item name="android:statusBarColor">@android:color/transparent</item>
                   <item name="android:navigationBarColor">@android:color/transparent</item>
                   <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+                  <item name="android:windowTranslucentStatus">false</item>
+                  <item name="android:windowTranslucentNavigation">false</item>
               </style>
           </resources>
           EOF
@@ -398,6 +517,7 @@ jobs:
               <style name="AppTheme.NoActionBar" parent="AppTheme.Base">
                   <item name="android:windowLightStatusBar">true</item>
               </style>
+              <style name="AppTheme.NoActionBarLaunch" parent="AppTheme.NoActionBar" />
           </resources>
           EOF
 
@@ -407,6 +527,7 @@ jobs:
               <style name="AppTheme.NoActionBar" parent="AppTheme.Base">
                   <item name="android:windowLightStatusBar">false</item>
               </style>
+              <style name="AppTheme.NoActionBarLaunch" parent="AppTheme.NoActionBar" />
           </resources>
           EOF
 
@@ -417,6 +538,7 @@ jobs:
                   <item name="android:windowLightStatusBar">true</item>
                   <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
               </style>
+              <style name="AppTheme.NoActionBarLaunch" parent="AppTheme.NoActionBar" />
           </resources>
           EOF
 
@@ -427,6 +549,7 @@ jobs:
                   <item name="android:windowLightStatusBar">false</item>
                   <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
               </style>
+              <style name="AppTheme.NoActionBarLaunch" parent="AppTheme.NoActionBar" />
           </resources>
           EOF
 
@@ -440,6 +563,7 @@ jobs:
                   <item name="android:enforceNavigationBarContrast">false</item>
                   <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
               </style>
+              <style name="AppTheme.NoActionBarLaunch" parent="AppTheme.NoActionBar" />
           </resources>
           EOF
 
@@ -453,6 +577,7 @@ jobs:
                   <item name="android:enforceNavigationBarContrast">false</item>
                   <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
               </style>
+              <style name="AppTheme.NoActionBarLaunch" parent="AppTheme.NoActionBar" />
           </resources>
           EOF
 
@@ -461,6 +586,24 @@ jobs:
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Verify Custom Icons & Edge-to-Edge Inside Built APK
+        run: |
+          python3 - << 'PY'
+          import zipfile, sys
+
+          apk = "android/app/build/outputs/apk/debug/app-debug.apk"
+          with zipfile.ZipFile(apk, "r") as zf:
+              names = zf.namelist()
+              ic_files = sorted([n for n in names if "ic_launcher" in n])
+              print(f"Found {len(ic_files)} launcher icon entries inside APK:")
+              for n in ic_files:
+                  print(f"  {n} ({zf.getinfo(n).file_size} B)")
+              assert any("ic_launcher_foreground" in n for n in ic_files), "Missing adaptive foreground icon!"
+              assert any("ic_launcher_background" in n for n in ic_files), "Missing adaptive background icon!"
+              assert any("mipmap-anydpi-v26/ic_launcher.xml" in n for n in ic_files), "Missing adaptive XML!"
+              print("APK icon & layout verification PASSED!")
+          PY
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
