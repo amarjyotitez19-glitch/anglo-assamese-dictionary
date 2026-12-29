@@ -1,12 +1,12 @@
 {
-  "version": "2.4.0",
-  "minApkVersion": "2.4.0",
+  "version": "2.5.0",
+  "minApkVersion": "2.5.0",
   "releasedAt": "2026-12-29",
   "file": "app.html",
   "changelog": [
-    "Guaranteed Android APK Adaptive Launcher Icon (auto-generated in GitHub Actions even if icon folders are skipped on mobile upload, plus default Capacitor drawable cleanup)",
-    "True Edge-to-Edge Transparent Top Status Bar & Bottom System Navigation Bar via native MainActivity.java WindowCompat + live Light/Dark icon contrast sync + exact Android inset measurement",
-    "Removed 'Online • Fast Engine' pill button and replaced it with a sleek zero-height top shimmer progress bar",
-    "Eliminated card visibility glitches, fixed elastic scroll interference on inputs/horizontal chips, auto-hide dock when typing, and smoothed navbar slider & tap ripples"
+    "Deep Fix for True Transparent Status & Bottom Navigation Bars: strips Capacitor CoordinatorLayout fitsSystemWindows=true + opaque statusBarBackground, consumes WindowInsets so WebView renders 100% edge-to-edge behind both bars",
+    "Deep Fix for APK Launcher Icon: bumps Android versionCode (25+) to defeat launcher icon cache, removes all Capacitor default drawables, generates adaptive + monochrome icons in CI, and verifies APK contents post-build",
+    "Zero-Reflow 120Hz Smooth Scrolling: removed synchronous layout reads in touchmove, removed mid-scroll backdrop-filter toggle and giant will-change layer, enabled native Android GPU stretch overscroll + content-visibility",
+    "Added Native Shell Inspector in System tab to verify edge-to-edge status and exact Android inset measurements"
   ]
 }

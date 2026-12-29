@@ -1,18 +1,19 @@
-# অভিধান AI Pro v2.4.0 (Fixed APK Icon, True Transparent Bars & Bug-Free UI)
+# অভিধান AI Pro v2.5.0 (Deep-Fixed Transparent Bars, Guaranteed APK Icon & 120Hz Smooth Scroll)
 
-## Fixed & Upgraded in v2.4.0
-1. **Guaranteed Custom APK Launcher Icon**:
-   - Removes Capacitor's default `mipmap-*` and `drawable-v24/ic_launcher_foreground.xml` / `drawable/ic_launcher_background.xml`.
-   - Uses `assets/icons/` when uploaded **OR automatically generates the full adaptive icon pack (`mdpi`–`xxxhdpi` + `mipmap-anydpi-v26`) inside GitHub Actions**—so the custom icon is always set even if you upload only the root files from your phone!
-2. **Removed "Online • Fast Engine" Pill Button**:
-   - Replaced with a clean, zero-height 3px top shimmer progress bar that only appears during live requests.
-3. **True Transparent Top Status Bar & Bottom System Navigation Bar**:
-   - Native `MainActivity.java` enables `WindowCompat.setDecorFitsSystemWindows(window, false)`, disables Android 10+ contrast scrims (`enforceStatusBarContrast=false`, `enforceNavigationBarContrast=false`), injects exact Android system-bar insets (`--native-safe-top` / `--native-safe-bottom`), and syncs status/nav icon light/dark contrast automatically when you switch themes.
-4. **Bug Fixes & UI Smoothness**:
-   - Removed `IntersectionObserver` card invisibility glitches (replaced with GPU keyframe reveals).
-   - Auto-hides floating navbar when Android soft keyboard opens.
-   - Elastic pull-to-refresh ignores horizontal chip swipes and textareas.
-   - Jitter-free navbar slider & tap ripple on rapid taps.
+## Root Causes Fixed in v2.5.0
+1. **Why Top & Bottom System Bars Weren't Transparent Before**:
+   - Capacitor's root `CoordinatorLayout` sets `android:fitsSystemWindows="true"` and draws an opaque `statusBarBackground`, shrinking the WebView between the two bars even when `WindowCompat.setDecorFitsSystemWindows(window, false)` is called.
+   - **Fixed**: `MainActivity.java` now recursively strips `fitsSystemWindows` and `statusBarBackground` from `android.R.id.content` (plus overrides `capacitor_bridge_layout_main.xml`), consumes `WindowInsets` (`WindowInsetsCompat.CONSUMED`), clears `FLAG_TRANSLUCENT_*`, disables Android 10+ contrast scrims (`enforceStatusBarContrast=false`, `enforceNavigationBarContrast=false`), and pushes exact dp insets to CSS `--native-safe-top` & `--native-safe-bottom`.
+2. **Why APK Launcher Icon Didn't Change Before**:
+   - Every previous APK compiled with `versionCode 1`, causing Realme UI / Android launchers to keep the cached Capacitor icon from the first install. Also, mobile uploads frequently miss `.github/workflows/build-apk.yml` (hidden folder).
+   - **Fixed**: Auto-bumps `versionCode` (`250 + run_number`) & `versionName` (`2.5.0`), deletes Capacitor's default launcher drawables, builds adaptive + monochrome icons right inside GitHub Actions, and verifies the final APK contents post-build.
+3. **120Hz Ultra-Smooth Scrolling**:
+   - Removed synchronous `scrollHeight`/`clientHeight` layout reads inside `touchmove`.
+   - Removed mid-scroll `backdrop-filter` toggling on the header and removed the oversized `#scrollStage` `will-change` layer.
+   - Enabled native Android GPU overscroll (`OVER_SCROLL_ALWAYS`), a static GPU-promoted `.bg-canvas` layer, and `content-visibility: auto` on list cards.
 
-## Upgrade Instructions (APK Rebuild Required for Icon & Transparent System Bars)
-Upload `index.html`, `app.html`, `version.json`, `icon-512.png`, and `.github/workflows/build-apk.yml` (uploading `assets/icons/` is optional because GitHub Actions auto-generates them if missing!), wait ~3 minutes in **Actions**, and install the new `Abhidhan-AI-Pro-APK`.
+## IMPORTANT: How to Make Sure GitHub Runs v2.5.0 From Mobile
+1. In your GitHub repo on your phone, open `.github/workflows/build-apk.yml` → tap the **pencil (Edit)** icon → replace its full contents with the new `.github/workflows/build-apk.yml` from this ZIP and commit. (Uploading files to the repo root does NOT overwrite `.github/workflows/build-apk.yml`!)
+2. Upload `index.html`, `app.html`, `version.json`, and `icon-512.png` to the repo root.
+3. Wait for **Build Abhidhan AI Pro APK** in the **Actions** tab (you will see `Verify Custom Icons & Edge-to-Edge Inside Built APK` pass in green), download `Abhidhan-AI-Pro-APK`, and install.
+4. Open **System** inside the app — **Android Native Shell** should now read **`Edge-to-Edge Active (Top XXdp • Nav XXdp)`**.

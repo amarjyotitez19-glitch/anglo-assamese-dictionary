@@ -11,13 +11,14 @@
   <style>
     :root {
       --bg: #f1f4f9;
-      --mesh-1: rgba(37, 99, 235, 0.14);
-      --mesh-2: rgba(139, 92, 246, 0.13);
-      --mesh-3: rgba(14, 165, 233, 0.10);
-      --glass: rgba(255, 255, 255, 0.76);
-      --glass-strong: rgba(255, 255, 255, 0.90);
-      --card: rgba(255, 255, 255, 0.92);
-      --card-ai: linear-gradient(180deg, rgba(124, 58, 237, 0.085), rgba(255, 255, 255, 0.95));
+      --mesh-1: rgba(37, 99, 235, 0.16);
+      --mesh-2: rgba(139, 92, 246, 0.15);
+      --mesh-3: rgba(14, 165, 233, 0.14);
+      --header-scrolled: rgba(241, 244, 249, 0.88);
+      --glass: rgba(255, 255, 255, 0.82);
+      --glass-strong: rgba(255, 255, 255, 0.92);
+      --card: rgba(255, 255, 255, 0.94);
+      --card-ai: linear-gradient(180deg, rgba(124, 58, 237, 0.085), rgba(255, 255, 255, 0.96));
       --subtle: rgba(15, 23, 42, 0.052);
       --text: #0a0f1c;
       --text-2: #526178;
@@ -32,11 +33,10 @@
       --err: #dc2626;
       --toast-bg: rgba(15, 23, 42, 0.92);
       --toast-fg: #ffffff;
-      --shadow: 0 10px 26px -12px rgba(15, 23, 42, 0.12);
+      --shadow-sm: 0 6px 18px -10px rgba(15, 23, 42, 0.13);
       --radius-xl: 26px;
-      --radius-lg: 20px;
       --radius-md: 15px;
-      --safe-top: var(--native-safe-top, env(safe-area-inset-top, 24px));
+      --safe-top: var(--native-safe-top, env(safe-area-inset-top, 26px));
       --safe-bottom: var(--native-safe-bottom, env(safe-area-inset-bottom, 16px));
       --spring: cubic-bezier(0.22, 1, 0.36, 1);
       --spring-bounce: cubic-bezier(0.32, 1.32, 0.6, 1);
@@ -45,18 +45,19 @@
 
     [data-theme="dark"] {
       --bg: #05070c;
-      --mesh-1: rgba(56, 189, 248, 0.13);
-      --mesh-2: rgba(168, 85, 247, 0.16);
-      --mesh-3: rgba(37, 99, 235, 0.11);
-      --glass: rgba(16, 20, 32, 0.78);
-      --glass-strong: rgba(20, 25, 40, 0.90);
-      --card: rgba(19, 24, 37, 0.92);
-      --card-ai: linear-gradient(180deg, rgba(124, 58, 237, 0.14), rgba(19, 24, 37, 0.95));
+      --mesh-1: rgba(56, 189, 248, 0.15);
+      --mesh-2: rgba(168, 85, 247, 0.18);
+      --mesh-3: rgba(37, 99, 235, 0.14);
+      --header-scrolled: rgba(9, 12, 20, 0.88);
+      --glass: rgba(16, 20, 32, 0.84);
+      --glass-strong: rgba(20, 25, 40, 0.92);
+      --card: rgba(18, 23, 36, 0.94);
+      --card-ai: linear-gradient(180deg, rgba(124, 58, 237, 0.14), rgba(18, 23, 36, 0.96));
       --subtle: rgba(255, 255, 255, 0.068);
       --text: #f8fafc;
       --text-2: #94a3b8;
       --border: rgba(255, 255, 255, 0.095);
-      --highlight: rgba(255, 255, 255, 0.12);
+      --highlight: rgba(255, 255, 255, 0.11);
       --accent: #38bdf8;
       --accent-soft: rgba(56, 189, 248, 0.17);
       --ok: #22c55e;
@@ -64,7 +65,7 @@
       --err: #f87171;
       --toast-bg: rgba(15, 23, 42, 0.94);
       --toast-fg: #f8fafc;
-      --shadow: 0 16px 34px -14px rgba(0, 0, 0, 0.62);
+      --shadow-sm: 0 10px 24px -14px rgba(0, 0, 0, 0.58);
     }
 
     [data-icon-pack="titanium"] {
@@ -88,8 +89,8 @@
 
     [data-perf="full"] .card {
       background: var(--glass);
-      backdrop-filter: blur(22px);
-      -webkit-backdrop-filter: blur(22px);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
     }
     [data-perf="eco"] * {
       animation-duration: 0.01ms !important;
@@ -98,8 +99,7 @@
     [data-perf="eco"] .search-bar,
     [data-perf="eco"] nav.dock,
     [data-perf="eco"] .suggest-box,
-    [data-perf="eco"] .kb-drawer,
-    [data-perf="eco"] header.scrolled {
+    [data-perf="eco"] .kb-drawer {
       backdrop-filter: none !important;
       -webkit-backdrop-filter: none !important;
     }
@@ -113,33 +113,34 @@
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Noto Sans Bengali", "Segoe UI", Roboto, sans-serif;
       font-size: calc(16px * var(--font-scale));
-      overscroll-behavior-y: none;
       -webkit-font-smoothing: antialiased;
       overflow: hidden;
     }
 
-    body::before {
-      content: "";
+    /* Dedicated Static GPU-Promoted Background Layer — Zero Repaint During 120Hz Scroll */
+    .bg-canvas {
       position: fixed;
       inset: 0;
-      background:
-        radial-gradient(circle at 12% 6%, var(--mesh-1), transparent 44%),
-        radial-gradient(circle at 88% 18%, var(--mesh-2), transparent 46%),
-        radial-gradient(circle at 50% 96%, var(--mesh-3), transparent 42%);
-      pointer-events: none;
       z-index: 0;
-      transform: translateZ(0);
+      pointer-events: none;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 12% 4%, var(--mesh-1), transparent 44%),
+        radial-gradient(circle at 88% 16%, var(--mesh-2), transparent 46%),
+        radial-gradient(circle at 50% 98%, var(--mesh-3), transparent 44%);
+      transform: translate3d(0, 0, 0);
+      will-change: transform;
     }
 
     .top-loader {
       position: fixed;
       top: 0; left: 0; right: 0;
       height: 3px;
-      z-index: 90;
+      z-index: 95;
       opacity: 0;
       pointer-events: none;
       overflow: hidden;
-      transition: opacity 0.2s ease;
+      transition: opacity 0.18s ease;
     }
     .top-loader.active { opacity: 1; }
     .top-loader::after {
@@ -149,7 +150,7 @@
       width: 45%;
       background: var(--ai-grad);
       border-radius: 999px;
-      animation: loaderGlide 1.05s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      animation: loaderGlide 1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
     }
     @keyframes loaderGlide {
       0% { transform: translateX(-110%); }
@@ -170,30 +171,31 @@
       margin: 0 auto;
     }
 
+    /* Zero-Jank Scroll-Reactive Header (opacity-only backdrop transition, no mid-scroll blur allocation) */
     header {
-      padding: calc(var(--safe-top) + 10px) 18px 10px;
+      padding: calc(var(--safe-top) + 8px) 18px 10px;
       position: relative;
       z-index: 30;
-      border-bottom: 1px solid transparent;
-      transition: background 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease;
     }
-
-    header.scrolled {
-      background: var(--glass);
-      backdrop-filter: blur(22px);
-      -webkit-backdrop-filter: blur(22px);
-      border-bottom-color: var(--border);
-      box-shadow: 0 8px 22px -14px rgba(0, 0, 0, 0.28);
+    header::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: var(--header-scrolled);
+      border-bottom: 1px solid var(--border);
+      opacity: 0;
+      pointer-events: none;
+      z-index: -1;
+      transition: opacity 0.2s ease;
     }
+    header.scrolled::before { opacity: 1; }
 
     .hdr-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 10px;
-      transition: margin 0.22s var(--spring);
+      margin-bottom: 9px;
     }
-    header.scrolled .hdr-top { margin-bottom: 8px; }
 
     .brand-wrap { display: flex; align-items: center; gap: 10px; cursor: pointer; }
 
@@ -203,12 +205,11 @@
       background: var(--brand-grad);
       display: grid; place-items: center;
       position: relative;
-      box-shadow: 0 8px 18px -6px rgba(37, 99, 235, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.45);
-      transition: transform 0.22s var(--spring-bounce);
+      box-shadow: 0 6px 16px -6px rgba(37, 99, 235, 0.52), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+      transition: transform 0.2s var(--spring-bounce);
       flex-shrink: 0;
     }
     .brand-wrap:active .app-emblem { transform: scale(0.9); }
-    header.scrolled .app-emblem { transform: scale(0.93); }
     .app-emblem span { color: #fff; font-size: 1.32rem; font-weight: 800; line-height: 1; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.22); }
     .app-emblem i { position: absolute; top: 4px; right: 5px; font-style: normal; font-size: 0.56rem; color: #e0f2fe; }
 
@@ -228,7 +229,7 @@
       background: var(--glass-strong); color: var(--text);
       font-size: 0.77rem; font-weight: 700;
       display: inline-flex; align-items: center; gap: 6px;
-      cursor: pointer; transition: transform 0.16s var(--spring-bounce);
+      cursor: pointer; transition: transform 0.15s var(--spring-bounce);
     }
     .pill:active { transform: scale(0.9); }
     .pill.ota-alert { background: var(--ai-grad); color: #fff; border: none; }
@@ -238,13 +239,13 @@
     .search-bar {
       display: flex; align-items: center; gap: 5px;
       background: var(--glass-strong);
-      backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
       border: 1px solid var(--border);
-      box-shadow: var(--shadow), inset 0 1px 0 var(--highlight);
+      box-shadow: var(--shadow-sm), inset 0 1px 0 var(--highlight);
       border-radius: 22px; padding: 4px 6px 4px 14px;
-      transition: border-color 0.18s, box-shadow 0.18s;
+      transition: border-color 0.16s, box-shadow 0.16s;
     }
-    .search-bar:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow); }
+    .search-bar:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow-sm); }
     .search-bar input {
       flex: 1; min-width: 0; border: none; background: transparent;
       color: var(--text); font-size: 0.97rem; font-weight: 500; padding: 9px 0; outline: none;
@@ -256,7 +257,7 @@
       background: var(--subtle); color: var(--text);
       font-size: 0.9rem; font-weight: 700; display: grid; place-items: center;
       cursor: pointer; flex-shrink: 0;
-      transition: transform 0.15s var(--spring-bounce), background 0.15s;
+      transition: transform 0.14s var(--spring-bounce), background 0.14s;
     }
     .tool-btn:active { transform: scale(0.84); background: var(--accent-soft); color: var(--accent); }
 
@@ -264,18 +265,18 @@
       height: 34px; padding: 0 13px; border-radius: 12px; border: none;
       background: var(--ai-grad); color: #fff; font-size: 0.81rem; font-weight: 700;
       display: inline-flex; align-items: center; gap: 4px;
-      cursor: pointer; flex-shrink: 0; transition: transform 0.15s var(--spring-bounce);
+      cursor: pointer; flex-shrink: 0; transition: transform 0.14s var(--spring-bounce);
     }
     .go-btn:active { transform: scale(0.9); }
 
     .suggest-box {
       position: absolute; top: calc(100% + 6px); left: 0; right: 0;
-      background: var(--glass-strong); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+      background: var(--glass-strong); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
       border: 1px solid var(--border); border-radius: 20px;
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.22);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.22);
       overflow: hidden; z-index: 60; display: none;
     }
-    .suggest-box.open { display: block; animation: cardEnter 0.18s var(--spring) both; }
+    .suggest-box.open { display: block; animation: cardEnter 0.16s var(--spring) both; }
     .suggest-item {
       padding: 11px 16px; font-size: 0.92rem; font-weight: 600;
       border-bottom: 1px solid var(--border); cursor: pointer;
@@ -290,61 +291,68 @@
       border: 1px solid var(--border); background: var(--card); color: var(--text-2);
       border-radius: 999px; padding: 5px 12px; font-size: 0.75rem; font-weight: 600;
       white-space: nowrap; cursor: pointer;
-      transition: transform 0.15s var(--spring-bounce), background 0.15s;
+      transition: transform 0.14s var(--spring-bounce), background 0.14s;
     }
     .chip:active { background: var(--accent-soft); color: var(--accent); transform: scale(0.92); }
 
+    /* Locked 120Hz Native Momentum Scroller (Zero JS Frame Blocking) */
     main {
-      flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain;
-      padding: 6px 18px calc(116px + var(--safe-bottom));
-      scroll-padding-bottom: calc(116px + var(--safe-bottom));
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: auto;
+      padding: 6px 18px calc(114px + var(--safe-bottom));
+      scroll-padding-bottom: calc(114px + var(--safe-bottom));
       position: relative;
+      touch-action: pan-y;
     }
+    main::-webkit-scrollbar { display: none; }
 
     .ptr-indicator {
       height: 0; overflow: hidden; display: flex; align-items: center; justify-content: center;
-      transition: height 0.24s var(--spring), opacity 0.2s; opacity: 0;
+      transition: height 0.2s var(--spring), opacity 0.18s; opacity: 0;
     }
     .ptr-pill {
       display: inline-flex; align-items: center; gap: 7px; padding: 6px 14px;
       border-radius: 999px; background: var(--glass-strong); border: 1px solid var(--border);
-      color: var(--accent); font-size: 0.75rem; font-weight: 700; box-shadow: var(--shadow);
+      color: var(--accent); font-size: 0.75rem; font-weight: 700; box-shadow: var(--shadow-sm);
     }
-
-    #scrollStage { will-change: transform; transform: translate3d(0, 0, 0); }
 
     .scroll-top-btn {
       position: fixed;
       right: max(18px, calc(50% - 310px));
-      bottom: calc(88px + var(--safe-bottom));
+      bottom: calc(86px + var(--safe-bottom));
       width: 42px; height: 42px; border-radius: 50%;
       border: 1px solid var(--border); background: var(--glass-strong);
-      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
       color: var(--accent); display: grid; place-items: center;
-      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.22);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
       cursor: pointer; z-index: 48;
       opacity: 0; pointer-events: none;
       transform: translate3d(0, 14px, 0) scale(0.84);
-      transition: opacity 0.22s ease, transform 0.28s var(--spring-bounce);
+      transition: opacity 0.2s ease, transform 0.26s var(--spring-bounce);
     }
     .scroll-top-btn.show { opacity: 1; pointer-events: auto; transform: translate3d(0, 0, 0) scale(1); }
     .scroll-top-btn:active { transform: scale(0.86); }
 
+    /* Ultra-Fast GPU Cards */
     .card {
       background: var(--card); border: 1px solid var(--border);
-      box-shadow: var(--shadow), inset 0 1px 0 var(--highlight);
-      border-radius: var(--radius-xl); padding: 18px; margin-bottom: 14px;
-      contain: layout style paint;
-      animation: cardEnter 0.28s var(--spring) both;
+      box-shadow: var(--shadow-sm), inset 0 1px 0 var(--highlight);
+      border-radius: var(--radius-xl); padding: 18px; margin-bottom: 13px;
+      animation: cardEnter 0.24s var(--spring) both;
     }
-    .card:nth-child(2) { animation-delay: 35ms; }
-    .card:nth-child(3) { animation-delay: 70ms; }
-    .card:nth-child(4) { animation-delay: 105ms; }
+    .card.lazy-item {
+      content-visibility: auto;
+      contain-intrinsic-size: auto 150px;
+    }
+    .card:nth-child(2) { animation-delay: 28ms; }
+    .card:nth-child(3) { animation-delay: 56ms; }
+    .card:nth-child(4) { animation-delay: 84ms; }
     .card.no-anim { animation: none; }
 
     @keyframes cardEnter {
-      from { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.99); }
-      to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+      from { opacity: 0; transform: translate3d(0, 8px, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
     }
 
     .card.ai-glow { border-color: rgba(124, 58, 237, 0.32); background: var(--card-ai); }
@@ -369,7 +377,7 @@
     .c-btn {
       width: 37px; height: 37px; border-radius: 50%; border: 1px solid var(--border);
       background: var(--subtle); color: var(--text); display: grid; place-items: center;
-      cursor: pointer; transition: transform 0.16s var(--spring-bounce), background 0.15s, color 0.15s;
+      cursor: pointer; transition: transform 0.15s var(--spring-bounce), background 0.14s, color 0.14s;
     }
     .c-btn:active { transform: scale(0.84); background: var(--accent-soft); color: var(--accent); }
 
@@ -377,7 +385,7 @@
     .box-list { display: flex; flex-direction: column; gap: 8px; list-style: none; }
     .box-item {
       background: var(--subtle); border-radius: var(--radius-md); padding: 11px 13px;
-      font-size: 0.91rem; line-height: 1.5; transition: transform 0.15s var(--spring), background 0.15s;
+      font-size: 0.91rem; line-height: 1.5; transition: transform 0.14s var(--spring), background 0.14s;
     }
     .box-item.clickable { cursor: pointer; display: flex; align-items: center; gap: 12px; }
     .box-item.clickable:active { transform: scale(0.98); background: var(--accent-soft); }
@@ -391,7 +399,7 @@
     .tag {
       padding: 5px 11px; border-radius: 12px; background: var(--subtle); color: var(--text);
       font-size: 0.8rem; font-weight: 600; cursor: pointer;
-      transition: transform 0.15s var(--spring-bounce), background 0.15s;
+      transition: transform 0.14s var(--spring-bounce), background 0.14s;
     }
     .tag:active { background: var(--accent-soft); color: var(--accent); transform: scale(0.92); }
 
@@ -401,7 +409,7 @@
       border: 1px solid rgba(124, 58, 237, 0.28); background: rgba(124, 58, 237, 0.09); color: var(--text);
       border-radius: 12px; padding: 7px 11px; font-size: 0.76rem; font-weight: 700;
       white-space: nowrap; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
-      transition: transform 0.15s var(--spring-bounce);
+      transition: transform 0.14s var(--spring-bounce);
     }
     .qai-btn:active { transform: scale(0.93); background: var(--accent-soft); }
 
@@ -409,8 +417,8 @@
       width: 100%; margin-top: 11px; border: none; border-radius: 16px; padding: 12px 16px;
       background: var(--ai-grad); color: #fff; font-size: 0.89rem; font-weight: 700;
       cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-      box-shadow: 0 8px 20px -6px rgba(124, 58, 237, 0.45);
-      transition: transform 0.16s var(--spring-bounce);
+      box-shadow: 0 6px 18px -6px rgba(124, 58, 237, 0.45);
+      transition: transform 0.15s var(--spring-bounce);
     }
     .btn-grad:active { transform: scale(0.96); }
 
@@ -418,7 +426,7 @@
       width: 100%; margin-top: 9px; border: 1px solid var(--border); border-radius: 15px; padding: 10px 14px;
       background: var(--subtle); color: var(--text); font-size: 0.84rem; font-weight: 700;
       cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      transition: transform 0.15s var(--spring-bounce);
+      transition: transform 0.14s var(--spring-bounce);
     }
     .btn-soft:active { transform: scale(0.96); }
 
@@ -435,7 +443,7 @@
     .seg-b {
       border: none; background: transparent; color: var(--text-2); padding: 8px 4px; border-radius: 11px;
       font-size: 0.77rem; font-weight: 700; cursor: pointer;
-      transition: background 0.18s, color 0.18s, transform 0.14s var(--spring-bounce);
+      transition: background 0.16s, color 0.16s, transform 0.14s var(--spring-bounce);
     }
     .seg-b:active { transform: scale(0.94); }
     .seg-b.active { background: var(--card); color: var(--text); box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12); }
@@ -444,7 +452,7 @@
     .pack-card {
       border: 1.5px solid var(--border); background: var(--subtle); border-radius: 16px;
       padding: 10px 6px; display: flex; flex-direction: column; align-items: center; gap: 6px;
-      cursor: pointer; transition: transform 0.18s var(--spring-bounce), border-color 0.2s, background 0.2s;
+      cursor: pointer; transition: transform 0.16s var(--spring-bounce), border-color 0.18s, background 0.18s;
     }
     .pack-card:active { transform: scale(0.92); }
     .pack-card.active { border-color: var(--accent); background: var(--accent-soft); }
@@ -465,30 +473,31 @@
       width: 100%; text-align: left; padding: 13px 15px; margin-top: 8px; border-radius: 15px;
       border: 1px solid var(--border); background: var(--subtle); color: var(--text);
       font-size: 0.93rem; font-weight: 600; cursor: pointer;
-      transition: transform 0.14s var(--spring-bounce), background 0.16s;
+      transition: transform 0.13s var(--spring-bounce), background 0.15s;
     }
     .quiz-opt:active { transform: scale(0.98); }
     .quiz-opt.correct { background: rgba(22, 163, 74, 0.22); border-color: var(--ok); color: var(--ok); }
     .quiz-opt.wrong { background: rgba(220, 38, 38, 0.18); border-color: var(--err); color: var(--err); }
 
-    .diag-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 12px; background: var(--subtle); border-radius: 12px; margin-top: 7px; font-size: 0.83rem; }
+    .diag-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 12px; background: var(--subtle); border-radius: 12px; margin-top: 7px; font-size: 0.82rem; }
     .prog-track { width: 100%; height: 7px; background: var(--subtle); border-radius: 999px; overflow: hidden; margin-top: 10px; display: none; }
     .prog-fill { height: 100%; width: 0%; background: var(--ai-grad); transition: width 0.2s; }
 
     .kb-drawer {
-      display: none; background: var(--glass-strong); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
-      border-top: 1px solid var(--border); padding: 10px 8px calc(92px + var(--safe-bottom));
+      display: none; background: var(--glass-strong); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid var(--border); padding: 10px 8px calc(90px + var(--safe-bottom));
       max-height: 38vh; overflow-y: auto; z-index: 35;
     }
-    .kb-drawer.open { display: block; animation: cardEnter 0.2s var(--spring) both; }
+    .kb-drawer.open { display: block; animation: cardEnter 0.18s var(--spring) both; }
     .kb-grid { display: grid; grid-template-columns: repeat(9, 1fr); gap: 5px; }
     .kb-key {
       border: 1px solid var(--border); background: var(--card); color: var(--text);
       border-radius: 10px; padding: 8px 0; font-size: 1rem; font-weight: 600; cursor: pointer;
-      transition: transform 0.12s var(--spring-bounce), background 0.12s;
+      transition: transform 0.11s var(--spring-bounce), background 0.11s;
     }
     .kb-key:active { background: var(--accent); color: #fff; transform: scale(0.88); }
 
+    /* Floating Liquid-Glass Dock Above Transparent System Navigation Bar */
     nav.dock {
       position: fixed;
       bottom: calc(10px + var(--safe-bottom));
@@ -497,13 +506,13 @@
       width: calc(100% - 28px);
       max-width: 470px;
       background: var(--glass-strong);
-      backdrop-filter: blur(28px); -webkit-backdrop-filter: blur(28px);
+      backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
       border: 1px solid var(--border);
-      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.24), inset 0 1px 0 var(--highlight);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.24), inset 0 1px 0 var(--highlight);
       border-radius: 30px; padding: 5px;
       display: grid; grid-template-columns: repeat(5, 1fr);
       z-index: 55; overflow: hidden;
-      transition: transform 0.28s var(--spring), opacity 0.22s ease;
+      transition: transform 0.24s var(--spring), opacity 0.2s ease;
     }
     body.ime-open nav.dock,
     body.ime-open .scroll-top-btn {
@@ -516,10 +525,10 @@
       position: absolute; top: 5px; bottom: 5px; left: 5px;
       width: calc((100% - 10px) / 5); border-radius: 24px;
       background: var(--accent-soft); border: 1px solid rgba(255, 255, 255, 0.18);
-      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.34), 0 6px 16px -6px rgba(0, 122, 255, 0.32);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.32), 0 6px 14px -6px rgba(0, 122, 255, 0.3);
       pointer-events: none; z-index: 0;
       transform: translate3d(0%, 0, 0);
-      transition: transform 0.38s var(--spring-bounce);
+      transition: transform 0.36s var(--spring-bounce);
       will-change: transform;
     }
 
@@ -529,13 +538,13 @@
       padding: 8px 2px 7px; border-radius: 24px;
       font-size: 0.66rem; font-weight: 700;
       display: flex; flex-direction: column; align-items: center; gap: 3px;
-      cursor: pointer; transition: color 0.2s ease, transform 0.15s var(--spring-bounce);
+      cursor: pointer; transition: color 0.18s ease, transform 0.14s var(--spring-bounce);
     }
     .nav-b:active { transform: scale(0.9); }
     .nav-b.active { color: var(--accent); }
-    .nav-ic { display: grid; place-items: center; width: 24px; height: 24px; transition: transform 0.24s var(--spring-bounce); }
+    .nav-ic { display: grid; place-items: center; width: 24px; height: 24px; transition: transform 0.22s var(--spring-bounce); }
     .nav-b.active .nav-ic { transform: translateY(-1px) scale(1.06); }
-    .nav-b.pop .nav-ic { animation: navPop 0.34s var(--spring-bounce); }
+    .nav-b.pop .nav-ic { animation: navPop 0.32s var(--spring-bounce); }
 
     @keyframes navPop {
       0% { transform: scale(0.8); }
@@ -548,7 +557,7 @@
       background: radial-gradient(circle, var(--accent) 0%, transparent 72%);
       opacity: 0.35; pointer-events: none;
       transform: translate(-50%, -50%) scale(0);
-      animation: navRippleAnim 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+      animation: navRippleAnim 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
     }
     @keyframes navRippleAnim {
       0% { transform: translate(-50%, -50%) scale(0); opacity: 0.4; }
@@ -558,7 +567,7 @@
     .skel {
       height: 16px; border-radius: 9px; margin-bottom: 10px;
       background: linear-gradient(90deg, var(--subtle) 25%, var(--border) 50%, var(--subtle) 75%);
-      background-size: 200% 100%; animation: shim 1.05s infinite;
+      background-size: 200% 100%; animation: shim 1s infinite;
     }
     @keyframes shim { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
 
@@ -580,6 +589,7 @@
   </style>
 </head>
 <body>
+  <div class="bg-canvas" aria-hidden="true"></div>
   <div class="top-loader" id="topLoader"></div>
   <div class="toast" id="toast"></div>
 
@@ -590,7 +600,7 @@
           <div class="app-emblem" id="appEmblem"><span>অ</span><i>✦</i></div>
           <div class="brand">
             <h1>অভিধান AI Pro</h1>
-            <small id="verBadge">v2.4.0 • Online + OTA</small>
+            <small id="verBadge">v2.5.0 • Online + OTA</small>
           </div>
         </div>
         <div class="hdr-actions">
@@ -624,9 +634,7 @@
       <div class="ptr-indicator" id="ptrIndicator">
         <div class="ptr-pill" id="ptrText">Pull to refresh live</div>
       </div>
-      <div id="scrollStage">
-        <div id="mainView"></div>
-      </div>
+      <div id="mainView"></div>
     </main>
 
     <button class="scroll-top-btn" id="scrollTopBtn" aria-label="Scroll to top"></button>
@@ -649,7 +657,7 @@
     (function () {
       localStorage.removeItem("abhidhan_ota_boot_guard");
 
-      const APP_VERSION = "2.4.0";
+      const APP_VERSION = "2.5.0";
       const BOOT_INFO = window.__ABHIDHAN_BOOT__ || { apkVersion: APP_VERSION, defaultRepo: "__GITHUB_REPO__", source: "bundled", activeVersion: APP_VERSION };
       const EFFECTIVE_VERSION = BOOT_INFO.activeVersion || APP_VERSION;
 
@@ -712,6 +720,7 @@
       let activeAudio = null;
       let lastBackPress = 0;
       let busyCounter = 0;
+      let nativeShellInfo = null;
       const sugCache = new Map();
 
       function safeReadJSON(key, fallback) {
@@ -739,7 +748,6 @@
       const topLoader = document.getElementById("topLoader");
       const appHeader = document.getElementById("appHeader");
       const mainScroller = document.getElementById("mainScroller");
-      const scrollStage = document.getElementById("scrollStage");
       const ptrIndicator = document.getElementById("ptrIndicator");
       const ptrText = document.getElementById("ptrText");
       const scrollTopBtn = document.getElementById("scrollTopBtn");
@@ -765,20 +773,35 @@
 
       verBadge.textContent = `v${EFFECTIVE_VERSION} • ${BOOT_INFO.source === "ota" ? "OTA Live" : "APK"}`;
 
+      // --- Native Android Edge-to-Edge Inset & System Bar Contrast Sync ---
+      function applyInsets(topDp, bottomDp, imeOpen) {
+        if (typeof topDp === "number" && topDp >= 0) {
+          document.documentElement.style.setProperty("--native-safe-top", `${topDp}px`);
+        }
+        if (typeof bottomDp === "number" && bottomDp >= 0) {
+          document.documentElement.style.setProperty("--native-safe-bottom", `${bottomDp}px`);
+        }
+        if (typeof imeOpen === "boolean") {
+          document.body.classList.toggle("ime-open", imeOpen);
+        }
+      }
+
       function syncNativeInsets() {
         try {
           if (window.AbhidhanNative && typeof window.AbhidhanNative.getInsets === "function") {
             const parsed = JSON.parse(window.AbhidhanNative.getInsets());
-            if (typeof parsed.top === "number") document.documentElement.style.setProperty("--native-safe-top", `${parsed.top}px`);
-            if (typeof parsed.bottom === "number") document.documentElement.style.setProperty("--native-safe-bottom", `${parsed.bottom}px`);
+            nativeShellInfo = parsed;
+            applyInsets(parsed.top, parsed.bottom, Boolean(parsed.ime));
+            if (typeof window.AbhidhanNative.requestInsets === "function") {
+              window.AbhidhanNative.requestInsets();
+            }
           }
         } catch {}
       }
 
       window.__onNativeInsets = function (topDp, bottomDp, imeOpen) {
-        if (typeof topDp === "number") document.documentElement.style.setProperty("--native-safe-top", `${topDp}px`);
-        if (typeof bottomDp === "number") document.documentElement.style.setProperty("--native-safe-bottom", `${bottomDp}px`);
-        document.body.classList.toggle("ime-open", Boolean(imeOpen));
+        nativeShellInfo = { ...(nativeShellInfo || {}), top: topDp, bottom: bottomDp, ime: Boolean(imeOpen), edgeToEdge: true };
+        applyInsets(topDp, bottomDp, Boolean(imeOpen));
       };
 
       document.addEventListener("focusin", (e) => {
@@ -824,14 +847,26 @@
         pasteBtn.style.display = hasText ? "none" : "grid";
       }
 
+      // --- Zero-Reflow 120Hz Scroll Listener + Lightweight Top Pull-to-Refresh ---
       let scrollTicking = false;
+      let headerIsScrolled = false;
+      let topBtnShown = false;
+
       mainScroller.addEventListener("scroll", () => {
         if (scrollTicking) return;
         scrollTicking = true;
         requestAnimationFrame(() => {
           const y = mainScroller.scrollTop;
-          appHeader.classList.toggle("scrolled", y > 14);
-          scrollTopBtn.classList.toggle("show", y > 220);
+          const nextScrolled = y > 12;
+          if (nextScrolled !== headerIsScrolled) {
+            headerIsScrolled = nextScrolled;
+            appHeader.classList.toggle("scrolled", nextScrolled);
+          }
+          const nextTopBtn = y > 240;
+          if (nextTopBtn !== topBtnShown) {
+            topBtnShown = nextTopBtn;
+            scrollTopBtn.classList.toggle("show", nextTopBtn);
+          }
           tabScrollPos[activeTab] = y;
           scrollTicking = false;
         });
@@ -842,61 +877,58 @@
         mainScroller.scrollTo({ top: 0, behavior: "smooth" });
       };
 
-      let touchStartX = 0, touchStartY = 0, touchBlocked = false, pullingMode = null, pullDist = 0;
+      // Pull-to-Refresh ONLY activates if touch begins at scrollTop === 0 on a lookup card (zero layout reads during scroll!)
+      let ptrArmed = false, ptrStartX = 0, ptrStartY = 0, ptrPull = 0;
 
       mainScroller.addEventListener("touchstart", (e) => {
-        if (document.documentElement.dataset.perf === "eco" || e.touches.length !== 1) {
-          touchBlocked = true; return;
+        ptrArmed = (
+          e.touches.length === 1 &&
+          activeTab === "lookup" &&
+          Boolean(currentEntry) &&
+          mainScroller.scrollTop <= 0 &&
+          !(e.target && e.target.closest("textarea, input, .chip-strip, .quick-ai-row"))
+        );
+        if (ptrArmed) {
+          ptrStartX = e.touches[0].clientX;
+          ptrStartY = e.touches[0].clientY;
+          ptrPull = 0;
         }
-        const target = e.target;
-        touchBlocked = Boolean(target && target.closest("textarea, input, .chip-strip, .quick-ai-row"));
-        touchStartX = e.touches[0].clientX;
-        touchStartY = e.touches[0].clientY;
-        pullingMode = null;
-        pullDist = 0;
-        scrollStage.style.transition = "none";
       }, { passive: true });
 
       mainScroller.addEventListener("touchmove", (e) => {
-        if (touchBlocked || e.touches.length !== 1) return;
-        const dx = e.touches[0].clientX - touchStartX;
-        const dy = e.touches[0].clientY - touchStartY;
-        if (!pullingMode && Math.abs(dy) < Math.abs(dx) * 1.35) return;
-
-        const atTop = mainScroller.scrollTop <= 0;
-        const atBottom = mainScroller.scrollTop + mainScroller.clientHeight >= mainScroller.scrollHeight - 2;
-
-        if (atTop && dy > 8) {
-          pullingMode = "top";
-          pullDist = Math.min(64, Math.pow(dy - 8, 0.74));
-          scrollStage.style.transform = `translate3d(0, ${pullDist}px, 0)`;
-          if (activeTab === "lookup" && currentEntry) {
-            ptrIndicator.style.height = `${Math.min(44, pullDist * 0.78)}px`;
-            ptrIndicator.style.opacity = String(Math.min(1, pullDist / 38));
-            ptrText.innerHTML = pullDist > 45
-              ? `${SVG_ICONS.refresh}<span>Release for live refresh</span>`
-              : `${SVG_ICONS.refresh}<span>Pull to refresh live</span>`;
+        if (!ptrArmed || e.touches.length !== 1) return;
+        const dx = e.touches[0].clientX - ptrStartX;
+        const dy = e.touches[0].clientY - ptrStartY;
+        if (dy <= 10 || Math.abs(dy) < Math.abs(dx) * 1.4) {
+          if (ptrPull > 0) {
+            ptrPull = 0;
+            ptrIndicator.style.height = "0px";
+            ptrIndicator.style.opacity = "0";
           }
-        } else if (atBottom && dy < -10) {
-          pullingMode = "bottom";
-          pullDist = Math.min(38, Math.pow(Math.abs(dy + 10), 0.66));
-          scrollStage.style.transform = `translate3d(0, ${-pullDist}px, 0)`;
+          return;
         }
+        ptrPull = Math.min(54, (dy - 10) * 0.45);
+        ptrIndicator.style.height = `${ptrPull}px`;
+        ptrIndicator.style.opacity = String(Math.min(1, ptrPull / 34));
+        ptrText.innerHTML = ptrPull > 40
+          ? `${SVG_ICONS.refresh}<span>Release for live refresh</span>`
+          : `${SVG_ICONS.refresh}<span>Pull to refresh live</span>`;
       }, { passive: true });
 
-      function resetRubberBand() {
-        if (!pullingMode) return;
-        const shouldRefresh = pullingMode === "top" && pullDist > 45 && activeTab === "lookup" && currentEntry;
-        scrollStage.style.transition = "transform 0.38s cubic-bezier(0.22, 1, 0.36, 1)";
-        scrollStage.style.transform = "translate3d(0, 0, 0)";
+      function endPtr() {
+        if (!ptrArmed) return;
+        const fire = ptrPull > 40 && activeTab === "lookup" && currentEntry;
+        ptrArmed = false;
+        ptrPull = 0;
         ptrIndicator.style.height = "0px";
         ptrIndicator.style.opacity = "0";
-        pullingMode = null;
-        pullDist = 0;
-        if (shouldRefresh) { haptic(14); lookupWord(currentEntry.query || currentEntry.en, true); }
+        if (fire) {
+          haptic(14);
+          lookupWord(currentEntry.query || currentEntry.en, true);
+        }
       }
-      mainScroller.addEventListener("touchend", resetRubberBand, { passive: true });
-      mainScroller.addEventListener("touchcancel", resetRubberBand, { passive: true });
+      mainScroller.addEventListener("touchend", endPtr, { passive: true });
+      mainScroller.addEventListener("touchcancel", endPtr, { passive: true });
 
       const mqDark = window.matchMedia("(prefers-color-scheme: dark)");
 
@@ -1825,7 +1857,7 @@ Text: "${text}"`;
             const filtered = vaultFilter
               ? bookmarks.filter((b) => (b.en + " " + b.as).toLowerCase().includes(vaultFilter.toLowerCase()))
               : bookmarks;
-            const cls = animate ? "card" : "card no-anim";
+            const cls = animate ? "card lazy-item" : "card lazy-item no-anim";
             listEl.innerHTML = !filtered.length
               ? `<div class="${cls} empty">${bookmarks.length ? "No saved words match your filter." : "No saved words yet.<br/>Tap the star icon on any lookup result to save it here."}</div>`
               : filtered.map((b) => {
@@ -2081,6 +2113,10 @@ Text: "${text}"`;
         const autoAI = localStorage.getItem("auto_ai") === "true";
         const autoOta = localStorage.getItem("auto_ota") !== "false";
         const cacheCount = Object.keys(lookupCache).length;
+        const hasNativeBridge = Boolean(window.AbhidhanNative && typeof window.AbhidhanNative.getInsets === "function");
+        const shellLabel = hasNativeBridge
+          ? `Edge-to-Edge Active (Top ${nativeShellInfo?.top ?? "?"}dp • Nav ${nativeShellInfo?.bottom ?? "?"}dp)`
+          : "Old APK Shell — Update .github/workflows/build-apk.yml & Rebuild APK";
 
         mainView.innerHTML = `
           <div class="card ai-glow">
@@ -2088,9 +2124,10 @@ Text: "${text}"`;
               <span class="badge ai">OTA Live Updater</span>
               <span class="badge ok">v${esc(EFFECTIVE_VERSION)} (${esc(BOOT_INFO.source)})</span>
             </div>
-            <p style="font-size:0.82rem;color:var(--text-2);margin-top:8px;line-height:1.45;">
-              Update directly from GitHub or Neocities without rebuilding the APK. Crash-safe auto rollback included.
-            </p>
+            <div class="diag-row" style="margin-top:10px;">
+              <span>Android Native Shell</span>
+              <span style="color:${hasNativeBridge ? "var(--ok)" : "var(--warn)"};font-weight:700;text-align:right;">${esc(shellLabel)}</span>
+            </div>
             <input id="otaUrlInput" class="field" placeholder="https://raw.githubusercontent.com/user/repo/main" value="${esc(getOtaBaseUrl())}" />
             <label style="display:flex;align-items:center;gap:9px;margin-top:10px;font-size:0.83rem;font-weight:600;">
               <input type="checkbox" id="autoOtaChk" ${autoOta ? "checked" : ""} /> Auto-check OTA updates on launch
@@ -2258,7 +2295,7 @@ Text: "${text}"`;
         r.style.left = `${clientX ? clientX - rect.left : rect.width / 2}px`;
         r.style.top = `${clientY ? clientY - rect.top : rect.height / 2}px`;
         btn.appendChild(r);
-        setTimeout(() => r.remove(), 440);
+        setTimeout(() => r.remove(), 420);
       }
 
       function moveDockSlider(tabName) {
@@ -2293,8 +2330,10 @@ Text: "${text}"`;
 
         const targetScroll = tabScrollPos[tab] || 0;
         mainScroller.scrollTop = targetScroll;
-        appHeader.classList.toggle("scrolled", targetScroll > 14);
-        scrollTopBtn.classList.toggle("show", targetScroll > 220);
+        headerIsScrolled = targetScroll > 12;
+        topBtnShown = targetScroll > 240;
+        appHeader.classList.toggle("scrolled", headerIsScrolled);
+        scrollTopBtn.classList.toggle("show", topBtnShown);
       }
 
       document.querySelectorAll(".nav-b").forEach((b) => {
@@ -2390,6 +2429,7 @@ Text: "${text}"`;
       } catch {}
 
       syncNativeInsets();
+      setTimeout(syncNativeInsets, 300);
       applyTheme(localStorage.getItem("theme_mode") || "auto");
       applyIconPack(localStorage.getItem("icon_pack") || "cobalt");
       applyFontScale(localStorage.getItem("font_scale") || "1");
