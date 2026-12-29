@@ -1590,7 +1590,7 @@ Text: "${text}"`;
       function getOtaBaseUrl() {
         const saved = (localStorage.getItem("ota_base_url") || "").trim();
         if (saved) return saved.replace(/\/+$/, "");
-        if (BOOT_INFO.defaultRepo && !BOOT_INFO.defaultRepo.includes("__GITHUB_REPO__")) {
+        if (BOOT_INFO.defaultRepo && !/^__.*__$/.test(BOOT_INFO.defaultRepo)) {
           return `https://raw.githubusercontent.com/${BOOT_INFO.defaultRepo}/main`;
         }
         return "";
