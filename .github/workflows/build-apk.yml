@@ -2,7 +2,7 @@ name: Build Abhidhan AI Pro APK
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, master ]
   workflow_dispatch:
 
 jobs:
@@ -25,12 +25,25 @@ jobs:
           java-version: '17'
 
       - name: Prepare Web Assets & Auto-Configure GitHub OTA Repo
+        env:
+          GH_REPO: ${{ github.repository }}
         run: |
           mkdir -p www
           cp index.html www/index.html
           cp app.html www/app.html
           cp version.json www/version.json
-          sed -i "s|__GITHUB_REPO__|${{ github.repository }}|g" www/index.html www/app.html
+          python3 - << 'PY'
+          import os
+
+          repo = os.environ["GH_REPO"].strip()
+          for fname in ("www/index.html", "www/app.html"):
+              with open(fname, "r", encoding="utf-8") as f:
+                  content = f.read()
+              content = content.replace("__GITHUB_REPO__", repo)
+              with open(fname, "w", encoding="utf-8") as f:
+                  f.write(content)
+          print("Configured OTA repo:", repo)
+          PY
 
       - name: Initialize Capacitor 6 with Native CapacitorHttp Bridge
         run: |
@@ -52,52 +65,94 @@ jobs:
           }
           EOF
           npx cap add android
+          npx cap copy android
 
       - name: Configure Android Permissions & Edge-to-Edge Transparent Bars
         run: |
-          # Ensure INTERNET, ACCESS_NETWORK_STATE, and usesCleartextTraffic are enabled
           python3 - << 'PY'
+          import xml.etree.ElementTree as ET
+
           path = "android/app/src/main/AndroidManifest.xml"
-          with open(path, "r", encoding="utf-8") as f:
-              xml = f.read()
-          if "ACCESS_NETWORK_STATE" not in xml:
-              xml = xml.replace(
-                  '<uses-permission android:name="android.permission.INTERNET" />',
-                  '<uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />'
-              )
-          if "usesCleartextTraffic" not in xml:
-              xml = xml.replace("<application", '<application android:usesCleartextTraffic="true"')
-          with open(path, "w", encoding="utf-8") as f:
-              f.write(xml)
+          ET.register_namespace("android", "http://schemas.android.com/apk/res/android")
+          tree = ET.parse(path)
+          root = tree.getroot()
+          ns = "{http://schemas.android.com/apk/res/android}"
+
+          existing_perms = {el.get(ns + "name") for el in root.findall("uses-permission")}
+          for perm in ("android.permission.INTERNET", "android.permission.ACCESS_NETWORK_STATE"):
+              if perm not in existing_perms:
+                  el = ET.Element("uses-permission", {ns + "name": perm})
+                  root.append(el)
+
+          app = root.find("application")
+          if app is not None:
+              app.set(ns + "usesCleartextTraffic", "true")
+
+          ET.indent(tree, space="    ")
+          tree.write(path, encoding="utf-8", xml_declaration=True)
+          print("Updated AndroidManifest.xml cleanly.")
           PY
 
-          mkdir -p android/app/src/main/res/values-night
+          mkdir -p android/app/src/main/res/values                    android/app/src/main/res/values-v23                    android/app/src/main/res/values-night-v23                    android/app/src/main/res/values-v28                    android/app/src/main/res/values-night-v28
+
           cat << 'EOF' > android/app/src/main/res/values/styles.xml
           <?xml version="1.0" encoding="utf-8"?>
           <resources>
               <style name="AppTheme" parent="Theme.AppCompat.DayNight.NoActionBar">
+                  <item name="colorPrimary">@color/colorPrimary</item>
+                  <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
+                  <item name="colorAccent">@color/colorAccent</item>
+              </style>
+
+              <style name="AppTheme.Base" parent="AppTheme">
+                  <item name="windowActionBar">false</item>
+                  <item name="windowNoTitle">true</item>
+                  <item name="android:background">@null</item>
                   <item name="android:statusBarColor">@android:color/transparent</item>
                   <item name="android:navigationBarColor">@android:color/transparent</item>
                   <item name="android:windowDrawsSystemBarBackgrounds">true</item>
-                  <item name="android:windowLightStatusBar">true</item>
-                  <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
               </style>
-              <style name="AppTheme.NoActionBarLaunch" parent="AppTheme" />
+
+              <style name="AppTheme.NoActionBar" parent="AppTheme.Base" />
+              <style name="AppTheme.NoActionBarLaunch" parent="AppTheme.NoActionBar" />
           </resources>
           EOF
 
-          cat << 'EOF' > android/app/src/main/res/values-night/styles.xml
+          cat << 'EOF' > android/app/src/main/res/values-v23/styles.xml
           <?xml version="1.0" encoding="utf-8"?>
           <resources>
-              <style name="AppTheme" parent="Theme.AppCompat.DayNight.NoActionBar">
-                  <item name="android:statusBarColor">@android:color/transparent</item>
-                  <item name="android:navigationBarColor">@android:color/transparent</item>
-                  <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+              <style name="AppTheme.NoActionBar" parent="AppTheme.Base">
+                  <item name="android:windowLightStatusBar">true</item>
+              </style>
+          </resources>
+          EOF
+
+          cat << 'EOF' > android/app/src/main/res/values-night-v23/styles.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <style name="AppTheme.NoActionBar" parent="AppTheme.Base">
+                  <item name="android:windowLightStatusBar">false</item>
+              </style>
+          </resources>
+          EOF
+
+          cat << 'EOF' > android/app/src/main/res/values-v28/styles.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <style name="AppTheme.NoActionBar" parent="AppTheme.Base">
+                  <item name="android:windowLightStatusBar">true</item>
+                  <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+              </style>
+          </resources>
+          EOF
+
+          cat << 'EOF' > android/app/src/main/res/values-night-v28/styles.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <style name="AppTheme.NoActionBar" parent="AppTheme.Base">
                   <item name="android:windowLightStatusBar">false</item>
                   <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
               </style>
-              <style name="AppTheme.NoActionBarLaunch" parent="AppTheme" />
           </resources>
           EOF
 
@@ -105,7 +160,7 @@ jobs:
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --no-daemon --stacktrace
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
