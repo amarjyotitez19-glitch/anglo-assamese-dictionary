@@ -579,6 +579,110 @@
     }
     .toast.show { opacity: 1; transform: translate3d(-50%, 0, 0); }
     .empty { text-align: center; color: var(--text-2); padding: 28px 14px; font-size: 0.89rem; line-height: 1.5; }
+
+    /* === v3.0.0 NEW UI COMPONENTS === */
+    .phonetic-strip {
+      display: none;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 7px 2px 2px;
+      scrollbar-width: none;
+      align-items: center;
+    }
+    .phonetic-strip.open { display: flex; animation: cardEnter 0.16s var(--spring) both; }
+    .phonetic-strip::-webkit-scrollbar { display: none; }
+    .ph-chip {
+      border: 1px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-radius: 999px;
+      padding: 5px 13px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .ph-chip:active { background: var(--accent); color: #fff; transform: scale(0.93); }
+    .tool-btn.active { background: var(--accent); color: #fff; }
+
+    /* Folder Chips in Vault */
+    .folder-strip {
+      display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 4px; scrollbar-width: none;
+    }
+    .folder-strip::-webkit-scrollbar { display: none; }
+    .folder-chip {
+      border: 1px solid var(--border); background: var(--subtle); color: var(--text-2);
+      border-radius: 999px; padding: 5px 12px; font-size: 0.74rem; font-weight: 700;
+      white-space: nowrap; cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .folder-chip.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+
+    /* SM-2 4-Button Rating Bar */
+    .sm2-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-top: 10px;
+    }
+    .sm2-btn {
+      border: 1px solid var(--border); background: var(--card); color: var(--text);
+      border-radius: 15px; padding: 10px 4px; font-size: 0.78rem; font-weight: 800;
+      display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer;
+      transition: transform 0.14s var(--spring-bounce);
+    }
+    .sm2-btn:active { transform: scale(0.93); }
+    .sm2-btn small { font-size: 0.65rem; font-weight: 600; color: var(--text-2); }
+    .sm2-btn.again { border-color: rgba(220, 38, 38, 0.35); color: var(--err); }
+    .sm2-btn.hard { border-color: rgba(217, 119, 6, 0.35); color: var(--warn); }
+    .sm2-btn.good { border-color: rgba(22, 163, 74, 0.35); color: var(--ok); }
+    .sm2-btn.easy { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
+    /* Split-Screen Live Bilingual Interpreter */
+    .interp-pane {
+      background: var(--card); border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm), inset 0 1px 0 var(--highlight);
+      border-radius: var(--radius-xl); padding: 15px; margin-bottom: 12px;
+    }
+    .interp-pane.as-pane { border-color: rgba(124, 58, 237, 0.34); background: var(--card-ai); }
+    .interp-turn {
+      background: var(--subtle); border-radius: 15px; padding: 11px 13px; margin-top: 8px;
+      border-left: 3px solid var(--accent);
+    }
+
+    /* Verb Conjugation Table inside Markdown/Cards */
+    .conj-table {
+      width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.83rem;
+      border-radius: 12px; overflow: hidden;
+    }
+    .conj-table th, .conj-table td {
+      padding: 8px 9px; text-align: left; border-bottom: 1px solid var(--border);
+    }
+    .conj-table th {
+      background: var(--accent-soft); color: var(--accent); font-size: 0.72rem;
+      text-transform: uppercase; letter-spacing: 0.04em;
+    }
+    .conj-table tr:last-child td { border-bottom: none; }
+
+    /* Word Card PNG Preview Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 100;
+      background: rgba(5, 7, 12, 0.76);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; animation: tabFade 0.2s var(--spring) both; }
+    .modal-sheet {
+      width: 100%; max-width: 390px; background: var(--card); border: 1px solid var(--border);
+      border-radius: 26px; padding: 18px; box-shadow: 0 24px 55px rgba(0, 0, 0, 0.45);
+    }
+    .modal-sheet img {
+      width: 100%; border-radius: 18px; display: block; border: 1px solid var(--border);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Vision Preview Thumbnail */
+    .vision-thumb {
+      width: 100%; max-height: 180px; object-fit: cover; border-radius: 16px;
+      border: 1px solid var(--border); margin: 10px 0; display: block;
+    }
   </style>
 </head>
 <body>
@@ -593,7 +697,7 @@
           <div class="app-emblem" id="appEmblem"><span>অ</span><i>✦</i></div>
           <div class="brand">
             <h1>অভিধান AI Pro</h1>
-            <small id="verBadge">v2.8.0 • Online + OTA</small>
+            <small id="verBadge">v3.0.0 • Online + OTA</small>
           </div>
         </div>
         <div class="hdr-actions">
@@ -607,11 +711,15 @@
           <input id="searchInput" type="search" placeholder="Search English or অসমীয়া..." autocomplete="off" />
           <button class="tool-btn" id="clearBtn" title="Clear" style="display:none;"></button>
           <button class="tool-btn" id="pasteBtn" title="Paste & Lookup"></button>
+          <button class="tool-btn" id="camBtn" title="Camera / Screenshot AI Scan"></button>
           <button class="tool-btn" id="micBtn" title="Voice"></button>
+          <button class="tool-btn" id="phoneticToggle" title="Phonetic Assamese (morom -> মৰম)" style="font-size:0.72rem;">A→অ</button>
           <button class="tool-btn" id="kbToggle" title="Assamese Keyboard">অ</button>
           <button class="go-btn" id="searchBtn"></button>
         </div>
+        <div class="phonetic-strip" id="phoneticStrip"></div>
         <div class="suggest-box" id="suggestBox"></div>
+        <input type="file" id="visionFileInp" accept="image/*" style="display:none;" />
         <div class="chip-strip">
           <button class="chip" data-q="Serendipity">✦ Serendipity</button>
           <button class="chip" data-q="Resilience">Resilience</button>
@@ -647,11 +755,26 @@
     </nav>
   </div>
 
+
+  <div class="modal-backdrop" id="cardModal">
+    <div class="modal-sheet">
+      <div class="row-center" style="margin-bottom:12px;">
+        <span class="badge ai">WhatsApp Word Card</span>
+        <button class="c-btn sm" id="closeCardModal" title="Close"></button>
+      </div>
+      <img id="cardPreviewImg" alt="Styled Word Card Preview" />
+      <div style="display:flex;gap:8px;margin-top:12px;">
+        <button class="btn-soft" id="dlCardPngBtn" style="margin-top:0;">Save PNG</button>
+        <button class="btn-grad" id="shareCardPngBtn" style="margin-top:0;">Share Card</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     (function () {
       localStorage.removeItem("abhidhan_ota_boot_guard");
 
-      const APP_VERSION = "2.8.0";
+      const APP_VERSION = "3.0.0";
       const BOOT_INFO = window.__ABHIDHAN_BOOT__ || { apkVersion: APP_VERSION, defaultRepo: "__GITHUB_REPO__", source: "bundled", activeVersion: APP_VERSION };
       const EFFECTIVE_VERSION = BOOT_INFO.activeVersion || APP_VERSION;
 
@@ -681,7 +804,10 @@
         cards: `<svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="14" height="14" rx="2.5" fill="currentColor" fill-opacity="0.12"/><path d="M7 6V4.5A1.5 1.5 0 018.5 3h11A1.5 1.5 0 0121 4.5v11a1.5 1.5 0 01-1.5 1.5H17"/></svg>`,
         chevL: `<svg class="svg-ic xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>`,
         chevR: `<svg class="svg-ic xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>`,
-        check: `<svg class="svg-ic xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>`
+        check: `<svg class="svg-ic xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>`,
+        camera: `<svg class="svg-ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>`,
+        imgCard: `<svg class="svg-ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>`,
+        converse: `<svg class="svg-ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>`
       };
 
       const ICON_PACKS = [
@@ -789,6 +915,37 @@
       let masteredSet = new Set(safeReadJSON("abhidhan_mastered", []));
       let userStats = safeReadJSON("abhidhan_stats", { streak: 1, lastDay: "", lookups: 0 });
       let quizState = { score: 0, streak: 0, total: 0, current: null, answered: false };
+      const CORE_LEXICON_RAW = ["Ability|সামৰ্থ্য, যোগ্যতা|noun|The skill or power to do something.", "Abundance|প্ৰাচুৰ্য, বিপুলতা|noun|A very large quantity of something.", "Accept|গ্ৰহণ কৰা, মানি লোৱা|verb|Consent to receive or agree to something.", "Accurate|সঠিক, নিখুঁত|adjective|Correct in all details; exact.", "Achieve|অৰ্জন কৰা, সফল হোৱা|verb|Successfully reach a desired goal by effort.", "Active|সক্ৰিয়, কৰ্মঠ|adjective|Engaging in energetic action or work.", "Advice|পৰামৰ্শ, উপদেশ|noun|Guidance offered about future action.", "Affection|মৰম, স্নেহ|noun|A gentle feeling of fondness or love.", "Agree|সন্মত হোৱা, মানি লোৱা|verb|Have the same opinion about something.", "Agriculture|কৃষি, খেতি-বাতি|noun|The practice of farming and cultivation.", "Air|বতাহ, বায়ু|noun|The invisible gaseous substance around the earth.", "Alive|জীৱিত, জীয়াই থকা|adjective|Living; not dead.", "Allow|অনুমতি দিয়া|verb|Give permission for something to happen.", "Alone|অকলশৰীয়া, একাকী|adjective|Having no one else present.", "Always|সদায়, চিৰকাল|adverb|At all times; on all occasions.", "Ambition|উচ্চাকাংক্ষা, অভিলাষ|noun|A strong desire to achieve something.", "Ancient|প্ৰাচীন, পুৰণি|adjective|Belonging to the very distant past.", "Anger|খং, ক্ৰোধ|noun|A strong feeling of displeasure or hostility.", "Answer|উত্তৰ, জবাব|noun|A reply or solution to a question.", "Anxiety|উদ্বেগ, দুশ্চিন্তা|noun|A feeling of worry or nervousness.", "Apologize|ক্ষমা খোজা|verb|Express regret for something done wrong.", "Arrive|আহি পোৱা, উপস্থিত হোৱা|verb|Reach a place at the end of a journey.", "Ask|সোধা, প্ৰশ্ন কৰা|verb|Say something to obtain an answer.", "Attention|মনোযোগ|noun|Notice taken of someone or something.", "Balance|ভাৰসাম্য, সমতা|noun|An even distribution of weight or stability.", "Beautiful|ধুনীয়া, সুন্দৰ|adjective|Pleasing the senses or mind aesthetically.", "Begin|আৰম্ভ কৰা|verb|Perform the first part of an action.", "Belief|বিশ্বাস, আস্থা|noun|Acceptance that something is true.", "Benefit|লাভ, উপকাৰ|noun|An advantage or profit gained.", "Better|অধিক ভাল, শ্ৰেষ্ঠতৰ|adjective|Of a more excellent or effective type.", "Bird|চৰাই, পক্ষী|noun|A warm-blooded egg-laying animal with feathers.", "Blessing|আশীৰ্বাদ|noun|A beneficial thing for which one is grateful.", "Blood|তেজ, ৰক্ত|noun|The red liquid circulating in arteries and veins.", "Body|শৰীৰ, দেহ|noun|The physical structure of a person or animal.", "Book|কিতাপ, পুথি|noun|A written or printed work of pages bound together.", "Brave|সাহসী, বীৰ|adjective|Ready to face and endure danger or pain.", "Bread|ৰুটি, পাউৰুটি|noun|Food made of flour, water, and yeast baked.", "Breath|উশাহ, শ্বাস|noun|The air taken into or expelled from the lungs.", "Bridge|দলং, সেতু|noun|A structure carrying a road across a river.", "Bright|উজ্জ্বল, পোহৰ|adjective|Giving out or reflecting much light.", "Brother|ভাই, ককাই|noun|A man or boy in relation to other children of his parents.", "Build|নিৰ্মাণ কৰা, সজা|verb|Construct something by putting parts together.", "Calm|শান্ত, ধীৰ|adjective|Not showing nervousness, anger, or strong emotion.", "Care|যত্ন, সাৱধানতা|noun|Provision of what is needed for health and welfare.", "Careful|সাৱধান, যত্নশীল|adjective|Making sure of avoiding potential danger or error.", "Change|পৰিৱৰ্তন, সলনি|noun|The act of making or becoming different.", "Child|শিশু, ল'ৰা-ছোৱালী|noun|A young human being below puberty.", "Choice|পছন্দ, বাছনি|noun|An act of selecting between possibilities.", "City|চহৰ, নগৰ|noun|A large town.", "Clean|পৰিষ্কাৰ, নিকা|adjective|Free from dirt, marks, or stains.", "Clear|স্পষ্ট, নিৰ্মল|adjective|Easy to perceive, understand, or see through.", "Clinic|চিকিৎসালয়, ক্লিনিক|noun|An establishment where outpatients receive medical care.", "Cloud|ডাৱৰ, মেঘ|noun|A visible mass of condensed water vapor in the sky.", "Cold|ঠাণ্ডা, শীতল|adjective|Of or at a low or relatively low temperature.", "Come|অহা, উপস্থিত হোৱা|verb|Move or travel toward the speaker.", "Comfort|আৰাম, স্বস্তি|noun|A state of physical ease and freedom from pain.", "Community|সমাজ, সম্প্ৰদায়|noun|A group of people living in the same place.", "Complete|সম্পূৰ্ণ, পূৰ্ণ|adjective|Having all the necessary or appropriate parts.", "Confidence|আত্মবিশ্বাস, ভৰসা|noun|Feeling of trust in one's own abilities.", "Courage|সাহস, বীৰত্ব|noun|The ability to do something that frightens one.", "Create|সৃষ্টি কৰা|verb|Bring something into existence.", "Culture|সংস্কৃতি, কৃষ্টি|noun|The ideas, customs, and arts of a society.", "Cure|আৰোগ্য, নিৰাময়|noun|A substance or treatment that ends a disease.", "Daily|দৈনিক, প্ৰতিদিনে|adjective|Done, produced, or occurring every day.", "Danger|বিপদ, শংকা|noun|The possibility of suffering harm or injury.", "Dark|আন্ধাৰ, অন্ধকাৰ|adjective|With little or no light.", "Daughter|জীয়ৰী, ছোৱালী|noun|A girl or woman in relation to her parents.", "Day|দিন, দিৱস|noun|A period of twenty-four hours.", "Decision|সিদ্ধান্ত, নিৰ্ণয়|noun|A conclusion or resolution reached after thought.", "Deep|দ, গভীৰ|adjective|Extending far down from the top or surface.", "Develop|বিকাশ কৰা, উন্নত কৰা|verb|Grow or cause to grow and become more advanced.", "Difficult|কঠিন, জটিল|adjective|Needing much effort or skill to accomplish.", "Discipline|অনুশাসন, শৃংখলা|noun|Training people to obey rules or self-control.", "Disease|ৰোগ, বেমাৰ|noun|A disorder of structure or function in a living thing.", "Doctor|ডাক্তৰ, চিকিৎসক|noun|A qualified practitioner of medicine.", "Dosage|মাত্ৰা, ঔষধৰ পৰিমাণ|noun|The size or frequency of a dose of a medicine.", "Dream|সপোন, স্বপ্ন|noun|A cherished aspiration, ambition, or night vision.", "Drink|পান কৰা, খোৱা|verb|Take a liquid into the mouth and swallow.", "Duty|কৰ্তব্য, দায়িত্ব|noun|A moral or legal obligation; a responsibility.", "Early|সোনকালে, আগতীয়াকৈ|adverb|Before the usual or expected time.", "Earth|পৃথিৱী, মাটি|noun|The planet on which we live.", "Easy|সহজ, সৰল|adjective|Achieved without great effort.", "Eat|খোৱা, আহাৰ গ্ৰহণ কৰা|verb|Put food into the mouth, chew, and swallow.", "Education|শিক্ষা, বিদ্যা|noun|The process of receiving or giving instruction.", "Effort|প্ৰচেষ্টা, যত্ন|noun|A vigorous or determined attempt.", "Emergency|জৰুৰীকালীন অৱস্থা|noun|A serious, unexpected situation requiring immediate action.", "Empathy|সহমৰ্মিতা, সমবেদনা|noun|The ability to understand and share another's feelings.", "Energy|শক্তি, উদ্যম|noun|The strength and vitality required for activity.", "Environment|পৰিৱেশ|noun|The natural world and surroundings.", "Equal|সমান|adjective|Being the same in quantity, size, or value.", "Evening|সন্ধিয়া, গধূলি|noun|The period of time at the end of the day.", "Example|উদাহৰণ, দৃষ্টান্ত|noun|A thing characteristic of its kind or illustrating a rule.", "Experience|অভিজ্ঞতা|noun|Practical contact with and observation of facts or events.", "Explain|ব্যাখ্যা কৰা, বুজাই দিয়া|verb|Make an idea or situation clear by describing it.", "Faith|বিশ্বাস, শ্ৰদ্ধা|noun|Complete trust or confidence in someone or something.", "Family|পৰিয়াল, কুটুম্ব|noun|A group of parents and children living together.", "Fast|খৰতকীয়া, দ্ৰুত|adjective|Moving or capable of moving at high speed.", "Father|দেউতা, পিতৃ|noun|A man in relation to his child or children.", "Fear|ভয়, শংকা|noun|An unpleasant emotion caused by threat of danger.", "Festival|উৎসৱ, পৰ্ব|noun|A day or period of cultural or religious celebration.", "Fever|জ্বৰ|noun|An abnormally high body temperature.", "Find|বিচাৰি পোৱা|verb|Discover or perceive by chance or effort.", "Fire|জুই, অগ্নি|noun|Combustion or burning that produces heat and light.", "Flower|ফুল, পুষ্প|noun|The seed-bearing blossom of a plant.", "Focus|মনোযোগ, কেন্দ্ৰবিন্দু|noun|The center of interest or activity.", "Food|খাদ্য, আহাৰ|noun|Any nutritious substance that people eat.", "Forest|অৰণ্য, হাবি|noun|A large area covered chiefly with trees.", "Forgive|ক্ষমা কৰা|verb|Stop feeling angry or resentful toward someone.", "Freedom|স্বাধীনতা, মুক্তি|noun|The power or right to act, speak, or think freely.", "Fresh|সতেজ, নতুন|adjective|Recently made or obtained; not stale.", "Friend|বন্ধু, মিত্ৰ|noun|A person with whom one has mutual affection.", "Future|ভৱিষ্যত|noun|The time following the present moment.", "Garden|বাগিচা, উদ্যান|noun|A piece of ground for growing flowers, fruit, or tea.", "Gentle|কোমল, নম্ৰ|adjective|Mild in temperament or behavior; kind.", "Give|দিয়া, প্ৰদান কৰা|verb|Freely transfer the possession of something.", "Goal|লক্ষ্য, উদ্দেশ্য|noun|The object of a person's ambition or effort.", "Good|ভাল, উত্তম|adjective|To be desired or approved of.", "Gratitude|কৃতজ্ঞতা|noun|The quality of being thankful.", "Great|মহান, বিশাল|adjective|Of an extent, amount, or quality notably above average.", "Green|সেউজীয়া|adjective|Of the color between blue and yellow; fresh foliage.", "Growth|বৃদ্ধি, বিকাশ|noun|The process of increasing in physical size or maturity.", "Guide|পথপ্ৰদৰ্শক, দিশ দেখুওৱা|noun|A person or book that advises or shows the way.", "Habit|অভ্যাস|noun|A settled or regular tendency or practice.", "Hand|হাত|noun|The end part of a person's arm beyond the wrist.", "Happiness|সুখ, আনন্দ|noun|The state of being happy and content.", "Hard|কঠিন, টান|adjective|Solid, firm, or requiring great effort.", "Harmony|সমন্বয়, ঐক্য|noun|Agreement, concord, or pleasing combination.", "Headache|মূৰৰ বিষ|noun|A continuous pain in the head.", "Health|স্বাস্থ্য, আৰোগ্য|noun|The state of being free from illness or injury.", "Heart|হৃদয়, অন্তৰ|noun|The organ pumping blood; the center of emotion.", "Help|সহায়, উপকাৰ|verb|Make it easier for someone to do something.", "History|ইতিহাস, বুৰঞ্জী|noun|The study of past events.", "Home|ঘৰ, বাসস্থান|noun|The place where one lives permanently.", "Honesty|সততা, সাধুতা|noun|The quality of being honest and truthful.", "Hope|আশা, ভৰসা|noun|A feeling of expectation and desire.", "Hospital|চিকিৎসালয়, হাস্পতাল|noun|An institution providing medical and surgical care.", "House|ঘৰ, অট্টালিকা|noun|A building for human habitation.", "Humble|নম্ৰ, বিনয়ী|adjective|Having a modest estimate of one's own importance.", "Idea|ধাৰণা, চিন্তা|noun|A thought or suggestion as to a possible course of action.", "Important|গুৰুত্বপূৰ্ণ|adjective|Of great significance or value.", "Improve|উন্নত কৰা, শুধৰোৱা|verb|Make or become better.", "Infection|সংক্ৰমণ|noun|The process of infecting or the state of being infected.", "Information|তথ্য, বাতৰি|noun|Facts provided or learned about something.", "Inspire|অনুপ্ৰাণিত কৰা|verb|Fill someone with the urge or ability to do something.", "Inventory|মজুত সামগ্ৰীৰ তালিকা|noun|A complete list of items such as goods in stock.", "Journey|যাত্ৰা, ভ্ৰমণ|noun|An act of traveling from one place to another.", "Joy|আনন্দ, উল্লাস|noun|A feeling of great pleasure and happiness.", "Justice|ন্যায়, সুবিচাৰ|noun|Just behavior or fair treatment.", "Kindness|দয়া, উদাৰতা|noun|The quality of being friendly, generous, and considerate.", "Knowledge|জ্ঞান, বিদ্যা|noun|Facts, information, and skills acquired through learning.", "Language|ভাষা|noun|The method of human communication using structured words.", "Laugh|হঁহা|verb|Make spontaneous sounds of lively amusement.", "Learn|শিকা, অধ্যয়ন কৰা|verb|Gain knowledge or skill through study or experience.", "Life|জীৱন, প্ৰাণ|noun|The condition that distinguishes living organisms.", "Light|পোহৰ, আলোক|noun|The natural agent that stimulates sight.", "Listen|শুনা, মনোযোগেৰে শুনা|verb|Give one's attention to a sound.", "Love|ভালপোৱা, প্ৰেম|noun|An intense feeling of deep affection.", "Market|বজাৰ|noun|A regular gathering or place for buying and selling.", "Medicine|ঔষধ, দৰৱ|noun|A compound or preparation used for treating disease.", "Memory|স্মৃতি, মনত ৰখা শক্তি|noun|The faculty by which the mind stores information.", "Mind|মন, বুদ্ধি|noun|The element of a person that enables thought and feeling.", "Mistake|ভুল, ত্ৰুটি|noun|An action or judgment that is misguided or wrong.", "Money|টকা, ধন|noun|A current medium of exchange in the form of coins and banknotes.", "Moon|জোন, চন্দ্ৰ|noun|The natural satellite of the earth.", "Morning|পুৱা, ৰাতিপুৱা|noun|The period of time between sunrise and noon.", "Mother|মা, মাতৃ|noun|A woman in relation to her child or children.", "Mountain|পৰ্বত, পাহাৰ|noun|A large natural elevation of the earth's surface.", "Music|সংগীত, গান|noun|Vocal or instrumental sounds combined in harmony.", "Nature|প্ৰকৃতি, স্বভাৱ|noun|The physical world including plants, animals, and landscapes.", "Need|প্ৰয়োজন, দৰকাৰ|verb|Require something because it is essential.", "New|নতুন, নৱ|adjective|Not existing before; recently made or discovered.", "Night|ৰাতি, নিশা|noun|The period of darkness between sunset and sunrise.", "Noble|মহৎ, সদাশয়|adjective|Having fine personal qualities or high moral principles.", "Ocean|মহাসাগৰ, সাগৰ|noun|A very large expanse of sea.", "Opportunity|সুযোগ, সুবিধা|noun|A set of circumstances making it possible to do something.", "Pain|বিষ, যন্ত্ৰণা|noun|Physical suffering or discomfort caused by illness or injury.", "Patience|ধৈৰ্য, সহিষ্ণুতা|noun|The capacity to tolerate delay or trouble calmly.", "Patient|ৰোগী|noun|A person receiving or registered to receive medical treatment.", "Peace|শান্তি|noun|Freedom from disturbance; tranquility.", "People|মানুহ, জনসাধাৰণ|noun|Human beings in general or considered collectively.", "Plan|পৰিকল্পনা, আঁচনি|noun|A detailed proposal for doing or achieving something.", "Plant|উদ্ভিদ, গছ-গছনি|noun|A living organism such as a tree, shrub, or herb.", "Power|শক্তি, ক্ষমতা|noun|The ability or capacity to do something.", "Practice|অভ্যাস, অনুশীলন|noun|Repeated exercise in an activity to acquire proficiency.", "Prayer|প্ৰাৰ্থনা|noun|A solemn request for help or expression of thanks.", "Prepare|প্ৰস্তুত কৰা|verb|Make something ready for use or consideration.", "Prescription|প্ৰেছক্ৰিপচন, চিকিৎসকৰ নিদানপত্ৰ|noun|An instruction written by a medical practitioner for medicine.", "Progress|উন্নতি, প্ৰগতি|noun|Forward movement toward an improved state.", "Promise|প্ৰতিশ্ৰুতি, কথা দিয়া|noun|A declaration or assurance that one will do something.", "Protect|ৰক্ষা কৰা, সুৰক্ষা দিয়া|verb|Keep safe from harm or injury.", "Pure|বিশুদ্ধ, খাঁটি|adjective|Not mixed or adulterated with any other substance.", "Question|প্ৰশ্ন|noun|A sentence worded to elicit information.", "Quiet|নিৰৱ, শান্ত|adjective|Making little or no noise.", "Rain|বৰষুণ, বৰ্ষা|noun|Moisture condensed from the atmosphere falling as drops.", "Read|পঢ়া, পাঠ কৰা|verb|Look at and comprehend the meaning of written matter.", "Reason|কাৰণ, যুক্তি|noun|A cause, explanation, or justification.", "Remember|মনত ৰখা, স্মৰণ কৰা|verb|Have in or be able to bring to one's mind.", "Respect|সন্মান, শ্ৰদ্ধা|noun|A feeling of deep admiration for someone or something.", "Rest|জিৰণি, বিশ্ৰাম|noun|An instance or period of relaxing or ceasing work.", "Result|ফলাফল|noun|A consequence, effect, or outcome of something.", "River|নদী, নৈ|noun|A large natural stream of water flowing in a channel.", "Road|ৰাস্তা, পথ|noun|A wide way leading from one place to another.", "Safe|সুৰক্ষিত, নিৰাপদ|adjective|Protected from or not exposed to danger or risk.", "School|বিদ্যালয়, স্কুল|noun|An institution for educating children.", "Science|বিজ্ঞান|noun|The systematic study of the physical and natural world.", "Search|সন্ধান কৰা, বিচৰা|verb|Try to find something by looking carefully.", "Serene|শান্ত, নিৰ্মল|adjective|Calm, peaceful, and untroubled.", "Service|সেৱা|noun|The action of helping or doing work for someone.", "Share|ভাগ-বতৰা কৰা|verb|Have a portion of something with another or others.", "Silence|নিৰৱতা, মৌনতা|noun|Complete absence of sound.", "Simple|সৰল, সাধাৰণ|adjective|Easily understood or done; presenting no difficulty.", "Sister|ভনী, বাইদেউ|noun|A woman or girl in relation to other children of her parents.", "Sky|আকাশ, গগণ|noun|The region of the atmosphere seen from the earth.", "Sleep|টোপনি, নিদ্ৰা|noun|A natural periodic state of rest for mind and body.", "Smile|হাঁহি, মিচিকিয়া হাঁহি|noun|A pleased, kind, or amused facial expression.", "Society|সমাজ|noun|The aggregate of people living together in a community.", "Solution|সমাধান|noun|A means of solving a problem or dealing with a difficulty.", "Song|গান, গীত|noun|A short poem or words set to music.", "Soul|আত্মা, প্ৰাণ|noun|The spiritual or immaterial part of a human being.", "Speak|কথা কোৱা|verb|Say something in order to convey information.", "Spring|বসন্ত কাল|noun|The season after winter and before summer.", "Star|তৰা, নক্ষত্ৰ|noun|A fixed luminous point in the night sky.", "Start|আৰম্ভ কৰা|verb|Begin or be reckoned from a particular point.", "Story|গল্প, কাহিনী|noun|An account of imaginary or real people and events.", "Strength|শক্তি, বল|noun|The quality or state of being physically or mentally strong.", "Student|ছাত্ৰ, শিক্ষাৰ্থী|noun|A person who is studying at a school or college.", "Study|অধ্যয়ন, পঢ়া-শুনা|verb|Devote time and attention to gaining knowledge.", "Success|সফলতা, কৃতকাৰ্যতা|noun|The accomplishment of an aim or purpose.", "Sun|সূৰ্য, বেলি|noun|The star around which the earth orbits.", "Support|সমৰ্থন, সহায়|verb|Give assistance to or bear all or part of the weight.", "Sweet|মিঠা, মধুৰ|adjective|Having the pleasant taste characteristic of sugar or honey.", "Symptom|লক্ষণ, উপসৰ্গ|noun|A physical or mental feature indicating a condition of disease.", "Tea|চাহ|noun|A hot drink made by infusing dried tea leaves in boiling water.", "Teacher|শিক্ষক, গুৰু|noun|A person who teaches, especially in a school.", "Thank|ধন্যবাদ জনোৱা|verb|Express gratitude to someone.", "Think|চিন্তা কৰা, ভবা|verb|Have a particular opinion, belief, or idea.", "Time|সময়, কাল|noun|The indefinite continued progress of existence and events.", "Today|আজি|adverb|On or in the course of this present day.", "Together|একেলগে|adverb|With or in proximity to another person or people.", "Tomorrow|কাইলৈ|adverb|On the day after today.", "Tradition|পৰম্পৰা, ঐতিহ্য|noun|The transmission of customs or beliefs from generation to generation.", "Travel|ভ্ৰমণ কৰা|verb|Make a journey, typically of some length.", "Treatment|চিকিৎসা|noun|Medical care given to a patient for an illness or injury.", "Tree|গছ, বৃক্ষ|noun|A woody perennial plant with a single main stem or trunk.", "Trust|বিশ্বাস, আস্থা|noun|Firm belief in the reliability, truth, or ability of someone.", "Truth|সত্য, সঁচা কথা|noun|The quality or state of being in accordance with fact.", "Understand|বুজিব পৰা, উপলব্ধি কৰা|verb|Perceive the intended meaning of words or ideas.", "Unity|একতা, ঐক্য|noun|The state of being united or joined as a whole.", "Vaccine|ছিটা, প্ৰতিষেধক|noun|A substance used to stimulate immunity against disease.", "Value|মূল্য, মৰ্যাদা|noun|The regard that something is held to deserve; worth.", "Victory|বিজয়, জয়|noun|An act of defeating an enemy or opponent.", "Village|গাঁও, গ্ৰাম|noun|A group of houses and associated buildings in a rural area.", "Vision|দৃষ্টি, দূৰদৰ্শিতা|noun|The faculty of seeing; ability to plan the future with wisdom.", "Voice|কণ্ঠস্বৰ, মাত|noun|The sound produced in a person's larynx and uttered.", "Wait|অপেক্ষা কৰা, ৰোৱা|verb|Stay where one is or delay action until a particular time.", "Walk|খোজ কঢ়া|verb|Move at a regular pace by lifting and setting down each foot.", "Warm|উমাল, গৰম|adjective|Of or at a fairly or comfortably high temperature.", "Water|পানী, জল|noun|A colorless, transparent liquid essential for life.", "Way|বাট, উপায়|noun|A method, style, or manner of doing something; a road.", "Weather|বতৰ, জলবায়ু|noun|The state of the atmosphere with regard to heat, rain, and wind.", "Welcome|স্বাগতম, আদৰণি|noun|An instance or manner of greeting someone.", "Wind|বতাহ, পৱন|noun|The perceptible natural movement of the air.", "Winter|শীতকাল, জাৰকালি|noun|The coldest season of the year.", "Wisdom|প্ৰজ্ঞা, বুদ্ধিমত্তা|noun|The quality of having experience, knowledge, and good judgment.", "Wish|ইচ্ছা, কামনা|verb|Feel or express a strong desire or hope.", "Word|শব্দ|noun|A single distinct meaningful element of speech or writing.", "Work|কাম, কৰ্ম|noun|Activity involving mental or physical effort.", "World|পৃথিৱী, বিশ্ব|noun|The earth, together with all of its countries and peoples.", "Write|লিখা|verb|Mark letters, words, or symbols on a surface.", "Year|বছৰ, বৰ্ষ|noun|The time taken by the earth to make one revolution around the sun.", "Yesterday|যোৱাকালি|adverb|On the day before today.", "Young|ডেকা, যুৱক|adjective|Having lived or existed for only a short time."];
+      const VAULT_FOLDERS = ["All", "Favorites", "Daily", "Exam", "Work"];
+      const OFFLINE_PHONETIC_MAP = {
+        "morom": ["মৰম"], "axom": ["অসম"], "assam": ["অসম"], "oxom": ["অসম"], "axomiya": ["অসমীয়া"], "asomiya": ["অসমীয়া"],
+        "namaskar": ["নমস্কাৰ"], "nomoskar": ["নমস্কাৰ"], "dhanobad": ["ধন্যবাদ"], "dhanyabad": ["ধন্যবাদ"],
+        "bhal": ["ভাল"], "bhaal": ["ভাল"], "kene": ["কেনে"], "kenekua": ["কেনেকুৱা"], "tumi": ["তুমি"], "apuni": ["আপুনি"],
+        "moi": ["মই"], "ami": ["আমি"], "aami": ["আমি"], "ghar": ["ঘৰ"], "ghor": ["ঘৰ"], "pani": ["পানী"], "paani": ["পানী"],
+        "bhat": ["ভাত"], "cha": ["চাহ"], "sah": ["চাহ"], "phul": ["ফুল"], "ful": ["ফুল"], "nodi": ["নদী"], "noi": ["নৈ"],
+        "akash": ["আকাশ"], "beli": ["বেলি"], "surjya": ["সূৰ্য"], "jon": ["জোন"], "tara": ["তৰা"], "xomoy": ["সময়"], "somoy": ["সময়"],
+        "xanti": ["শান্তি"], "santi": ["শান্তি"], "gyan": ["জ্ঞান"], "bidya": ["বিদ্যা"], "xiksha": ["শিক্ষা"], "siksha": ["শিক্ষা"],
+        "bondhu": ["বন্ধু"], "mitra": ["মিত্ৰ"], "poriyal": ["পৰিয়াল"], "ma": ["মা"], "deuta": ["দেউতা"], "bhai": ["ভাই"],
+        "bihu": ["বিহু"], "xobdo": ["শব্দ"], "obhidhan": ["অভিধান"], "abhidhan": ["অভিধান"], "kitap": ["কিতাপ"],
+        "kam": ["কাম"], "kormo": ["কৰ্ম"], "jibon": ["জীৱন"], "xukh": ["সুখ"], "dukh": ["দুখ"], "xahox": ["সাহস"], "sahos": ["সাহস"],
+        "prema": ["প্ৰেম"], "prem": ["প্ৰেম"], "bhalpowa": ["ভালপোৱা"], "hahi": ["হাঁহি"], "xopun": ["সপোন"], "sopun": ["সপোন"],
+        "auxodh": ["ঔষধ"], "daktar": ["ডাক্তৰ"], "rog": ["ৰোগ"], "jor": ["জ্বৰ"], "xwasthya": ["স্বাস্থ্য"], "swasthya": ["স্বাস্থ্য"],
+        "prokriti": ["প্ৰকৃতি"], "poribesh": ["পৰিৱেশ"], "oronyo": ["অৰণ্য"], "pahar": ["পাহাৰ"], "boroxun": ["বৰষুণ"],
+        "brahmaputra": ["ব্ৰহ্মপুত্ৰ"], "kaziranga": ["কাজিৰঙা"], "tezpur": ["তেজপুৰ"], "guwahati": ["গুৱাহাটী"]
+      };
+
+      let phoneticMode = localStorage.getItem("abhidhan_phonetic") === "true";
+      let transSubMode = "text"; // text | converse | camera
+      let activeVaultFolder = "All";
+      let sm2Map = safeReadJSON("abhidhan_sm2", {});
+      let interpLog = safeReadJSON("abhidhan_interp", []);
+      let interpAutoSpeak = localStorage.getItem("abhidhan_interp_speak") !== "false";
+      let lastVisionResult = null;
+      let coreDb = null;
+      let coreWordCount = 0;
+      let generatedCardBlob = null;
+      let generatedCardTitle = "abhidhan-word-card.png";
+
 
       function touchDailyStreak(incLookup = false) {
         const today = new Date().toISOString().slice(0, 10);
@@ -822,6 +979,15 @@
       clearBtn.innerHTML = SVG_ICONS.clear;
       pasteBtn.innerHTML = SVG_ICONS.paste;
       micBtn.innerHTML = SVG_ICONS.mic;
+      const camBtn = document.getElementById("camBtn");
+      const phoneticToggle = document.getElementById("phoneticToggle");
+      const phoneticStrip = document.getElementById("phoneticStrip");
+      const visionFileInp = document.getElementById("visionFileInp");
+      const cardModal = document.getElementById("cardModal");
+      const cardPreviewImg = document.getElementById("cardPreviewImg");
+      camBtn.innerHTML = SVG_ICONS.camera;
+      document.getElementById("closeCardModal").innerHTML = SVG_ICONS.clear;
+      phoneticToggle.classList.toggle("active", phoneticMode);
       searchBtn.innerHTML = `<span>Go</span>${SVG_ICONS.arrowRight}`;
       scrollTopBtn.innerHTML = SVG_ICONS.up;
       document.querySelectorAll(".nav-ic[data-ic]").forEach((el) => { el.innerHTML = SVG_ICONS[el.dataset.ic] || ""; });
@@ -1211,6 +1377,350 @@
         throw lastErr || new Error("Gemini request failed");
       }
 
+      async function callGeminiMultimodal(prompt, inlineData, expectJSON = false) {
+        const key = getGeminiKey();
+        if (!key) throw new Error("NO_KEY");
+        const queue = [getGeminiModel(), ...ACTIVE_GEMINI_MODELS].filter((v, i, a) => v && a.indexOf(v) === i);
+        let lastErr = null;
+        for (const model of queue) {
+          try {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+            const body = {
+              contents: [{ parts: [{ text: prompt }, { inlineData }] }],
+              generationConfig: expectJSON ? { responseMimeType: "application/json" } : {}
+            };
+            const data = await fetchJSON(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }, 32000);
+            const parts = data?.candidates?.[0]?.content?.parts || [];
+            const raw = parts.map((p) => p.text || "").join("").trim();
+            if (!raw) throw new Error("Empty AI response");
+            if (expectJSON) return JSON.parse(raw.replace(/^```json\s*/i, "").replace(/```$/i, "").trim());
+            return raw;
+          } catch (e) {
+            lastErr = e;
+            const msg = String(e.message || "");
+            if (msg.includes("HTTP 401") || msg.includes("HTTP 403") || msg.includes("API_KEY_INVALID")) throw e;
+          }
+        }
+        throw lastErr || new Error("Gemini multimodal request failed");
+      }
+
+      // --- Offline Core Lexicon IndexedDB Engine (100% Offline Everyday Lookup + Bulk Import) ---
+      function openCoreDb() {
+        return new Promise((resolve, reject) => {
+          const req = indexedDB.open("AbhidhanOfflineCore_DB", 1);
+          req.onupgradeneeded = (e) => {
+            const d = e.target.result;
+            if (!d.objectStoreNames.contains("lexicon")) {
+              const s = d.createObjectStore("lexicon", { keyPath: "en_lower" });
+              s.createIndex("as", "as", { unique: false });
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function countCoreWords() {
+        if (!coreDb) return 0;
+        return await new Promise((resolve) => {
+          const tx = coreDb.transaction("lexicon", "readonly");
+          const req = tx.objectStore("lexicon").count();
+          req.onsuccess = () => resolve(req.result || 0);
+          req.onerror = () => resolve(0);
+        });
+      }
+
+      async function seedCoreLexicon(extraRecords = null) {
+        if (!coreDb) coreDb = await openCoreDb();
+        const rows = extraRecords || CORE_LEXICON_RAW.map((ln) => {
+          const [en, as, pos, def] = ln.split("|");
+          return { en, as, pos: pos || "", def: def || "" };
+        });
+        await new Promise((resolve, reject) => {
+          const tx = coreDb.transaction("lexicon", "readwrite");
+          const store = tx.objectStore("lexicon");
+          for (const r of rows) {
+            if (!r.en) continue;
+            store.put({
+              en: String(r.en).trim(),
+              en_lower: String(r.en).trim().toLowerCase(),
+              as: String(r.as || "").trim(),
+              pos: String(r.pos || "").trim(),
+              def: String(r.def || "").trim()
+            });
+          }
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+        coreWordCount = await countCoreWords();
+        return coreWordCount;
+      }
+
+      async function lookupOfflineCore(query) {
+        if (!coreDb) return null;
+        const q = query.trim().toLowerCase();
+        if (!q) return null;
+        const isAs = /[\u0980-\u09FF]/.test(q);
+        return await new Promise((resolve) => {
+          const tx = coreDb.transaction("lexicon", "readonly");
+          const store = tx.objectStore("lexicon");
+          if (!isAs) {
+            const exact = store.get(q);
+            exact.onsuccess = () => {
+              if (exact.result) { resolve(exact.result); return; }
+              const range = IDBKeyRange.bound(q, q + "\uffff");
+              const cur = store.openCursor(range);
+              cur.onsuccess = (ev) => resolve(ev.target.result ? ev.target.result.value : null);
+              cur.onerror = () => resolve(null);
+            };
+            exact.onerror = () => resolve(null);
+          } else {
+            const cur = store.openCursor();
+            cur.onsuccess = (ev) => {
+              const c = ev.target.result;
+              if (!c) { resolve(null); return; }
+              if (c.value.as && c.value.as.includes(q)) { resolve(c.value); return; }
+              c.continue();
+            };
+            cur.onerror = () => resolve(null);
+          }
+        });
+      }
+
+      // --- Phonetic Assamese Transliteration Engine (Live Google Input Tools + Instant Offline Map) ---
+      let phTimer = null;
+      async function fetchPhoneticCandidates(word) {
+        const clean = word.trim().toLowerCase();
+        if (!clean || !/^[a-zA-Z]+$/.test(clean)) return [];
+        const localHits = OFFLINE_PHONETIC_MAP[clean] || [];
+        try {
+          const url = `https://inputtools.google.com/request?text=${encodeURIComponent(clean)}&itc=as-t-i0-und&num=5&cp=0&cs=1&ie=utf-8&oe=utf-8`;
+          const res = await fetchJSON(url, {}, 3000);
+          if (Array.isArray(res) && res[0] === "SUCCESS" && Array.isArray(res[1]?.[0]?.[1])) {
+            const cands = res[1][0][1].map((s) => String(s).replace(/\u09B0/g, "\u09F0"));
+            return [...new Set([...localHits, ...cands])].slice(0, 6);
+          }
+        } catch {}
+        return localHits;
+      }
+
+      function renderPhoneticChips(cands, targetInput, stripEl) {
+        if (!cands.length) { stripEl.classList.remove("open"); stripEl.innerHTML = ""; return; }
+        stripEl.innerHTML = `<span style="font-size:0.7rem;font-weight:800;color:var(--text-2);white-space:nowrap;">অসমীয়া:</span>` +
+          cands.map((w) => `<button class="ph-chip" data-ph="${esc(w)}">${esc(w)}</button>`).join("");
+        stripEl.classList.add("open");
+        stripEl.querySelectorAll(".ph-chip").forEach((b) => {
+          b.onclick = () => {
+            haptic(6);
+            const val = targetInput.value;
+            const replaced = val.replace(/[a-zA-Z]+$/, b.dataset.ph + " ");
+            targetInput.value = replaced;
+            stripEl.classList.remove("open");
+            targetInput.focus();
+            if (targetInput === searchInput) syncSearchButtons();
+          };
+        });
+      }
+
+      // --- WhatsApp-Ready High-Res Styled Word Card PNG Generator (1080x1350 Canvas) ---
+      const PACK_CANVAS_COLORS = {
+        cobalt: ["#07142b", "#1d4ed8", "#7c3aed"],
+        titanium: ["#0b1120", "#334155", "#4f46e5"],
+        gold: ["#1c1208", "#c2410c", "#b91c1c"],
+        emerald: ["#051b18", "#047857", "#0369a1"],
+        rose: ["#1b0b18", "#be185d", "#6d28d9"]
+      };
+
+      function wrapCanvasText(ctx, text, maxW, maxLines) {
+        const words = String(text || "").split(/\s+/);
+        const lines = [];
+        let cur = "";
+        for (const w of words) {
+          const test = cur ? cur + " " + w : w;
+          if (ctx.measureText(test).width > maxW && cur) {
+            lines.push(cur); cur = w;
+            if (lines.length >= maxLines) break;
+          } else cur = test;
+        }
+        if (cur && lines.length < maxLines) lines.push(cur);
+        return lines;
+      }
+
+      async function openStyledWordCardModal({ title, subtitle, asText, bodyText, badgeText, filename }) {
+        haptic(10);
+        const W = 1080, H = 1350;
+        const canvas = document.createElement("canvas");
+        canvas.width = W; canvas.height = H;
+        const ctx = canvas.getContext("2d");
+
+        const pack = localStorage.getItem("icon_pack") || "cobalt";
+        const cols = PACK_CANVAS_COLORS[pack] || PACK_CANVAS_COLORS.cobalt;
+        const bg = ctx.createLinearGradient(0, 0, W, H);
+        bg.addColorStop(0, cols[0]); bg.addColorStop(0.55, cols[1]); bg.addColorStop(1, cols[2]);
+        ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+        // Ambient glow orbs
+        const orb1 = ctx.createRadialGradient(180, 180, 20, 180, 180, 420);
+        orb1.addColorStop(0, "rgba(255,255,255,0.22)"); orb1.addColorStop(1, "rgba(255,255,255,0)");
+        ctx.fillStyle = orb1; ctx.fillRect(0, 0, W, H);
+
+        // Frosted inner squircle panel
+        const px = 84, py = 120, pw = W - 168, ph = H - 240, r = 58;
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(px + r, py); ctx.lineTo(px + pw - r, py); ctx.quadraticCurveTo(px + pw, py, px + pw, py + r);
+        ctx.lineTo(px + pw, py + ph - r); ctx.quadraticCurveTo(px + pw, py + ph, px + pw - r, py + ph);
+        ctx.lineTo(px + r, py + ph); ctx.quadraticCurveTo(px, py + ph, px, py + ph - r);
+        ctx.lineTo(px, py + r); ctx.quadraticCurveTo(px, py, px + r, py); ctx.closePath();
+        ctx.fillStyle = "rgba(10, 15, 28, 0.56)"; ctx.fill();
+        ctx.lineWidth = 3; ctx.strokeStyle = "rgba(255, 255, 255, 0.28)"; ctx.stroke();
+        ctx.restore();
+
+        // Top badge
+        ctx.fillStyle = "rgba(255, 255, 255, 0.16)";
+        ctx.fillRect(px + 64, py + 68, 360, 52);
+        ctx.font = "700 26px sans-serif";
+        ctx.fillStyle = "#e0f2fe";
+        ctx.fillText((badgeText || "ANGLO-ASSAMESE WORD CARD").toUpperCase().slice(0, 26), px + 84, py + 103);
+
+        // Main English/Title
+        ctx.font = "800 84px sans-serif";
+        ctx.fillStyle = "#ffffff";
+        let y = py + 235;
+        for (const l of wrapCanvasText(ctx, title, pw - 128, 2)) {
+          ctx.fillText(l, px + 64, y); y += 98;
+        }
+
+        // Subtitle / IPA
+        if (subtitle) {
+          ctx.font = "500 36px sans-serif";
+          ctx.fillStyle = "rgba(226, 232, 240, 0.82)";
+          ctx.fillText(String(subtitle).slice(0, 42), px + 64, y);
+          y += 72;
+        }
+
+        // Accent divider
+        ctx.fillStyle = "rgba(255, 255, 255, 0.22)";
+        ctx.fillRect(px + 64, y - 18, 220, 4);
+        y += 56;
+
+        // Assamese Hero Text
+        ctx.font = "800 72px 'Noto Sans Bengali', sans-serif";
+        ctx.fillStyle = "#7dd3fc";
+        for (const l of wrapCanvasText(ctx, asText, pw - 128, 3)) {
+          ctx.fillText(l, px + 64, y); y += 94;
+        }
+
+        // Body Definition / Note
+        if (bodyText) {
+          y += 22;
+          ctx.font = "500 38px sans-serif";
+          ctx.fillStyle = "rgba(248, 250, 252, 0.92)";
+          for (const l of wrapCanvasText(ctx, bodyText, pw - 128, 4)) {
+            ctx.fillText(l, px + 64, y); y += 54;
+          }
+        }
+
+        // Footer Watermark
+        ctx.font = "700 32px 'Noto Sans Bengali', sans-serif";
+        ctx.fillStyle = "rgba(255, 255, 255, 0.72)";
+        ctx.fillText("অভিধান AI Pro  •  v3.0", px + 64, py + ph - 58);
+
+        const blob = await new Promise((res) => canvas.toBlob(res, "image/png"));
+        generatedCardBlob = blob;
+        generatedCardTitle = filename || "abhidhan-word-card.png";
+        const previewUrl = URL.createObjectURL(blob);
+        cardPreviewImg.onload = () => URL.revokeObjectURL(previewUrl);
+        cardPreviewImg.src = previewUrl;
+        cardModal.classList.add("open");
+      }
+
+      document.getElementById("closeCardModal").onclick = () => cardModal.classList.remove("open");
+      cardModal.onclick = (e) => { if (e.target === cardModal) cardModal.classList.remove("open"); };
+      document.getElementById("dlCardPngBtn").onclick = () => {
+        if (!generatedCardBlob) return;
+        const u = URL.createObjectURL(generatedCardBlob);
+        const a = document.createElement("a"); a.href = u; a.download = generatedCardTitle; a.click();
+        setTimeout(() => URL.revokeObjectURL(u), 1200);
+        toast("Word card PNG saved");
+      };
+      document.getElementById("shareCardPngBtn").onclick = async () => {
+        if (!generatedCardBlob) return;
+        try {
+          const file = new File([generatedCardBlob], generatedCardTitle, { type: "image/png" });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], title: "অভিধান AI Pro Word Card" });
+            return;
+          }
+        } catch {}
+        document.getElementById("dlCardPngBtn").click();
+      };
+
+      // --- Camera & Screenshot Gemini Vision Scanner ---
+      function compressImageFile(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const img = new Image();
+            img.onload = () => {
+              const maxSide = 1024;
+              const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+              const cw = Math.round(img.width * scale), ch = Math.round(img.height * scale);
+              const c = document.createElement("canvas");
+              c.width = cw; c.height = ch;
+              c.getContext("2d").drawImage(img, 0, 0, cw, ch);
+              const dataUrl = c.toDataURL("image/jpeg", 0.82);
+              resolve({ dataUrl, base64: dataUrl.split(",")[1], mimeType: "image/jpeg" });
+            };
+            img.onerror = () => reject(new Error("Could not read image"));
+            img.src = reader.result;
+          };
+          reader.onerror = () => reject(new Error("File read failed"));
+          reader.readAsDataURL(file);
+        });
+      }
+
+      async function handleVisionScan(file) {
+        if (!file) return;
+        if (!getGeminiKey()) { toast("Add your free Gemini API key in System for Camera Scan"); setTab("settings"); return; }
+        transSubMode = "camera";
+        setTab("translate", false);
+        mainView.innerHTML = `<div class="card ai-glow no-anim"><span class="badge ai">✦ Gemini Vision Scanning...</span><div class="skel" style="margin-top:12px;width:75%"></div><div class="skel" style="width:100%;height:70px;"></div></div>`;
+        setLoading(true);
+        try {
+          const img = await compressImageFile(file);
+          const prompt = `Extract the visible text from this photo/screenshot, translate it between English and Assamese (ALWAYS use authentic Assamese script ৰ and ৱ, never Bengali ra), and extract up to 5 useful vocabulary words.
+Return strictly valid JSON:
+{
+  "detected_lang": "English or Assamese",
+  "extracted_text": "Clean extracted text",
+  "translated_text": "Natural bilingual translation",
+  "vocab": [{"en": "word", "as": "অসমীয়া অৰ্থ"}]
+}`;
+          const aiRes = await callGeminiMultimodal(prompt, { mimeType: img.mimeType, data: img.base64 }, true);
+          lastVisionResult = { thumb: img.dataUrl, ...aiRes };
+          renderTranslateTab();
+          toast("Scan complete!");
+        } catch (err) {
+          lastVisionResult = { error: err.message };
+          renderTranslateTab();
+          toast("Scan failed: " + err.message);
+        } finally { setLoading(false); }
+      }
+
+      camBtn.onclick = () => { haptic(8); visionFileInp.value = ""; visionFileInp.click(); };
+      visionFileInp.onchange = (e) => handleVisionScan(e.target.files[0]);
+
+      phoneticToggle.onclick = () => {
+        haptic(8);
+        phoneticMode = !phoneticMode;
+        localStorage.setItem("abhidhan_phonetic", phoneticMode ? "true" : "false");
+        phoneticToggle.classList.toggle("active", phoneticMode);
+        if (!phoneticMode) { phoneticStrip.classList.remove("open"); phoneticStrip.innerHTML = ""; }
+        toast(phoneticMode ? "Phonetic Eng → অসমীয়া ON (e.g. morom)" : "Phonetic typing OFF");
+      };
+
+
       let audioCtx = null;
       let activeSource = null;
       let audioSeq = 0;
@@ -1460,6 +1970,18 @@
       let sugTimer = null;
       searchInput.addEventListener("input", () => {
         syncSearchButtons();
+        if (phoneticMode) {
+          clearTimeout(phTimer);
+          const m = searchInput.value.match(/([a-zA-Z]{2,})$/);
+          if (m) {
+            phTimer = setTimeout(async () => {
+              const cands = await fetchPhoneticCandidates(m[1]);
+              renderPhoneticChips(cands, searchInput, phoneticStrip);
+            }, 130);
+          } else {
+            phoneticStrip.classList.remove("open");
+          }
+        }
         const q = searchInput.value.trim();
         clearTimeout(sugTimer);
         if (q.length < 2) { suggestBox.classList.remove("open"); return; }
@@ -1590,6 +2112,17 @@
           if (mySeq !== lookupSeq) return;
           if (cached) { currentEntry = cached; renderLookupCard(cached, true); toast("Offline — showing cached result"); }
           else {
+            const coreHit = await lookupOfflineCore(q);
+            if (coreHit) {
+              currentEntry = {
+                query: q, en: coreHit.en, as: coreHit.as, roman: "", ipa: "", audio: "",
+                dictGroups: [], meanings: coreHit.def ? [{ pos: coreHit.pos || "entry", defs: [{ text: coreHit.def, example: "" }], syns: [], ants: [] }] : [],
+                related: [], provider: "Offline Core", latencyMs: 0, ai: null, ts: Date.now()
+              };
+              renderLookupCard(currentEntry, true);
+              toast("Offline Core match found");
+              return;
+            }
             mainView.innerHTML = `
               <div class="card empty">
                 <strong>Could not reach dictionary servers</strong><br/>
@@ -1625,7 +2158,8 @@
               </div>
               <div class="icon-row">
                 <button class="c-btn" id="speakEnBtn" title="Pronounce English">${SVG_ICONS.speaker}</button>
-                <button class="c-btn" id="shareBtn" title="Share">${SVG_ICONS.share}</button>
+                <button class="c-btn" id="cardPngBtn" title="WhatsApp Image Card">${SVG_ICONS.imgCard}</button>
+                <button class="c-btn" id="shareBtn" title="Share Text">${SVG_ICONS.share}</button>
                 <button class="c-btn" id="saveBtn" title="Save" style="color:${saved ? "#f59e0b" : "var(--text)"}">${saved ? SVG_ICONS.starSolid : SVG_ICONS.starOutline}</button>
               </div>
             </div>
@@ -1659,6 +2193,7 @@
 
             <div class="quick-ai-row">
               <button class="qai-btn" data-qai="examples">✦ 3 Assamese Examples</button>
+              <button class="qai-btn" data-qai="tenses">✦ Verb Tense Table</button>
               <button class="qai-btn" data-qai="usage">✦ Formal vs Casual</button>
               <button class="qai-btn" data-qai="forms">✦ Word Forms</button>
             </div>
@@ -1675,6 +2210,17 @@
         if (asBtn) asBtn.onclick = (ev) => playPronunciation("", e.as, "as", ev.currentTarget);
         const cpAs = document.getElementById("copyAsBtn");
         if (cpAs) cpAs.onclick = () => navigator.clipboard?.writeText(e.as).then(() => toast("Assamese meaning copied"));
+
+        document.getElementById("cardPngBtn").onclick = () => {
+          openStyledWordCardModal({
+            title: e.en,
+            subtitle: e.ipa || (e.meanings[0]?.pos || ""),
+            asText: e.as,
+            bodyText: e.meanings[0]?.defs[0]?.text || e.dictGroups?.[0]?.terms?.join(", ") || "",
+            badgeText: "ANGLO-ASSAMESE WORD CARD",
+            filename: `abhidhan-${e.en.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.png`
+          });
+        };
 
         document.getElementById("shareBtn").onclick = () => {
           haptic();
@@ -1716,6 +2262,23 @@
         setLoading(true);
         slot.innerHTML = `<div class="card ai-glow no-anim"><div class="skel" style="width:45%"></div><div class="skel" style="width:95%"></div></div>`;
         try {
+          if (kind === "tenses") {
+            const tp = `Create a concise English-Assamese verb tense & usage table for "${currentEntry.en}" (if it is not a verb, use its closest verb form). Always use authentic Assamese script (ৰ and ৱ).
+Return strictly valid JSON:
+{"verb": "base verb", "rows": [{"tense": "Present Simple", "en": "I ...", "as": "মই ..."}, {"tense": "Present Continuous", "en": "I am ...", "as": "মই ..."}, {"tense": "Past Simple", "en": "I ...", "as": "মই ..."}, {"tense": "Future Simple", "en": "I will ...", "as": "মই ..."}]}`;
+            const tbl = await callGemini(tp, true);
+            slot.innerHTML = `
+              <section class="card ai-glow">
+                <span class="badge ai">✦ Verb Conjugation • ${esc(tbl.verb || currentEntry.en)}</span>
+                <table class="conj-table">
+                  <thead><tr><th>Tense</th><th>English</th><th>অসমীয়া</th></tr></thead>
+                  <tbody>
+                    ${(tbl.rows || []).map((r) => `<tr><td><strong>${esc(r.tense)}</strong></td><td>${esc(r.en)}</td><td style="color:var(--accent);font-weight:700;">${esc(r.as)}</td></tr>`).join("")}
+                  </tbody>
+                </table>
+              </section>`;
+            return;
+          }
           const text = await callGemini(promptMap[kind], false);
           slot.innerHTML = `<section class="card ai-glow"><span class="badge ai">✦ AI Quick Insight</span><div style="margin-top:10px;">${renderMD(text)}</div></section>`;
         } catch (err) {
@@ -1834,7 +2397,10 @@ Return ONLY valid JSON with these exact keys:
           <div class="card">
             <div class="row-center">
               <span class="badge">অসমীয়া ফকৰা-যোজনা</span>
-              <button class="c-btn sm" id="provSpeak" title="Listen">${SVG_ICONS.voiceAs}</button>
+              <div class="icon-row">
+                <button class="c-btn sm" id="provCardBtn" title="Share Proverb Image Card">${SVG_ICONS.imgCard}</button>
+                <button class="c-btn sm" id="provSpeak" title="Listen">${SVG_ICONS.voiceAs}</button>
+              </div>
             </div>
             <div class="as-hero" style="font-size:1.15rem;margin:10px 0 4px;">“${esc(prov.as)}”</div>
             <div style="font-size:0.9rem;font-weight:700;">${esc(prov.en)}</div>
@@ -1878,6 +2444,16 @@ Return ONLY valid JSON with these exact keys:
         document.getElementById("wotdNext").onclick = () => { haptic(6); wotdOffset++; renderLookupTab(); };
         document.getElementById("wotdSpeak").onclick = (ev) => playPronunciation("", wotd.en, "en", ev.currentTarget);
         document.getElementById("provSpeak").onclick = (ev) => playPronunciation("", prov.as, "as", ev.currentTarget);
+        document.getElementById("provCardBtn").onclick = () => {
+          openStyledWordCardModal({
+            title: prov.en,
+            subtitle: "Assamese Proverb • ফকৰা-যোজনা",
+            asText: prov.as,
+            bodyText: prov.note,
+            badgeText: "অসমীয়া ফকৰা-যোজনা",
+            filename: "abhidhan-proverb-card.png"
+          });
+        };
         const clrRec = document.getElementById("clearRecBtn");
         if (clrRec) clrRec.onclick = () => { recents = []; safeSaveJSON("abhidhan_recents", recents); renderLookupTab(); };
         document.getElementById("goTr").onclick = () => setTab("translate");
@@ -1893,6 +2469,146 @@ Return ONLY valid JSON with these exact keys:
         const phrases = PHRASEBOOK[phraseCat] || PHRASEBOOK.daily;
 
         mainView.innerHTML = `
+          <div class="card" style="padding:12px;">
+            <div class="seg" style="margin-top:0;">
+              <button class="seg-b ${transSubMode === "text" ? "active" : ""}" data-tsm="text">Translator</button>
+              <button class="seg-b ${transSubMode === "converse" ? "active" : ""}" data-tsm="converse">Live Converse</button>
+              <button class="seg-b ${transSubMode === "camera" ? "active" : ""}" data-tsm="camera">Camera Scan</button>
+            </div>
+          </div>
+          <div id="transBody"></div>
+        `;
+
+        mainView.querySelectorAll("[data-tsm]").forEach((b) => {
+          b.onclick = () => { haptic(6); transSubMode = b.dataset.tsm; renderTranslateTab(); };
+        });
+
+        const body = document.getElementById("transBody");
+
+        if (transSubMode === "camera") {
+          body.innerHTML = `
+            <div class="card ai-glow">
+              <span class="badge ai">✦ Camera & Screenshot AI Scanner</span>
+              <p style="font-size:0.86rem;color:var(--text-2);margin-top:8px;line-height:1.5;">
+                Snap a photo of any book page, sign, prescription, or pick a screenshot. Gemini Vision extracts text, translates between English & অসমীয়া, and pulls out saveable vocabulary.
+              </p>
+              <button class="btn-grad" id="launchVisionBtn">${SVG_ICONS.camera}<span>Scan Photo or Pick Screenshot</span></button>
+            </div>
+            ${lastVisionResult ? (lastVisionResult.error ? `<div class="card empty">Scan error: ${esc(lastVisionResult.error)}</div>` : `
+              <div class="card">
+                ${lastVisionResult.thumb ? `<img class="vision-thumb" src="${lastVisionResult.thumb}" alt="Scanned image" />` : ""}
+                <div class="row-center">
+                  <span class="badge">${esc(lastVisionResult.detected_lang || "Detected Text")}</span>
+                  <div class="icon-row">
+                    <button class="c-btn sm" id="visCopyTr" title="Copy Translation">${SVG_ICONS.copy}</button>
+                    <button class="c-btn sm" id="visSpeakTr" title="Listen">${SVG_ICONS.speaker}</button>
+                  </div>
+                </div>
+                <div class="sec-lbl">Extracted Text</div>
+                <div class="box-item">${esc(lastVisionResult.extracted_text || "")}</div>
+                <div class="sec-lbl">Natural Translation</div>
+                <div class="box-item" style="color:var(--accent);font-weight:700;">${esc(lastVisionResult.translated_text || "")}</div>
+                ${(lastVisionResult.vocab || []).length ? `
+                  <div class="sec-lbl">Tap Any Word to Explore</div>
+                  <div class="tags">
+                    ${lastVisionResult.vocab.map((v) => `<span class="tag" data-vjump="${esc(v.en)}">${esc(v.en)} • ${esc(v.as)}</span>`).join("")}
+                  </div>` : ""}
+              </div>
+            `) : ""}
+          `;
+          document.getElementById("launchVisionBtn").onclick = () => { haptic(8); visionFileInp.value = ""; visionFileInp.click(); };
+          const vc = document.getElementById("visCopyTr");
+          if (vc) vc.onclick = () => navigator.clipboard?.writeText(lastVisionResult.translated_text || "").then(() => toast("Translation copied"));
+          const vs = document.getElementById("visSpeakTr");
+          if (vs) vs.onclick = (ev) => {
+            const t = lastVisionResult.translated_text || "";
+            playPronunciation("", t, /[\u0980-\u09FF]/.test(t) ? "as" : "en", ev.currentTarget);
+          };
+          body.querySelectorAll("[data-vjump]").forEach((el) => { el.onclick = () => lookupWord(el.dataset.vjump); });
+          return;
+        }
+
+        if (transSubMode === "converse") {
+          body.innerHTML = `
+            <div class="interp-pane">
+              <div class="row-center">
+                <span class="badge">Speaker A • English</span>
+                <label style="display:flex;align-items:center;gap:6px;font-size:0.75rem;font-weight:700;">
+                  <input type="checkbox" id="interpAutoSpkChk" ${interpAutoSpeak ? "checked" : ""} /> Auto-Speak
+                </label>
+              </div>
+              <div style="display:flex;gap:7px;margin-top:8px;">
+                <input id="interpEnInp" class="field" style="margin-top:0;" placeholder="Type or speak English..." />
+                <button class="go-btn" id="interpEnGo" style="height:auto;padding:0 14px;">→ অ</button>
+              </div>
+            </div>
+
+            <div class="interp-pane as-pane">
+              <div class="row-center">
+                <span class="badge ai">Speaker B • অসমীয়া</span>
+                <span style="font-size:0.73rem;color:var(--text-2);font-weight:600;">Instant Two-Way Voice</span>
+              </div>
+              <div style="display:flex;gap:7px;margin-top:8px;">
+                <input id="interpAsInp" class="field" style="margin-top:0;" placeholder="অসমীয়াত লিখক (বা phonetic)..." />
+                <button class="go-btn" id="interpAsGo" style="height:auto;padding:0 14px;">→ EN</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="row-center">
+                <div class="sec-lbl" style="margin:0;">Live Conversation (${interpLog.length})</div>
+                ${interpLog.length ? `<button class="pill" id="clrInterpBtn" style="height:26px;font-size:0.71rem;padding:0 10px;">Clear</button>` : ""}
+              </div>
+              ${interpLog.length ? interpLog.slice(0, 12).map((t, idx) => `
+                <div class="interp-turn">
+                  <div class="row-between">
+                    <div style="flex:1;">
+                      <div style="font-size:0.83rem;color:var(--text-2);">${esc(t.src)}</div>
+                      <div style="color:var(--accent);font-weight:700;margin-top:4px;font-size:0.96rem;">${esc(t.dst)}</div>
+                    </div>
+                    <button class="c-btn sm" data-ispk="${idx}" title="Replay">${SVG_ICONS.speaker}</button>
+                  </div>
+                </div>
+              `).join("") : `<div class="empty" style="padding:18px 10px;">Send a line from English or অসমীয়া above for instant spoken two-way interpretation.</div>`}
+            </div>
+          `;
+
+          document.getElementById("interpAutoSpkChk").onchange = (ev) => {
+            interpAutoSpeak = ev.target.checked;
+            localStorage.setItem("abhidhan_interp_speak", interpAutoSpeak ? "true" : "false");
+          };
+
+          const runInterp = async (srcText, fromL, toL) => {
+            const clean = srcText.trim(); if (!clean) return;
+            setLoading(true);
+            try {
+              const res = await liveTranslate(clean, fromL, toL);
+              interpLog.unshift({ src: clean, dst: res.trans, toL, ts: Date.now() });
+              interpLog = interpLog.slice(0, 20);
+              safeSaveJSON("abhidhan_interp", interpLog);
+              renderTranslateTab();
+              if (interpAutoSpeak) playPronunciation("", res.trans, toL);
+            } catch (e) { toast("Interpret error: " + e.message); }
+            finally { setLoading(false); }
+          };
+
+          document.getElementById("interpEnGo").onclick = () => runInterp(document.getElementById("interpEnInp").value, "en", "as");
+          document.getElementById("interpAsGo").onclick = () => runInterp(document.getElementById("interpAsInp").value, "as", "en");
+          document.getElementById("interpEnInp").addEventListener("keydown", (e) => { if (e.key === "Enter") document.getElementById("interpEnGo").click(); });
+          document.getElementById("interpAsInp").addEventListener("keydown", (e) => { if (e.key === "Enter") document.getElementById("interpAsGo").click(); });
+          body.querySelectorAll("[data-ispk]").forEach((b) => {
+            b.onclick = (ev) => {
+              const item = interpLog[Number(b.dataset.ispk)];
+              playPronunciation("", item.dst, item.toL, ev.currentTarget);
+            };
+          });
+          const ci = document.getElementById("clrInterpBtn");
+          if (ci) ci.onclick = () => { interpLog = []; safeSaveJSON("abhidhan_interp", []); renderTranslateTab(); };
+          return;
+        }
+
+        // Standard Text Translator + Phrasebook + History
+        body.innerHTML = `
           <div class="card">
             <div class="row-center">
               <span class="badge">${fromLabel}</span>
@@ -1961,9 +2677,9 @@ Return ONLY valid JSON with these exact keys:
         document.getElementById("trClrBtn").onclick = () => { trInput.value = ""; trCharCount.textContent = "0 / 1200"; trInput.focus(); };
 
         document.getElementById("swapDirBtn").onclick = () => { haptic(); transDir = transDir === "en|as" ? "as|en" : "en|as"; renderTranslateTab(); };
-        mainView.querySelectorAll("[data-pc]").forEach((b) => { b.onclick = () => { phraseCat = b.dataset.pc; renderTranslateTab(); }; });
-        mainView.querySelectorAll("[data-pspk]").forEach((b) => { b.onclick = (ev) => playPronunciation("", phrases[Number(b.dataset.pspk)].as, "as", ev.currentTarget); });
-        mainView.querySelectorAll("[data-pcp]").forEach((b) => {
+        body.querySelectorAll("[data-pc]").forEach((b) => { b.onclick = () => { phraseCat = b.dataset.pc; renderTranslateTab(); }; });
+        body.querySelectorAll("[data-pspk]").forEach((b) => { b.onclick = (ev) => playPronunciation("", phrases[Number(b.dataset.pspk)].as, "as", ev.currentTarget); });
+        body.querySelectorAll("[data-pcp]").forEach((b) => {
           b.onclick = () => { const p = phrases[Number(b.dataset.pcp)]; navigator.clipboard?.writeText(`${p.en}\n${p.as}`).then(() => toast("Phrase copied")); };
         });
         const clrH = document.getElementById("clrTrHist");
@@ -2157,12 +2873,61 @@ Text: "${text}"`;
         quizState.answered = false;
       }
 
+      function getSm2State(enWord) {
+        const k = String(enWord || "").toLowerCase();
+        return sm2Map[k] || { reps: 0, interval: 0, ease: 2.5, dueAt: 0 };
+      }
+
+      function previewSm2Interval(st, quality) {
+        if (quality < 3) return "<1d";
+        let nextInt = 1;
+        if (st.reps === 0) nextInt = quality === 5 ? 4 : 1;
+        else if (st.reps === 1) nextInt = quality === 5 ? 8 : 6;
+        else nextInt = Math.round(st.interval * st.ease * (quality === 3 ? 0.8 : quality === 5 ? 1.3 : 1));
+        return Math.max(1, nextInt) + "d";
+      }
+
+      function applySm2Rating(enWord, quality) {
+        const k = String(enWord || "").toLowerCase();
+        const st = { ...getSm2State(k) };
+        if (quality < 3) {
+          st.reps = 0; st.interval = 0;
+          st.dueAt = Date.now() + 10 * 60 * 1000; // 10 min
+          masteredSet.delete(k);
+        } else {
+          if (st.reps === 0) st.interval = quality === 5 ? 4 : 1;
+          else if (st.reps === 1) st.interval = quality === 5 ? 8 : 6;
+          else st.interval = Math.max(1, Math.round(st.interval * st.ease * (quality === 3 ? 0.8 : quality === 5 ? 1.3 : 1)));
+          st.reps += 1;
+          st.ease = Math.max(1.3, st.ease + (0.1 - (5 - quality) * (0.08 + (5 - quality) * 0.02)));
+          st.dueAt = Date.now() + st.interval * 86400000;
+          if (st.interval >= 4) masteredSet.add(k);
+        }
+        sm2Map[k] = st;
+        safeSaveJSON("abhidhan_sm2", sm2Map);
+        safeSaveJSON("abhidhan_mastered", [...masteredSet]);
+      }
+
+      function getOrderedSm2Deck() {
+        const now = Date.now();
+        return getStudyPool().sort((a, b) => {
+          const sa = getSm2State(a.en), sb = getSm2State(b.en);
+          const aDue = sa.dueAt <= now ? 0 : 1;
+          const bDue = sb.dueAt <= now ? 0 : 1;
+          if (aDue !== bDue) return aDue - bDue;
+          return sa.dueAt - sb.dueAt;
+        });
+      }
+
       function renderStudyTab() {
+        const deck = getOrderedSm2Deck();
+        const dueCount = deck.filter((c) => getSm2State(c.en).dueAt <= Date.now()).length;
+
         mainView.innerHTML = `
           <div class="card" style="padding:12px;">
             <div class="seg" style="margin-top:0;">
               <button class="seg-b ${studyMode === "saved" ? "active" : ""}" data-sm="saved">Saved (${bookmarks.length})</button>
-              <button class="seg-b ${studyMode === "cards" ? "active" : ""}" data-sm="cards">Flashcards</button>
+              <button class="seg-b ${studyMode === "cards" ? "active" : ""}" data-sm="cards">SM-2 (${dueCount})</button>
               <button class="seg-b ${studyMode === "quiz" ? "active" : ""}" data-sm="quiz">Quiz</button>
             </div>
           </div>
@@ -2176,7 +2941,10 @@ Text: "${text}"`;
         if (studyMode === "saved") {
           body.innerHTML = `
             <div class="card" style="padding:14px;">
-              <input id="vaultSearch" class="field" style="margin-top:0;" placeholder="Filter saved words..." value="${esc(vaultFilter)}" />
+              <div class="folder-strip">
+                ${VAULT_FOLDERS.map((f) => `<button class="folder-chip ${activeVaultFolder === f ? "active" : ""}" data-vf="${f}">${f}</button>`).join("")}
+              </div>
+              <input id="vaultSearch" class="field" style="margin-top:8px;" placeholder="Filter saved words..." value="${esc(vaultFilter)}" />
               <div style="display:flex;gap:8px;margin-top:9px;">
                 <button class="btn-soft" id="exportVaultBtn" style="margin-top:0;">${SVG_ICONS.download}<span>Export JSON</span></button>
                 <button class="btn-soft" id="importVaultBtn" style="margin-top:0;">${SVG_ICONS.upload}<span>Import JSON</span></button>
@@ -2186,18 +2954,25 @@ Text: "${text}"`;
             <div id="vaultList"></div>
           `;
 
+          body.querySelectorAll("[data-vf]").forEach((fb) => {
+            fb.onclick = () => { haptic(5); activeVaultFolder = fb.dataset.vf; renderStudyTab(); };
+          });
+
           const renderVaultList = (animate = true) => {
             const listEl = document.getElementById("vaultList");
             if (!listEl) return;
-            const filtered = vaultFilter
-              ? bookmarks.filter((b) => (b.en + " " + b.as).toLowerCase().includes(vaultFilter.toLowerCase()))
-              : bookmarks;
+            const filtered = bookmarks.filter((b) => {
+              const folderOk = activeVaultFolder === "All" || (b.folder || "Favorites") === activeVaultFolder;
+              const txtOk = !vaultFilter || (b.en + " " + b.as).toLowerCase().includes(vaultFilter.toLowerCase());
+              return folderOk && txtOk;
+            });
             const cls = animate ? "card lazy-item" : "card lazy-item no-anim";
             listEl.innerHTML = !filtered.length
-              ? `<div class="${cls} empty">${bookmarks.length ? "No saved words match your filter." : "No saved words yet.<br/>Tap the star icon on any lookup result to save it here."}</div>`
+              ? `<div class="${cls} empty">${bookmarks.length ? "No saved words in this folder/filter." : "No saved words yet.<br/>Tap the star icon on any lookup result to save it here."}</div>`
               : filtered.map((b) => {
                   const realIdx = bookmarks.indexOf(b);
                   const isMast = masteredSet.has(b.en.toLowerCase());
+                  const curF = b.folder || "Favorites";
                   return `
                     <div class="${cls}" style="cursor:pointer;" data-open="${esc(b.en)}">
                       <div class="row-between">
@@ -2205,7 +2980,10 @@ Text: "${text}"`;
                           <div class="word-h" style="font-size:1.22rem;">${esc(b.en)} ${isMast ? `<span class="badge ok" style="vertical-align:middle;">Mastered</span>` : ""}</div>
                           ${b.ipa ? `<div class="sub-line">${esc(b.ipa)}</div>` : ""}
                         </div>
-                        <button class="c-btn sm" data-rm="${realIdx}" title="Remove">${SVG_ICONS.clear}</button>
+                        <div class="icon-row">
+                          <button class="pill" data-cycle-f="${realIdx}" style="height:28px;font-size:0.69rem;padding:0 9px;">${esc(curF)}</button>
+                          <button class="c-btn sm" data-rm="${realIdx}" title="Remove">${SVG_ICONS.clear}</button>
+                        </div>
                       </div>
                       <div class="as-hero" style="font-size:1.15rem;margin:7px 0 3px;">${esc(b.as)}</div>
                       ${b.def ? `<div style="font-size:0.83rem;color:var(--text-2);">${esc(b.def)}</div>` : ""}
@@ -2214,6 +2992,18 @@ Text: "${text}"`;
                 }).join("");
 
             listEl.querySelectorAll("[data-open]").forEach((el) => { el.onclick = () => lookupWord(el.dataset.open); });
+            listEl.querySelectorAll("[data-cycle-f]").forEach((btn) => {
+              btn.onclick = (e) => {
+                e.stopPropagation(); haptic(6);
+                const idx = Number(btn.dataset.cycleF);
+                const editable = VAULT_FOLDERS.slice(1);
+                const cur = bookmarks[idx].folder || "Favorites";
+                bookmarks[idx].folder = editable[(editable.indexOf(cur) + 1) % editable.length];
+                safeSaveJSON("abhidhan_saved", bookmarks);
+                toast(`Moved to ${bookmarks[idx].folder}`);
+                renderVaultList(false);
+              };
+            });
             listEl.querySelectorAll("[data-rm]").forEach((btn) => {
               btn.onclick = (e) => {
                 e.stopPropagation();
@@ -2249,7 +3039,7 @@ Text: "${text}"`;
               let added = 0;
               for (const item of arr) {
                 if (item.en && !existing.has(String(item.en).toLowerCase())) {
-                  bookmarks.push({ en: String(item.en), as: String(item.as || ""), ipa: String(item.ipa || ""), def: String(item.def || "") });
+                  bookmarks.push({ en: String(item.en), as: String(item.as || ""), ipa: String(item.ipa || ""), def: String(item.def || ""), folder: item.folder || "Favorites" });
                   existing.add(String(item.en).toLowerCase()); added++;
                 }
               }
@@ -2259,13 +3049,14 @@ Text: "${text}"`;
             } catch (err) { toast("Import failed: " + err.message); }
           };
         } else if (studyMode === "cards") {
-          const deck = getStudyPool();
           fcIndex = ((fcIndex % deck.length) + deck.length) % deck.length;
           const card = deck[fcIndex];
-          const isMast = masteredSet.has(card.en.toLowerCase());
+          const sm2 = getSm2State(card.en);
+          const isDue = sm2.dueAt <= Date.now();
 
           body.innerHTML = `
             <div class="row-center" style="margin:2px 4px 10px;">
+              <span class="badge ${isDue ? "warn" : "ok"}">${dueCount} Due Today</span>
               <span class="badge">Card ${fcIndex + 1} / ${deck.length}</span>
               <span class="badge ok">${masteredSet.size} Mastered</span>
             </div>
@@ -2274,14 +3065,14 @@ Text: "${text}"`;
               <div class="fc-card ${fcFlipped ? "flipped" : ""}" id="fcFlipBox">
                 <div class="fc-face">
                   <div class="row-center" style="width:100%;">
-                    <span class="badge ai">English</span>
-                    ${isMast ? `<span class="badge ok">Mastered</span>` : `<span class="badge warn">Learning</span>`}
+                    <span class="badge ai">SM-2 Spaced Flashcard</span>
+                    <span class="badge ${sm2.interval >= 4 ? "ok" : "warn"}">${sm2.interval ? sm2.interval + "d int" : "New"}</span>
                   </div>
                   <div style="margin:18px 0;">
                     <div class="word-h" style="font-size:1.75rem;">${esc(card.en)}</div>
                     ${card.ipa ? `<div class="sub-line" style="margin-top:6px;">${esc(card.ipa)}</div>` : ""}
                   </div>
-                  <div style="font-size:0.78rem;color:var(--text-2);font-weight:600;">Tap card to flip for অসমীয়া meaning</div>
+                  <div style="font-size:0.78rem;color:var(--text-2);font-weight:600;">Tap card to reveal অসমীয়া meaning</div>
                 </div>
 
                 <div class="fc-face fc-back">
@@ -2293,14 +3084,16 @@ Text: "${text}"`;
                     <div class="as-hero" style="font-size:1.45rem;margin:0;">${esc(card.as)}</div>
                     ${card.def ? `<div style="font-size:0.86rem;color:var(--text-2);margin-top:10px;line-height:1.45;">${esc(card.def)}</div>` : ""}
                   </div>
-                  <div style="font-size:0.76rem;color:var(--text-2);font-weight:600;">Tap card to flip back</div>
+                  <div style="font-size:0.74rem;color:var(--text-2);font-weight:600;">Rate your recall below (SM-2)</div>
                 </div>
               </div>
             </div>
 
-            <div style="display:flex;gap:8px;">
-              <button class="btn-soft" id="fcReviewBtn" style="margin-top:0;">${SVG_ICONS.refresh}<span>Review Again</span></button>
-              <button class="btn-grad" id="fcMasterBtn" style="margin-top:0;">${SVG_ICONS.check}<span>Know It</span></button>
+            <div class="sm2-grid">
+              <button class="sm2-btn again" data-sm2q="1"><span>Again</span><small>${previewSm2Interval(sm2, 1)}</small></button>
+              <button class="sm2-btn hard" data-sm2q="3"><span>Hard</span><small>${previewSm2Interval(sm2, 3)}</small></button>
+              <button class="sm2-btn good" data-sm2q="4"><span>Good</span><small>${previewSm2Interval(sm2, 4)}</small></button>
+              <button class="sm2-btn easy" data-sm2q="5"><span>Easy</span><small>${previewSm2Interval(sm2, 5)}</small></button>
             </div>
           `;
 
@@ -2310,15 +3103,14 @@ Text: "${text}"`;
             document.getElementById("fcFlipBox").classList.toggle("flipped", fcFlipped);
           };
           document.getElementById("fcSpeakBtn").onclick = (ev) => { ev.stopPropagation(); playPronunciation("", card.en, "en", ev.currentTarget); };
-          document.getElementById("fcReviewBtn").onclick = () => {
-            haptic(8); masteredSet.delete(card.en.toLowerCase()); safeSaveJSON("abhidhan_mastered", [...masteredSet]);
-            fcIndex++; fcFlipped = false; renderStudyTab();
-          };
-          document.getElementById("fcMasterBtn").onclick = () => {
-            haptic(14); masteredSet.add(card.en.toLowerCase()); safeSaveJSON("abhidhan_mastered", [...masteredSet]);
-            toast(`Marked "${card.en}" as mastered`);
-            fcIndex++; fcFlipped = false; renderStudyTab();
-          };
+          body.querySelectorAll("[data-sm2q]").forEach((btn) => {
+            btn.onclick = () => {
+              const q = Number(btn.dataset.sm2q);
+              haptic(q >= 4 ? 12 : 8);
+              applySm2Rating(card.en, q);
+              fcIndex++; fcFlipped = false; renderStudyTab();
+            };
+          });
         } else {
           if (!quizState.current) buildQuizQuestion();
           const { target, options } = quizState.current;
@@ -2559,6 +3351,14 @@ Text: "${text}"`;
               <button class="seg-b ${speechRate === 1 ? "active" : ""}" data-sr="1">Normal Audio (1.0x)</button>
             </div>
             <div class="diag-row" style="margin-top:12px;">
+              <span>Offline Core Lexicon (IndexedDB)</span>
+              <strong>${coreWordCount.toLocaleString()} words</strong>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:8px;">
+              <button class="btn-soft" id="impCoreLexBtn" style="margin-top:0;">${SVG_ICONS.upload}<span>Import .json/.jsonl/.csv</span></button>
+              <input type="file" id="coreLexInp" accept=".json,.jsonl,.csv,.txt" style="display:none;" />
+            </div>
+            <div class="diag-row" style="margin-top:10px;">
               <span>Instant Lookup Cache</span>
               <strong>${cacheCount} / 300 words</strong>
             </div>
@@ -2629,6 +3429,31 @@ Text: "${text}"`;
         mainView.querySelectorAll("[data-tm]").forEach((b) => { b.onclick = () => { applyTheme(b.dataset.tm); renderSettingsTab(); }; });
         mainView.querySelectorAll("[data-fs]").forEach((b) => { b.onclick = () => { applyFontScale(b.dataset.fs); renderSettingsTab(); }; });
         mainView.querySelectorAll("[data-sr]").forEach((b) => { b.onclick = () => { speechRate = Number(b.dataset.sr); localStorage.setItem("speech_rate", String(speechRate)); renderSettingsTab(); }; });
+        const clInp = document.getElementById("coreLexInp");
+        document.getElementById("impCoreLexBtn").onclick = () => clInp.click();
+        clInp.onchange = async (ev) => {
+          const f = ev.target.files[0]; if (!f) return;
+          setLoading(true);
+          try {
+            const txt = await f.text();
+            let recs = [];
+            if (f.name.endsWith(".jsonl")) {
+              for (const ln of txt.split(/\r?\n/)) { if (ln.trim()) try { recs.push(JSON.parse(ln)); } catch {} }
+            } else if (f.name.endsWith(".json")) {
+              recs = JSON.parse(txt);
+            } else {
+              for (const ln of txt.split(/\r?\n/).slice(1)) {
+                const cols = ln.split(",");
+                if (cols.length >= 2) recs.push({ en: cols[0], as: cols[1], pos: cols[2] || "", def: cols[3] || "" });
+              }
+            }
+            const total = await seedCoreLexicon(recs);
+            toast(`Offline Core updated (${total.toLocaleString()} words)`);
+            renderSettingsTab();
+          } catch (err) { toast("Import failed: " + err.message); }
+          finally { setLoading(false); }
+        };
+
         document.getElementById("clearCacheBtn").onclick = () => {
           lookupCache = {}; sugCache.clear(); safeSaveJSON("abhidhan_cache", {}); toast("Lookup cache cleared"); renderSettingsTab();
         };
@@ -2721,12 +3546,56 @@ Text: "${text}"`;
           else toast("Clipboard is empty");
         } catch { toast("Tap the input box to paste"); searchInput.focus(); }
       };
-      micBtn.onclick = () => {
+      let aiRecorder = null;
+      micBtn.onclick = async () => {
         const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (!SR) { toast("Voice search not supported in this WebView"); return; }
-        const rec = new SR(); rec.lang = "en-US"; setLoading(true); toast("Listening...");
-        rec.onresult = (e) => { setLoading(false); const t = e.results[0][0].transcript; searchInput.value = t; syncSearchButtons(); lookupWord(t); };
-        rec.onerror = () => setLoading(false); rec.onend = () => setLoading(false); rec.start();
+        if (SR) {
+          const rec = new SR(); rec.lang = "en-IN"; setLoading(true); toast("Listening...");
+          rec.onresult = (e) => { setLoading(false); const t = e.results[0][0].transcript; searchInput.value = t; syncSearchButtons(); lookupWord(t); };
+          rec.onerror = () => setLoading(false); rec.onend = () => setLoading(false); rec.start();
+          return;
+        }
+        // OTA Voice Fallback via MediaRecorder -> Gemini Multimodal Audio
+        if (aiRecorder && aiRecorder.state === "recording") {
+          aiRecorder.stop(); return;
+        }
+        if (!getGeminiKey()) { toast("Add Gemini API key in System for AI Voice Search"); return; }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          toast("Voice input unavailable on this WebView"); return;
+        }
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          const chunks = [];
+          aiRecorder = new MediaRecorder(stream);
+          micBtn.classList.add("active");
+          toast("Recording... tap mic again to stop");
+          aiRecorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+          aiRecorder.onstop = async () => {
+            micBtn.classList.remove("active");
+            stream.getTracks().forEach((t) => t.stop());
+            setLoading(true);
+            try {
+              const blob = new Blob(chunks, { type: aiRecorder.mimeType || "audio/webm" });
+              const b64 = await new Promise((res) => {
+                const fr = new FileReader();
+                fr.onload = () => res(String(fr.result).split(",")[1]);
+                fr.readAsDataURL(blob);
+              });
+              const txt = await callGeminiMultimodal(
+                "Transcribe only the spoken English or Assamese word/phrase (use authentic Assamese ৰ and ৱ). Return ONLY the transcribed text, nothing else.",
+                { mimeType: blob.type || "audio/webm", data: b64 },
+                false
+              );
+              if (txt) { searchInput.value = txt.trim(); syncSearchButtons(); lookupWord(txt.trim()); }
+            } catch (err) { toast("AI voice error: " + err.message); }
+            finally { setLoading(false); }
+          };
+          aiRecorder.start();
+          setTimeout(() => { if (aiRecorder && aiRecorder.state === "recording") aiRecorder.stop(); }, 5000);
+        } catch {
+          micBtn.classList.remove("active");
+          toast("Microphone permission denied");
+        }
       };
 
       searchBtn.onclick = () => lookupWord(searchInput.value);
@@ -2737,6 +3606,7 @@ Text: "${text}"`;
         const capApp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
         if (capApp && typeof capApp.addListener === "function") {
           capApp.addListener("backButton", () => {
+            if (cardModal.classList.contains("open")) { cardModal.classList.remove("open"); return; }
             const kb = document.getElementById("kbDrawer");
             if (kb.classList.contains("open")) { kb.classList.remove("open"); return; }
             if (suggestBox.classList.contains("open")) { suggestBox.classList.remove("open"); return; }
@@ -2761,6 +3631,13 @@ Text: "${text}"`;
       const rbNotice = localStorage.getItem("abhidhan_ota_rollback_notice");
       if (rbNotice) { localStorage.removeItem("abhidhan_ota_rollback_notice"); toast(rbNotice); }
       if (localStorage.getItem("auto_ota") !== "false") setTimeout(() => checkOtaUpdate(true), 1800);
+      (async () => {
+        try {
+          coreDb = await openCoreDb();
+          coreWordCount = await countCoreWords();
+          if (coreWordCount < CORE_LEXICON_RAW.length) await seedCoreLexicon();
+        } catch {}
+      })();
     })();
   </script>
 </body>

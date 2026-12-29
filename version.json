@@ -1,11 +1,13 @@
 {
-  "version": "2.8.0",
+  "version": "3.0.0",
   "minApkVersion": "2.6.0",
-  "releasedAt": "2026-12-29",
+  "releasedAt": "2026-12-30",
   "file": "app.html",
   "changelog": [
-    "Fixed black top dashboard when scrolling up by replacing the opaque dark header backdrop with a clean luminous hairline divider",
-    "Fixed 'Speech playback unavailable' on Android WebView with a 3-tier audio engine: native Android TextToSpeech + gesture-unlocked Web Audio API via CapacitorHttp base64 MP3 streaming + 30-clip instant audio cache",
-    "Added speaking pulse indicator, tap-to-stop audio toggle, and English/Assamese voice test buttons in System Diagnostics"
+    "Camera & Screenshot AI Scanner (Gemini Vision): extract text, translate EN <-> Assamese, and tap vocabulary words directly from photos",
+    "Phonetic Assamese Typing (A->অ): type 'morom', 'axom', 'dhanobad' in English for instant authentic Assamese candidates",
+    "WhatsApp-Ready Styled Word Cards (1080x1350 PNG): generate and share frosted-glass image cards for any word or Assamese proverb",
+    "SM-2 Spaced Repetition Flashcards (Again/Hard/Good/Easy with Due Today tracking) + Custom Vault Folders (Favorites, Daily, Exam, Work)",
+    "Live Two-Way Bilingual Conversation Interpreter (Split-Screen EN <-> Assamese with Auto-Speak) + Verb Tense Conjugation Tables + 250+ Built-in Offline Core Lexicon"
   ]
 }
