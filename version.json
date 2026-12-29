@@ -1,13 +1,11 @@
 {
-  "version": "2.7.0",
+  "version": "2.8.0",
   "minApkVersion": "2.6.0",
   "releasedAt": "2026-12-29",
   "file": "app.html",
   "changelog": [
-    "Safe Markdown rendering in AI Studio & AI Polish with animated typing bubble, auto-scroll, starter prompt chips, and per-message Copy/Listen actions",
-    "New 3D Flip Flashcards with Spaced Mastery tracking in Vault alongside Saved words & Bidirectional Quiz",
-    "Daily Streak & Mastery Stats, interactive Word-of-the-Day carousel, and authentic Assamese Proverb of the Day (ফকৰা-যোজনা)",
-    "Translator Phrasebook packs (Greetings, Healthcare, Travel, Formal) + saved Translation History + live character counter",
-    "UI bug fixes: fixed scroll-to-top IME animation, added smooth bottom glass edge scrim, 5th Aurora Rose icon pack, and live Gemini AI check in Diagnostics"
+    "Fixed black top dashboard when scrolling up by replacing the opaque dark header backdrop with a clean luminous hairline divider",
+    "Fixed 'Speech playback unavailable' on Android WebView with a 3-tier audio engine: native Android TextToSpeech + gesture-unlocked Web Audio API via CapacitorHttp base64 MP3 streaming + 30-clip instant audio cache",
+    "Added speaking pulse indicator, tap-to-stop audio toggle, and English/Assamese voice test buttons in System Diagnostics"
   ]
 }

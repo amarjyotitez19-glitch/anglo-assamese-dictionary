@@ -14,7 +14,6 @@
       --mesh-1: rgba(37, 99, 235, 0.16);
       --mesh-2: rgba(139, 92, 246, 0.15);
       --mesh-3: rgba(14, 165, 233, 0.14);
-      --header-scrolled: rgba(241, 244, 249, 0.90);
       --scrim-bg: rgba(241, 244, 249, 0.92);
       --glass: rgba(255, 255, 255, 0.82);
       --glass-strong: rgba(255, 255, 255, 0.93);
@@ -49,7 +48,6 @@
       --mesh-1: rgba(56, 189, 248, 0.15);
       --mesh-2: rgba(168, 85, 247, 0.18);
       --mesh-3: rgba(37, 99, 235, 0.14);
-      --header-scrolled: rgba(9, 12, 20, 0.90);
       --scrim-bg: rgba(5, 7, 12, 0.94);
       --glass: rgba(16, 20, 32, 0.84);
       --glass-strong: rgba(20, 25, 40, 0.93);
@@ -164,13 +162,34 @@
       height: 100%; width: 100%; max-width: 660px; margin: 0 auto;
     }
 
-    header { padding: calc(var(--safe-top) + 8px) 18px 10px; position: relative; z-index: 30; }
-    header::before {
-      content: ""; position: absolute; inset: 0;
-      background: var(--header-scrolled); border-bottom: 1px solid var(--border);
-      opacity: 0; pointer-events: none; z-index: -1; transition: opacity 0.2s ease;
+    header {
+      padding: calc(var(--safe-top) + 8px) 18px 10px;
+      position: relative;
+      z-index: 30;
+      background: transparent;
     }
-    header.scrolled::before { opacity: 1; }
+    header::after {
+      content: "";
+      position: absolute;
+      left: 18px; right: 18px; bottom: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent 0%, var(--border) 20%, var(--accent-soft) 50%, var(--border) 80%, transparent 100%);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+    header.scrolled::after { opacity: 1; }
+
+    .c-btn.speaking {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+      animation: spkPulse 1s ease-in-out infinite;
+    }
+    @keyframes spkPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.09); }
+    }
 
     .hdr-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 9px; }
     .brand-wrap { display: flex; align-items: center; gap: 10px; cursor: pointer; }
@@ -574,7 +593,7 @@
           <div class="app-emblem" id="appEmblem"><span>অ</span><i>✦</i></div>
           <div class="brand">
             <h1>অভিধান AI Pro</h1>
-            <small id="verBadge">v2.7.0 • Online + OTA</small>
+            <small id="verBadge">v2.8.0 • Online + OTA</small>
           </div>
         </div>
         <div class="hdr-actions">
@@ -632,7 +651,7 @@
     (function () {
       localStorage.removeItem("abhidhan_ota_boot_guard");
 
-      const APP_VERSION = "2.7.0";
+      const APP_VERSION = "2.8.0";
       const BOOT_INFO = window.__ABHIDHAN_BOOT__ || { apkVersion: APP_VERSION, defaultRepo: "__GITHUB_REPO__", source: "bundled", activeVersion: APP_VERSION };
       const EFFECTIVE_VERSION = BOOT_INFO.activeVersion || APP_VERSION;
 
@@ -1192,25 +1211,250 @@
         throw lastErr || new Error("Gemini request failed");
       }
 
+      let audioCtx = null;
+      let activeSource = null;
+      let audioSeq = 0;
+      const audioByteCache = new Map();
+
+      function unlockAudioContext() {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          if (!audioCtx) audioCtx = new AC();
+          if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+          return audioCtx;
+        } catch { return null; }
+      }
+
+      function clearSpeakingHighlight() {
+        document.querySelectorAll(".c-btn.speaking").forEach((b) => b.classList.remove("speaking"));
+      }
+
       function stopAudio() {
-        if (activeAudio) { try { activeAudio.pause(); activeAudio.src = ""; } catch {} activeAudio = null; }
+        audioSeq++;
+        clearSpeakingHighlight();
+        if (activeSource) {
+          try { activeSource.onended = null; activeSource.stop(); activeSource.disconnect(); } catch {}
+          activeSource = null;
+        }
+        if (activeAudio) {
+          try { activeAudio.pause(); activeAudio.src = ""; } catch {}
+          activeAudio = null;
+        }
+        try {
+          if (window.AbhidhanNative && typeof window.AbhidhanNative.stopSpeak === "function") {
+            window.AbhidhanNative.stopSpeak();
+          }
+        } catch {}
         if ("speechSynthesis" in window) { try { window.speechSynthesis.cancel(); } catch {} }
       }
-      function playPronunciation(audioUrl, text, lang = "en") {
-        haptic(); stopAudio();
-        const url = audioUrl || `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=${encodeURIComponent(lang)}&q=${encodeURIComponent(String(text || "").slice(0, 180))}`;
-        const a = new Audio(url);
-        a.playbackRate = speechRate;
-        activeAudio = a;
-        a.play().catch(() => { speakTTS(text, lang === "en" ? "en-US" : "bn-IN"); });
+
+      function base64ToArrayBuffer(b64) {
+        const clean = String(b64 || "").replace(/^data:[^;]+;base64,/, "").replace(/\s+/g, "");
+        const bin = atob(clean);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return bytes;
       }
+
+      function looksLikeAudioBytes(bytes) {
+        if (!bytes || bytes.length < 180) return false;
+        if (bytes[0] === 0x3C || bytes[0] === 0x7B) return false;
+        return true;
+      }
+
+      async function fetchAudioBytes(url) {
+        if (audioByteCache.has(url)) return audioByteCache.get(url);
+        const nativeHttp = getNativeHttpPlugin();
+        let bytes = null;
+
+        if (nativeHttp) {
+          const res = await nativeHttp.request({
+            url,
+            method: "GET",
+            headers: {
+              "User-Agent": "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/126.0 Mobile Safari/537.36",
+              "Accept": "audio/mpeg, audio/*;q=0.9, */*;q=0.5"
+            },
+            responseType: "blob",
+            connectTimeout: 8000,
+            readTimeout: 8000
+          });
+          if (res.status >= 200 && res.status < 300 && typeof res.data === "string" && res.data.length > 200) {
+            bytes = base64ToArrayBuffer(res.data);
+          }
+        } else {
+          const r = await window.fetch(url);
+          if (r.ok) bytes = new Uint8Array(await r.arrayBuffer());
+        }
+
+        if (!looksLikeAudioBytes(bytes)) throw new Error("Invalid audio payload");
+        if (audioByteCache.size > 30) audioByteCache.delete(audioByteCache.keys().next().value);
+        audioByteCache.set(url, bytes);
+        return bytes;
+      }
+
+      async function playBytesWithWebAudio(bytes, mySeq) {
+        const ctx = unlockAudioContext();
+        if (!ctx) throw new Error("No AudioContext");
+        const copy = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+        const decoded = await ctx.decodeAudioData(copy);
+        if (mySeq !== audioSeq) return true;
+        return await new Promise((resolve) => {
+          const src = ctx.createBufferSource();
+          src.buffer = decoded;
+          src.playbackRate.value = speechRate;
+          src.connect(ctx.destination);
+          activeSource = src;
+          src.onended = () => {
+            if (activeSource === src) activeSource = null;
+            resolve(true);
+          };
+          src.start(0);
+        });
+      }
+
+      function playBytesWithHtmlAudio(bytes, mySeq) {
+        if (mySeq !== audioSeq) return Promise.resolve(true);
+        const blob = new Blob([bytes], { type: "audio/mpeg" });
+        const blobUrl = URL.createObjectURL(blob);
+        return new Promise((resolve, reject) => {
+          const a = new Audio(blobUrl);
+          a.playbackRate = speechRate;
+          activeAudio = a;
+          const done = () => { URL.revokeObjectURL(blobUrl); if (activeAudio === a) activeAudio = null; };
+          a.onended = () => { done(); resolve(true); };
+          a.onerror = () => { done(); reject(new Error("Audio decode error")); };
+          a.play().catch((err) => { done(); reject(err); });
+        });
+      }
+
+      function normalizeForTts(text, lang) {
+        const clean = String(text || "").replace(/[*#\x60_~]/g, "").replace(/\s+/g, " ").trim();
+        if (!clean) return "";
+        if (lang === "bn") return clean.replace(/\u09F0/g, "\u09B0").replace(/\u09F1/g, "\u09AC");
+        return clean;
+      }
+
+      function buildTtsCandidateUrls(audioUrl, chunk, lang) {
+        const urls = [];
+        if (audioUrl) urls.push(audioUrl);
+        if (lang === "as") {
+          const asTxt = normalizeForTts(chunk, "as");
+          const bnTxt = normalizeForTts(chunk, "bn");
+          urls.push(`https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=bn&q=${encodeURIComponent(bnTxt)}`);
+          urls.push(`https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=bn&q=${encodeURIComponent(bnTxt)}`);
+          urls.push(`https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=as&q=${encodeURIComponent(asTxt)}`);
+        } else {
+          const enTxt = normalizeForTts(chunk, "en");
+          urls.push(`https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en&q=${encodeURIComponent(enTxt)}`);
+          urls.push(`https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=en&q=${encodeURIComponent(enTxt)}`);
+          if (enTxt.split(" ").length <= 3) {
+            urls.push(`https://dict.youdao.com/dictvoice?audio=${encodeURIComponent(enTxt)}&type=2`);
+          }
+        }
+        return urls;
+      }
+
+      function splitSpeechChunks(text, maxLen = 160) {
+        const clean = String(text || "").replace(/[*#\x60_~]/g, "").replace(/\s+/g, " ").trim();
+        if (!clean) return [];
+        if (clean.length <= maxLen) return [clean];
+        const parts = clean.split(/(?<=[.!?।])\s+/);
+        const chunks = [];
+        let cur = "";
+        for (const p of parts) {
+          if ((cur + " " + p).trim().length <= maxLen) cur = (cur + " " + p).trim();
+          else {
+            if (cur) chunks.push(cur);
+            cur = p.slice(0, maxLen);
+          }
+        }
+        if (cur) chunks.push(cur);
+        return chunks.slice(0, 4);
+      }
+
+      async function playPronunciation(audioUrl, text, lang = "en", triggerBtn = null) {
+        haptic(8);
+        unlockAudioContext();
+
+        const wasSame = triggerBtn && triggerBtn.classList.contains("speaking");
+        stopAudio();
+        if (wasSame) return;
+
+        const cleanText = String(text || "").replace(/[*#\x60_~]/g, "").trim();
+        if (!cleanText && !audioUrl) return;
+
+        const mySeq = audioSeq;
+        if (triggerBtn) triggerBtn.classList.add("speaking");
+
+        try {
+          // Tier 1: Native Android TextToSpeech (100% offline, instant on v2.8.0+ APK)
+          if (!audioUrl && window.AbhidhanNative && typeof window.AbhidhanNative.speak === "function") {
+            const nativeReady = typeof window.AbhidhanNative.hasTts === "function" ? window.AbhidhanNative.hasTts() : true;
+            if (nativeReady) {
+              const spoken = window.AbhidhanNative.speak(cleanText.slice(0, 450), lang === "as" ? "as-IN" : "en-US", Number(speechRate) || 1.0);
+              if (spoken) {
+                setTimeout(() => { if (mySeq === audioSeq) clearSpeakingHighlight(); }, Math.min(6000, Math.max(1400, cleanText.length * 65)));
+                return;
+              }
+            }
+          }
+
+          // Tier 2: Native CapacitorHttp MP3 fetch + Gesture-Unlocked Web Audio API playback (works on v2.6.0 OTA!)
+          const chunks = audioUrl ? [cleanText || "audio"] : splitSpeechChunks(cleanText, 155);
+          let playedAny = false;
+
+          for (let ci = 0; ci < chunks.length; ci++) {
+            if (mySeq !== audioSeq) return;
+            const urls = buildTtsCandidateUrls(ci === 0 ? audioUrl : "", chunks[ci], lang);
+            let chunkPlayed = false;
+
+            for (const url of urls) {
+              if (mySeq !== audioSeq) return;
+              try {
+                const bytes = await fetchAudioBytes(url);
+                if (mySeq !== audioSeq) return;
+                try {
+                  await playBytesWithWebAudio(bytes, mySeq);
+                } catch {
+                  await playBytesWithHtmlAudio(bytes, mySeq);
+                }
+                chunkPlayed = true;
+                playedAny = true;
+                break;
+              } catch {}
+            }
+            if (!chunkPlayed) break;
+          }
+
+          if (playedAny) return;
+
+          // Tier 3: Direct <audio> URL fallback + Browser speechSynthesis fallback
+          if (audioUrl) {
+            try {
+              const a = new Audio(audioUrl);
+              a.playbackRate = speechRate;
+              activeAudio = a;
+              await a.play();
+              return;
+            } catch {}
+          }
+          speakTTS(cleanText, lang === "as" ? "bn-IN" : "en-US");
+        } finally {
+          if (mySeq === audioSeq) clearSpeakingHighlight();
+        }
+      }
+
       function speakTTS(text, langTag = "en-US") {
         if ("speechSynthesis" in window && text) {
           window.speechSynthesis.cancel();
           const u = new SpeechSynthesisUtterance(text);
           u.lang = langTag; u.rate = speechRate;
           window.speechSynthesis.speak(u);
-        } else toast("Speech playback unavailable");
+        } else {
+          toast("Audio requires internet or v2.8.0 APK");
+        }
       }
 
       let sugTimer = null;
@@ -1426,9 +1670,9 @@
 
         const refBadge = document.getElementById("refreshLiveBadge");
         if (refBadge) refBadge.onclick = () => lookupWord(e.query || e.en, true);
-        document.getElementById("speakEnBtn").onclick = () => playPronunciation(e.audio, e.en, "en");
+        document.getElementById("speakEnBtn").onclick = (ev) => playPronunciation(e.audio, e.en, "en", ev.currentTarget);
         const asBtn = document.getElementById("speakAsBtn");
-        if (asBtn) asBtn.onclick = () => playPronunciation("", e.as, "as");
+        if (asBtn) asBtn.onclick = (ev) => playPronunciation("", e.as, "as", ev.currentTarget);
         const cpAs = document.getElementById("copyAsBtn");
         if (cpAs) cpAs.onclick = () => navigator.clipboard?.writeText(e.as).then(() => toast("Assamese meaning copied"));
 
@@ -1632,8 +1876,8 @@ Return ONLY valid JSON with these exact keys:
         document.getElementById("wotdTapArea").onclick = () => lookupWord(wotd.en);
         document.getElementById("wotdPrev").onclick = () => { haptic(6); wotdOffset--; renderLookupTab(); };
         document.getElementById("wotdNext").onclick = () => { haptic(6); wotdOffset++; renderLookupTab(); };
-        document.getElementById("wotdSpeak").onclick = () => playPronunciation("", wotd.en, "en");
-        document.getElementById("provSpeak").onclick = () => playPronunciation("", prov.as, "as");
+        document.getElementById("wotdSpeak").onclick = (ev) => playPronunciation("", wotd.en, "en", ev.currentTarget);
+        document.getElementById("provSpeak").onclick = (ev) => playPronunciation("", prov.as, "as", ev.currentTarget);
         const clrRec = document.getElementById("clearRecBtn");
         if (clrRec) clrRec.onclick = () => { recents = []; safeSaveJSON("abhidhan_recents", recents); renderLookupTab(); };
         document.getElementById("goTr").onclick = () => setTab("translate");
@@ -1718,7 +1962,7 @@ Return ONLY valid JSON with these exact keys:
 
         document.getElementById("swapDirBtn").onclick = () => { haptic(); transDir = transDir === "en|as" ? "as|en" : "en|as"; renderTranslateTab(); };
         mainView.querySelectorAll("[data-pc]").forEach((b) => { b.onclick = () => { phraseCat = b.dataset.pc; renderTranslateTab(); }; });
-        mainView.querySelectorAll("[data-pspk]").forEach((b) => { b.onclick = () => playPronunciation("", phrases[Number(b.dataset.pspk)].as, "as"); });
+        mainView.querySelectorAll("[data-pspk]").forEach((b) => { b.onclick = (ev) => playPronunciation("", phrases[Number(b.dataset.pspk)].as, "as", ev.currentTarget); });
         mainView.querySelectorAll("[data-pcp]").forEach((b) => {
           b.onclick = () => { const p = phrases[Number(b.dataset.pcp)]; navigator.clipboard?.writeText(`${p.en}\n${p.as}`).then(() => toast("Phrase copied")); };
         });
@@ -1753,7 +1997,7 @@ Return ONLY valid JSON with these exact keys:
               </div>
             `;
             document.getElementById("trCopy").onclick = () => navigator.clipboard?.writeText(res.trans).then(() => toast("Translation copied"));
-            document.getElementById("trSpeak").onclick = () => playPronunciation("", res.trans, tl);
+            document.getElementById("trSpeak").onclick = (ev) => playPronunciation("", res.trans, tl, ev.currentTarget);
           } catch (err) {
             out.innerHTML = `<div class="card empty">Translation failed: ${esc(err.message)}</div>`;
           } finally { setLoading(false); }
@@ -1848,8 +2092,8 @@ Text: "${text}"`;
         });
         mainView.querySelectorAll("[data-aispk]").forEach((b) => {
           b.onclick = () => {
-            const raw = chatLog[Number(b.dataset.aispk)].text.replace(/[*#`]/g, "");
-            playPronunciation("", raw, /[\u0980-\u09FF]/.test(raw) ? "as" : "en");
+            const raw = chatLog[Number(b.dataset.aispk)].text.replace(/[*#\x60]/g, "");
+            playPronunciation("", raw, /[\u0980-\u09FF]/.test(raw) ? "as" : "en", b);
           };
         });
 
@@ -2065,7 +2309,7 @@ Text: "${text}"`;
             haptic(8); fcFlipped = !fcFlipped;
             document.getElementById("fcFlipBox").classList.toggle("flipped", fcFlipped);
           };
-          document.getElementById("fcSpeakBtn").onclick = (ev) => { ev.stopPropagation(); playPronunciation("", card.en, "en"); };
+          document.getElementById("fcSpeakBtn").onclick = (ev) => { ev.stopPropagation(); playPronunciation("", card.en, "en", ev.currentTarget); };
           document.getElementById("fcReviewBtn").onclick = () => {
             haptic(8); masteredSet.delete(card.en.toLowerCase()); safeSaveJSON("abhidhan_mastered", [...masteredSet]);
             fcIndex++; fcFlipped = false; renderStudyTab();
@@ -2282,7 +2526,11 @@ Text: "${text}"`;
               <div class="word-h" style="font-size:1.12rem;">Live Network & AI Diagnostics</div>
               <button class="pill" id="runDiagBtn">Run Test</button>
             </div>
-            <p style="font-size:0.81rem;color:var(--text-2);margin-top:4px;">Verify live dictionary APIs, Gemini AI key, OTA & native bridge.</p>
+            <p style="font-size:0.81rem;color:var(--text-2);margin-top:4px;">Verify live dictionary APIs, Gemini AI key, audio playback & native bridge.</p>
+            <div style="display:flex;gap:8px;margin-top:9px;">
+              <button class="btn-soft" id="testEnAudioBtn" style="margin-top:0;">${SVG_ICONS.speaker}<span>Test EN Voice</span></button>
+              <button class="btn-soft" id="testAsAudioBtn" style="margin-top:0;">${SVG_ICONS.voiceAs}<span>Test অসমীয়া Voice</span></button>
+            </div>
             <div id="diagBox"></div>
           </div>
 
@@ -2337,6 +2585,9 @@ Text: "${text}"`;
         };
         const rBtn = document.getElementById("resetOtaBtn");
         if (rBtn) rBtn.onclick = factoryResetOta;
+
+        document.getElementById("testEnAudioBtn").onclick = () => playPronunciation("", "Welcome to Abhidhan AI Pro.", "en");
+        document.getElementById("testAsAudioBtn").onclick = () => playPronunciation("", "নমস্কাৰ, অভিধান এআই প্ৰ'লৈ স্বাগতম।", "as");
 
         document.getElementById("runDiagBtn").onclick = async () => {
           const box = document.getElementById("diagBox");

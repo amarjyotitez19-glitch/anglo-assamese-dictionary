@@ -74,13 +74,13 @@ def init_capacitor():
 
 
 def bump_gradle_version():
-    ver_name = "2.6.0"
+    ver_name = "2.8.0"
     if os.path.exists("version.json"):
         try:
             ver_name = json.load(open("version.json", encoding="utf-8")).get("version", ver_name)
         except Exception:
             pass
-    ver_code = 260 + int(os.environ.get("RUN_NUM", "1"))
+    ver_code = 280 + int(os.environ.get("RUN_NUM", "1"))
     gradle_path = "android/app/build.gradle"
     with open(gradle_path, "r", encoding="utf-8") as f:
         txt = f.read()
@@ -296,8 +296,10 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
+import android.speech.tts.TextToSpeech;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
+import java.util.Locale;
 
 import androidx.coordinatorlayout.widget.CoordinatorLayout;
 import androidx.core.graphics.Insets;
@@ -313,6 +315,8 @@ public class MainActivity extends BridgeActivity {
     private int safeBottomDp = 16;
     private boolean imeVisible = false;
     private boolean currentLightBars = false;
+    private TextToSpeech tts = null;
+    private boolean ttsReady = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -321,6 +325,26 @@ public class MainActivity extends BridgeActivity {
         currentLightBars = !nightMode;
         configureTransparentEdgeToEdge();
         setupEdgeToEdgeWebViewAndInsets();
+        initNativeTts();
+    }
+
+    @Override
+    public void onDestroy() {
+        if (tts != null) {
+            try { tts.stop(); tts.shutdown(); } catch (Exception ignored) {}
+            tts = null;
+        }
+        super.onDestroy();
+    }
+
+    private void initNativeTts() {
+        try {
+            tts = new TextToSpeech(this, status -> {
+                if (status == TextToSpeech.SUCCESS) {
+                    ttsReady = true;
+                }
+            });
+        } catch (Exception ignored) {}
     }
 
     @Override
@@ -409,6 +433,7 @@ public class MainActivity extends BridgeActivity {
             wv.setOverScrollMode(View.OVER_SCROLL_ALWAYS);
             wv.setVerticalScrollBarEnabled(false);
             wv.setHorizontalScrollBarEnabled(false);
+            wv.getSettings().setMediaPlaybackRequiresUserGesture(false);
             wv.addJavascriptInterface(new SystemBarBridge(), "AbhidhanNative");
             wv.postDelayed(this::pushInsetsToWebView, 350);
             wv.postDelayed(this::pushInsetsToWebView, 900);
@@ -459,6 +484,46 @@ public class MainActivity extends BridgeActivity {
                 applySystemBarIcons(isLightBackground);
                 configureTransparentEdgeToEdge();
             });
+        }
+
+        @JavascriptInterface
+        public boolean hasTts() {
+            return ttsReady && tts != null;
+        }
+
+        @JavascriptInterface
+        public boolean speak(final String text, final String langTag, final float rate) {
+            if (!ttsReady || tts == null || text == null || text.trim().isEmpty()) return false;
+            runOnUiThread(() -> {
+                try {
+                    Locale loc = "as-IN".equalsIgnoreCase(langTag) ? new Locale("as", "IN") : Locale.US;
+                    int res = tts.setLanguage(loc);
+                    String toSpeak = text;
+                    if (res == TextToSpeech.LANG_MISSING_DATA || res == TextToSpeech.LANG_NOT_SUPPORTED) {
+                        if ("as-IN".equalsIgnoreCase(langTag)) {
+                            int bnRes = tts.setLanguage(new Locale("bn", "IN"));
+                            if (bnRes == TextToSpeech.LANG_MISSING_DATA || bnRes == TextToSpeech.LANG_NOT_SUPPORTED) {
+                                return;
+                            }
+                            toSpeak = text.replace('\u09F0', '\u09B0').replace('\u09F1', '\u09AC');
+                        } else {
+                            tts.setLanguage(Locale.US);
+                        }
+                    }
+                    tts.setSpeechRate(rate > 0.2f ? rate : 1.0f);
+                    tts.speak(toSpeak, TextToSpeech.QUEUE_FLUSH, null, "abhidhan_tts");
+                } catch (Exception ignored) {}
+            });
+            return true;
+        }
+
+        @JavascriptInterface
+        public void stopSpeak() {
+            if (tts != null) {
+                runOnUiThread(() -> {
+                    try { tts.stop(); } catch (Exception ignored) {}
+                });
+            }
         }
     }
 }
