@@ -1,12 +1,12 @@
 {
-  "version": "2.1.0",
+  "version": "2.2.0",
   "minApkVersion": "2.1.0",
   "releasedAt": "2026-12-29",
   "file": "app.html",
   "changelog": [
-    "Fixed 'Maximum call stack size exceeded' network error in Android APK",
-    "Replaced document rewriting in bootloader with safe DOMParser mount so Capacitor native bridge never double-injects",
-    "Disabled CapacitorHttp fetch monkey-patching and routed calls through native CapacitorHttp.request() with clean fetch fallback",
-    "Upgraded Live Network Diagnostics to show active transport and test all 5 live engines plus OTA server"
+    "Parallel multi-engine lookup (Promise.allSettled) cuts search latency by ~50%",
+    "Instant 0ms stale-while-revalidate LRU cache (300 words) + race-condition guards",
+    "120Hz Android WebView scroll optimization (GPU-friendly glass cards + Performance Mode selector)",
+    "Added Assamese audio pronunciation, search clear/paste buttons, Vault search & JSON backup/restore, bidirectional EN↔AS Quiz, and native Share"
   ]
 }

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Abhidhan AI • Booting...</title>
+  <title>Abhidhan AI Pro • Booting...</title>
   <style id="bootStyle">
     :root { color-scheme: light dark; }
     html, body {
@@ -17,11 +17,11 @@
     }
     .boot { text-align: center; padding: 28px; }
     .ring {
-      width: 44px; height: 44px; margin: 0 auto 14px;
+      width: 42px; height: 42px; margin: 0 auto 14px;
       border-radius: 50%;
       border: 3px solid rgba(124, 58, 237, 0.22);
       border-top-color: #6366f1;
-      animation: spin 0.8s linear infinite;
+      animation: spin 0.75s linear infinite;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
     .boot h1 { font-size: 1.18rem; margin: 0 0 6px; letter-spacing: -0.02em; }
@@ -36,7 +36,7 @@
   </div>
   <script>
     (async function () {
-      const APK_VERSION = "2.1.0";
+      const APK_VERSION = "2.2.0";
       const DEFAULT_GH_REPO = "__GITHUB_REPO__";
       window.__ABHIDHAN_BOOT__ = {
         apkVersion: APK_VERSION,
@@ -117,7 +117,6 @@
         });
       }
 
-      // Mount HTML safely via DOMParser so Capacitor native bridge is never re-injected
       function mountAppSafely(html) {
         const parsed = new DOMParser().parseFromString(html, "text/html");
         if (parsed.title) document.title = parsed.title;
@@ -125,6 +124,7 @@
         const bootStyle = document.getElementById("bootStyle");
         if (bootStyle) bootStyle.remove();
 
+        document.head.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.remove());
         parsed.head.querySelectorAll('style, meta[name="theme-color"]').forEach((node) => {
           document.head.appendChild(document.importNode(node, true));
         });
@@ -147,7 +147,6 @@
         }
       }
 
-      // Crash-safe rollback check
       if (localStorage.getItem("abhidhan_ota_boot_guard") === "pending") {
         statusEl.textContent = "Recovering safe version...";
         await clearOtaBundle();
