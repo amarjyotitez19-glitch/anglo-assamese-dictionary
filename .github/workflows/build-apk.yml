@@ -1,4 +1,4 @@
-name: Build Android APK
+name: Build Abhidhan AI Pro APK
 
 on:
   push:
@@ -24,14 +24,82 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Prepare Web Assets & Capacitor Project
+      - name: Prepare Web Assets & Auto-Configure GitHub OTA Repo
         run: |
           mkdir -p www
           cp index.html www/index.html
+          cp app.html www/app.html
+          cp version.json www/version.json
+          sed -i "s|__GITHUB_REPO__|${{ github.repository }}|g" www/index.html www/app.html
+
+      - name: Initialize Capacitor 6 with Native CapacitorHttp Bridge
+        run: |
           npm init -y
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
-          npx cap init "Anglo-Assamese Dictionary" "com.dictionary.angloassamese" --web-dir www
+          cat << 'EOF' > capacitor.config.json
+          {
+            "appId": "com.abhidhan.ai.pro",
+            "appName": "Abhidhan AI Pro",
+            "webDir": "www",
+            "plugins": {
+              "CapacitorHttp": {
+                "enabled": true
+              }
+            },
+            "android": {
+              "allowMixedContent": true
+            }
+          }
+          EOF
           npx cap add android
+
+      - name: Configure Android Permissions & Edge-to-Edge Transparent Bars
+        run: |
+          # Ensure INTERNET, ACCESS_NETWORK_STATE, and usesCleartextTraffic are enabled
+          python3 - << 'PY'
+          path = "android/app/src/main/AndroidManifest.xml"
+          with open(path, "r", encoding="utf-8") as f:
+              xml = f.read()
+          if "ACCESS_NETWORK_STATE" not in xml:
+              xml = xml.replace(
+                  '<uses-permission android:name="android.permission.INTERNET" />',
+                  '<uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />'
+              )
+          if "usesCleartextTraffic" not in xml:
+              xml = xml.replace("<application", '<application android:usesCleartextTraffic="true"')
+          with open(path, "w", encoding="utf-8") as f:
+              f.write(xml)
+          PY
+
+          mkdir -p android/app/src/main/res/values-night
+          cat << 'EOF' > android/app/src/main/res/values/styles.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <style name="AppTheme" parent="Theme.AppCompat.DayNight.NoActionBar">
+                  <item name="android:statusBarColor">@android:color/transparent</item>
+                  <item name="android:navigationBarColor">@android:color/transparent</item>
+                  <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+                  <item name="android:windowLightStatusBar">true</item>
+                  <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+              </style>
+              <style name="AppTheme.NoActionBarLaunch" parent="AppTheme" />
+          </resources>
+          EOF
+
+          cat << 'EOF' > android/app/src/main/res/values-night/styles.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <style name="AppTheme" parent="Theme.AppCompat.DayNight.NoActionBar">
+                  <item name="android:statusBarColor">@android:color/transparent</item>
+                  <item name="android:navigationBarColor">@android:color/transparent</item>
+                  <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+                  <item name="android:windowLightStatusBar">false</item>
+                  <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+              </style>
+              <style name="AppTheme.NoActionBarLaunch" parent="AppTheme" />
+          </resources>
+          EOF
 
       - name: Build Debug APK
         run: |
@@ -42,5 +110,5 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Anglo-Assamese-Dictionary-APK
+          name: Abhidhan-AI-Pro-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
