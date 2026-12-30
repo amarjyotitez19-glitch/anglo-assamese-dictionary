@@ -1,12 +1,12 @@
 {
-  "version": "4.3.0",
+  "version": "4.4.0",
   "minApkVersion": "2.6.0",
   "releasedAt": "2026-12-30",
   "file": "app.html",
   "changelog": [
-    "Assamese pronunciation engine kept 100% locked & identical to v4.2.0 (existing cached Assamese audio clips preserved untouched)",
-    "Hyper-Vault IndexedDB Storage Upgrade (AbhidhanMegaStore_DB + Android Persistent Storage): 5,000-word Lookup Vault (up from 300), 3,000 Offline Voice Clips (up from 1,000), 1,091 Built-In Offline Core Words (up from 637), 200 Translation History, 200 AI Chat messages, 150 Converse turns, 100 Roleplay turns, 60 Recent lookups, and 100 Saved Reader Articles",
-    "New Live Storage Telemetry Dashboard in System showing real disk MB used / available quota and item counts across all 6 stores",
-    "New Pro Features: Personal Word Study Notes (on Lookup, Vault & 3D Flashcards), Custom User-Created Vault Folders + Smart Sort (Newest/A-Z/Needs Review), Offline Idioms & Proverbs Vault (60 curated EN/Assamese/Hindi entries), Saved Offline Articles Library in Tap Reader, Searchable Translation History, and 1-tap Trilingual Copy All"
+    "Upgraded Assamese voice to Gemini 3.8 Native Voice Design (POST /v1beta/voices) + Extended Voice Library per project key: automatically creates and reuses a permanent Native Assamese speaker persona instead of forcing English-trained 'Kore' to speak Assamese",
+    "Eliminated pronunciation drift by removing regional accent text from speechMetadata.style (per Google's Dec 2026 Gemini TTS Prompting Guide) and sending pure verbatim transcripts with languageCode='as-IN'",
+    "Added Canonical Assamese Unicode Normalizer (NFC + split vowel recomposition for ো/ৌ/ড়/ঢ়/য়, contraction apostrophe fix for ল’ব/হ’ব/গ’লে, clean <short pause> between multi-word dictionary synonyms, and unclipped single-word prosody without forced trailing ।)",
+    "Added 1-tap Slow Assamese (0.78x) speaker button on Lookup cards and selectively purged only stale pre-v4.4.0 Assamese clips while preserving all Hyper-Vault storage (1,091 core words, 5,000 lookups, 3,000 clips)"
   ]
 }

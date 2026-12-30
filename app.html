@@ -897,7 +897,7 @@
           <div class="app-emblem" id="appEmblem"><span>অ</span><i>✦</i></div>
           <div class="brand">
             <h1>অভিধান AI Pro</h1>
-            <small id="verBadge">v4.3.0 • Hyper-Vault + 1,090 Core</small>
+            <small id="verBadge">v4.4.0 • Voice Design Assamese</small>
           </div>
         </div>
         <div class="hdr-actions">
@@ -992,7 +992,7 @@
     (function () {
       localStorage.removeItem("abhidhan_ota_boot_guard");
 
-      const APP_VERSION = "4.3.0";
+      const APP_VERSION = "4.4.0";
       const BOOT_INFO = window.__ABHIDHAN_BOOT__ || { apkVersion: APP_VERSION, defaultRepo: "__GITHUB_REPO__", source: "bundled", activeVersion: APP_VERSION };
       const EFFECTIVE_VERSION = BOOT_INFO.activeVersion || APP_VERSION;
 
@@ -2160,8 +2160,13 @@ Return strictly valid JSON:
         "gemini-3.8-flash-lite-tts"
       ];
       const FIXED_GEMINI_VOICE = "Kore";
-      let nativeAsVoiceCache = safeReadJSON("abhidhan_native_as_voice_v410", null);
-      let nativeAsVoiceChecked = Boolean(nativeAsVoiceCache && nativeAsVoiceCache.checked);
+      let nativeAsPersonaMap = safeReadJSON("abhidhan_as_personas_v440", {});
+      function getPrimaryAsPersonaLabel() {
+        const k = getGeminiKey();
+        const rec = k ? nativeAsPersonaMap[k.slice(-8)] : null;
+        if (rec && rec.id) return `${rec.source}: ${rec.label}`;
+        return "Flash 3.8 Pure (as-IN)";
+      }
 
       function sleepMs(ms) { return new Promise((r) => setTimeout(r, ms)); }
 
@@ -2411,59 +2416,120 @@ Return strictly valid JSON:
         return 0;
       }
 
-      // Lazy 14-day cached Native Assamese Extended Voice Library discovery (zero boot quota waste!)
-      async function discoverNativeAssameseVoice(key) {
-        const now = Date.now();
-        if (nativeAsVoiceCache && nativeAsVoiceCache.checked && (now - (nativeAsVoiceCache.ts || 0)) < 14 * 86400000) {
-          return nativeAsVoiceCache.id ? nativeAsVoiceCache : null;
-        }
-        if (nativeAsVoiceChecked) return nativeAsVoiceCache?.id ? nativeAsVoiceCache : null;
-        nativeAsVoiceChecked = true;
+      // Per-project Native Assamese Persona Resolver:
+      // 1) Reuse stored Assamese Designed Voice on this project (GET /v1beta/voices?type=prompted)
+      // 2) Check Extended Voice Library for a native Assamese preset (GET /v1beta/voices?language_code=as-IN)
+      // 3) Auto-create a permanent Native Assamese Designed Voice ONCE (POST /v1beta/voices, store:true, no model field)
+      // 4) Gracefully fall back to pure drift-free Flash 3.8 (as-IN) if project restricts Voice Design
+      async function resolveNativeAssameseVoice(key) {
         if (!key) return null;
-        const queries = [
-          "language_code=as-IN&page_size=25",
-          "language_code=as&page_size=25",
-          "search=Assamese&page_size=25"
+        const fp = key.slice(-8);
+        const now = Date.now();
+        const existing = nativeAsPersonaMap[fp];
+        if (existing && existing.checked && (now - (existing.ts || 0)) < 30 * 86400000) {
+          return existing.id ? existing : null;
+        }
+
+        const saveRec = (rec) => {
+          nativeAsPersonaMap[fp] = { checked: true, ts: now, ...rec };
+          safeSaveJSON("abhidhan_as_personas_v440", nativeAsPersonaMap);
+          return rec.id ? nativeAsPersonaMap[fp] : null;
+        };
+
+        const isAssameseVoice = (v) => {
+          const lc = String(v.language_code || v.languageCode || "").toLowerCase();
+          const acc = String(v.accent || "").toLowerCase();
+          const dn = String(v.display_name || v.displayName || "").toLowerCase();
+          const desc = String(v.description || "").toLowerCase();
+          return lc === "as" || lc.startsWith("as-") || acc.includes("assam") || dn.includes("assam") || dn.includes("oxomiya") || desc.includes("assam");
+        };
+
+        const listQueries = [
+          { qs: "type=prompted&page_size=50", src: "Designed" },
+          { qs: "language_code=as-IN&page_size=100", src: "Extended Library" },
+          { qs: "language_code=as&page_size=100", src: "Extended Library" },
+          { qs: "search=Assamese&page_size=50", src: "Extended Library" }
         ];
-        for (const qs of queries) {
+        for (const q of listQueries) {
           try {
-            const url = `https://generativelanguage.googleapis.com/v1beta/voices?${qs}&key=${encodeURIComponent(key)}`;
+            const url = `https://generativelanguage.googleapis.com/v1beta/voices?${q.qs}&key=${encodeURIComponent(key)}`;
             const res = await fetchJSON(url, { headers: { "x-goog-api-key": key } }, 12000);
             const list = Array.isArray(res?.voices) ? res.voices : [];
-            const match = list.find((v) => {
-              const lc = String(v.language_code || v.languageCode || "").toLowerCase();
-              const acc = String(v.accent || "").toLowerCase();
-              const dn = String(v.display_name || v.displayName || "").toLowerCase();
-              const desc = String(v.description || "").toLowerCase();
-              return lc === "as" || lc.startsWith("as-") || acc.includes("assam") || dn.includes("assam") || desc.includes("assam");
-            });
+            const match = list.find(isAssameseVoice);
             if (match && (match.id || match.name)) {
               const id = String(match.id || match.name).replace(/^voices\//, "");
               const label = String(match.display_name || match.displayName || id);
-              nativeAsVoiceCache = { checked: true, ts: now, id, label, lc: String(match.language_code || match.languageCode || "as-IN") };
-              safeSaveJSON("abhidhan_native_as_voice_v410", nativeAsVoiceCache);
-              return nativeAsVoiceCache;
+              const lc = String(match.language_code || match.languageCode || "as-IN");
+              return saveRec({ id, label, lc, source: q.src });
             }
           } catch {}
         }
-        nativeAsVoiceCache = { checked: true, ts: now, id: "", label: FIXED_GEMINI_VOICE, lc: "as-IN" };
-        safeSaveJSON("abhidhan_native_as_voice_v410", nativeAsVoiceCache);
-        return null;
+
+        // Auto-design a permanent Native Assamese Voice Persona via POST /v1beta/voices
+        const personaPrompt = "A clear, articulate native Assamese speaker in her 30s from Guwahati, Assam, speaking authentic standard Upper Assamese (Oxomiya) with crisp Assamese phonology, natural cadence, and calm dictionary-narrator clarity.";
+        for (const vType of ["prompted", "VOICE_TYPE_PROMPTED"]) {
+          try {
+            const createUrl = `https://generativelanguage.googleapis.com/v1beta/voices?key=${encodeURIComponent(key)}`;
+            const payload = {
+              store: true,
+              voice: {
+                type: vType,
+                display_name: "Abhidhan Native Assamese",
+                gender: "female",
+                language_code: "as-IN",
+                prompted: { input: personaPrompt }
+              }
+            };
+            const created = await fetchJSON(createUrl, {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+              body: JSON.stringify(payload)
+            }, 45000);
+            const rawId = created?.id || created?.voice?.id || created?.name || "";
+            if (rawId) {
+              const id = String(rawId).replace(/^voices\//, "");
+              return saveRec({ id, label: "Native Assamese", lc: "as-IN", source: "Designed" });
+            }
+          } catch (e) {
+            const msg = String(e.message || "");
+            if (msg.includes("401") || msg.includes("403") || msg.includes("429") || msg.includes("PERMISSION_DENIED")) break;
+          }
+        }
+
+        return saveRec({ id: "", label: FIXED_GEMINI_VOICE, lc: "as-IN", source: "Flash 3.8 Pure" });
       }
 
-      function cleanAssameseForTts(raw) {
+      // Canonical Assamese Unicode + Clean Dictionary Cadence Normalizer
+      function canonicalizeAssameseUnicode(str) {
+        let s = fixAssameseScript(String(str || ""));
+        try { s = s.normalize("NFC"); } catch {}
+        s = s
+          .replace(/\u09C7\u09BE/g, "\u09CB") // ে + া -> ো
+          .replace(/\u09C7\u09D7/g, "\u09CC") // ে + ৗ -> ৌ
+          .replace(/\u09A1\u09BC/g, "\u09DC") // ড + ় -> ড়
+          .replace(/\u09A2\u09BC/g, "\u09DD") // ঢ + ় -> ঢ়
+          .replace(/\u09AF\u09BC/g, "\u09DF") // য + ় -> য়
+          .replace(/([\u0980-\u09FF])'([\u0980-\u09FF])/g, "$1\u2019$2");
+        return s;
+      }
+
+      function cleanAssameseForTts(raw, allowPauseTags = true) {
         let s = String(raw || "")
           .replace(/[*#\x60_~]/g, "")
-          .replace(/\/[^/\s]{1,30}\//g, "")           // strip IPA slashes
-          .replace(/\([^)]*[a-zA-Z][^)]*\)/g, "")     // strip English/Latin notes
+          .replace(/\/[^/\s]{1,30}\//g, "")
+          .replace(/\([^)]*[a-zA-Z][^)]*\)/g, "")
           .replace(/\s*\+\s*/g, " যোগ ")
           .replace(/\s*=\s*/g, " সমান ")
           .replace(/[—–]+/g, ", ")
           .replace(/\s+/g, " ")
           .trim();
-        s = spellAssameseNumerals(fixAssameseScript(s)).slice(0, 795);
-        // Append Assamese dari (।) if phrase has no terminal punctuation for clean natural cadence
-        if (s && !/[।.?!]$/.test(s)) s += "।";
+        s = spellAssameseNumerals(canonicalizeAssameseUnicode(s)).slice(0, 780);
+        if (!s) return "";
+        const words = s.split(/\s+/).filter(Boolean);
+        if (allowPauseTags && s.includes(",") && words.length <= 10) {
+          s = s.replace(/\s*,\s*/g, ", <short pause> ");
+        }
+        if (words.length >= 4 && !/[।.?!]$/.test(s)) s += "।";
         return s;
       }
 
@@ -2474,43 +2540,32 @@ Return strictly valid JSON:
           .replace(/\s+/g, " ")
           .trim()
           .toLowerCase();
-        if (lang === "as") s = fixAssameseScript(s);
+        if (lang === "as") s = canonicalizeAssameseUnicode(s);
         return s.slice(0, 260);
       }
 
-      // v4.2.0 Enhanced Native Assamese Gemini 3.8 TTS Engine:
-      // - Region-anchored Upper Assamese style (Guwahati & Jorhat, Assam) per Google Gemini 3.8 TTS docs
-      // - Extended 45s timeout for reliable mobile synthesis without dropping paid responses
-      // - Least-used round-robin multi-key rotation + 2.4s RPM burst pacer
-      // - Parses exact Google 429 retryDelay & auto-retries short RPM waits (<=22s) with live HUD countdown
+      // v4.4.0 Drift-Free Native Assamese Gemini 3.8 TTS Engine
       async function fetchGeminiNeuralTts(text, lang, mySeq = audioSeq) {
         const rawKeys = getGeminiKeys();
         if (!rawKeys.length) { lastTtsError = "NO_KEY"; return null; }
-        const clean = lang === "as"
-          ? cleanAssameseForTts(text)
-          : String(text || "").replace(/[*#\x60_~]/g, "").replace(/\/[^/\s]{1,28}\//g, "").replace(/[—–]+/g, ", ").replace(/\s+/g, " ").trim().slice(0, 795);
-        if (!clean) return null;
+        const cleanWithPause = lang === "as"
+          ? cleanAssameseForTts(text, true)
+          : String(text || "").replace(/[*#\x60_~]/g, "").replace(/\/[^/\s]{1,28}\//g, "").replace(/[—–]+/g, ", ").replace(/\s+/g, " ").trim().slice(0, 780);
+        const cleanPlain = lang === "as" ? cleanAssameseForTts(text, false) : cleanWithPause;
+        if (!cleanPlain) return null;
 
         lastTtsError = "";
-        // Sort keys by least-used today so multi-key pools balance both RPM & RPD evenly
         const usageMap = getKeyUsageMap().counts || {};
         const keyEntries = rawKeys
           .map((k, idx) => ({ key: k, origIdx: idx, used: usageMap[k.slice(-8)] || 0 }))
           .sort((a, b) => a.used - b.used);
 
-        const nativeVoice = lang === "as" ? await discoverNativeAssameseVoice(keyEntries[0].key) : null;
-        const voiceId = nativeVoice?.id || FIXED_GEMINI_VOICE;
-        const voiceLabel = nativeVoice?.id ? nativeVoice.label : FIXED_GEMINI_VOICE;
-        const langCode = lang === "as" ? (nativeVoice?.lc || "as-IN") : lang === "hi" ? "hi-IN" : "en-US";
         const models = ["gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts"];
-        const pinSchemaKey = `gemini_tts_schema_v420_${lang}`;
+        const pinSchemaKey = `gemini_tts_schema_v440_${lang}`;
         const savedSchema = localStorage.getItem(pinSchemaKey) || "";
         const schemas = savedSchema
-          ? [savedSchema, ...["v38_native", "v38_prebuilt"].filter((s) => s !== savedSchema)]
-          : ["v38_native", "v38_prebuilt"];
-
-        // Region-anchored positive style prompt per official Google Gemini 3.8 TTS guide
-        const asStyle = "Standard Upper Assamese accent as spoken in Guwahati and Jorhat, Assam; clear, measured, and natural";
+          ? [savedSchema, ...["v38_voice", "v38_prebuilt"].filter((s) => s !== savedSchema)]
+          : ["v38_voice", "v38_prebuilt"];
 
         const trySinglePass = async () => {
           const now = Date.now();
@@ -2521,6 +2576,11 @@ Return strictly valid JSON:
             if (mySeq !== audioSeq) return { aborted: true };
             const key = ke.key;
             const keyTag = rawKeys.length > 1 ? ` #${ke.origIdx + 1}` : "";
+            const persona = lang === "as" ? await resolveNativeAssameseVoice(key) : null;
+            if (mySeq !== audioSeq) return { aborted: true };
+            const voiceId = persona?.id || FIXED_GEMINI_VOICE;
+            const voiceLabel = persona?.id ? persona.label : FIXED_GEMINI_VOICE;
+            const langCode = lang === "as" ? (persona?.lc || "as-IN") : lang === "hi" ? "hi-IN" : "en-US";
 
             for (const model of models) {
               if (mySeq !== audioSeq) return { aborted: true };
@@ -2532,7 +2592,6 @@ Return strictly valid JSON:
                 continue;
               }
 
-              // Smart RPM Pacer: keep >=2.4s spacing on the same key to prevent burst 429s
               const lastTs = keyLastCallTs[ke.origIdx] || 0;
               const gap = Date.now() - lastTs;
               if (gap < 2400) {
@@ -2546,21 +2605,18 @@ Return strictly valid JSON:
                 try {
                   keyLastCallTs[ke.origIdx] = Date.now();
                   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
-                  const partObj = (schema === "v38_native" && lang === "as")
-                    ? { text: clean, speechMetadata: { style: asStyle } }
-                    : { text: clean };
-                  const voiceConfig = schema === "v38_native"
+                  const transcript = schema === "v38_voice" ? cleanWithPause : cleanPlain;
+                  const voiceConfig = schema === "v38_voice"
                     ? { voice: voiceId }
                     : { prebuiltVoiceConfig: { voiceName: FIXED_GEMINI_VOICE } };
                   const body = {
-                    contents: [{ role: "user", parts: [partObj] }],
+                    contents: [{ role: "user", parts: [{ text: transcript }] }],
                     generationConfig: {
                       responseModalities: ["AUDIO"],
                       speechConfig: { languageCode: langCode, voiceConfig }
                     }
                   };
 
-                  // Extended 45s timeout so mobile 4G/5G never drops valid responses mid-flight
                   const data = await fetchJSON(url, {
                     method: "POST",
                     headers: { "Content-Type": "application/json", "x-goog-api-key": key },
@@ -2582,7 +2638,7 @@ Return strictly valid JSON:
                   bumpKeyUsage(key);
                   localStorage.setItem(pinSchemaKey, schema);
                   const shortModel = model === "gemini-3.8-flash-tts" ? "Flash 3.8" : "Lite 3.8";
-                  const vName = schema === "v38_native" ? voiceLabel : FIXED_GEMINI_VOICE;
+                  const vName = schema === "v38_voice" ? voiceLabel : FIXED_GEMINI_VOICE;
                   return {
                     result: {
                       bytes,
@@ -2600,12 +2656,15 @@ Return strictly valid JSON:
                   }
                   if (msg.includes("HTTP 429") || msg.includes("RESOURCE_EXHAUSTED")) {
                     const retrySec = parseRetryDelaySeconds(msg);
-                    // Short RPM cooldown if Google gave <=25s retryDelay; otherwise 5-min daily-limit cooldown
                     const waitMs = (retrySec > 0 && retrySec <= 25) ? (retrySec + 1) * 1000 : 300000;
                     ttsModelCooldowns[cdKey] = Date.now() + waitMs;
                     saw429 = true;
                     if (retrySec > 0 && retrySec <= 22) minRetryWaitSec = Math.min(minRetryWaitSec, retrySec + 1);
                     break;
+                  }
+                  if (msg.includes("HTTP 404") && persona && persona.id) {
+                    delete nativeAsPersonaMap[key.slice(-8)];
+                    safeSaveJSON("abhidhan_as_personas_v440", nativeAsPersonaMap);
                   }
                 }
               }
@@ -2619,7 +2678,6 @@ Return strictly valid JSON:
         if (pass1.aborted) return null;
         if (pass1.result) return pass1.result;
 
-        // Graceful auto-retry if all models only hit a short per-minute RPM pause (<= 22s)!
         if (pass1.saw429 && pass1.minRetryWaitSec > 0 && pass1.minRetryWaitSec <= 22) {
           for (let sec = pass1.minRetryWaitSec; sec > 0; sec--) {
             if (mySeq !== audioSeq) return null;
@@ -2787,7 +2845,8 @@ Return strictly valid JSON:
       async function resolveSingleChunkAudio(chunkText, lang, audioUrl, mySeq = audioSeq) {
         const cleanChunk = String(chunkText || "").replace(/[*#\x60_~]/g, "").replace(/\s+/g, " ").trim();
         const isSingleEnWord = lang === "en" && /^[a-zA-Z'-]{2,28}$/.test(cleanChunk);
-        const cacheKey = `v420|${lang}|${audioUrl || normalizeCacheText(cleanChunk, lang)}`;
+        const cachePrefix = lang === "as" ? "v440" : "v420";
+        const cacheKey = `${cachePrefix}|${lang}|${audioUrl || normalizeCacheText(cleanChunk, lang)}`;
 
         const cached = await getPersistentAudio(cacheKey);
         if (cached) return { ...cached, engine: cached.engine + " (Cached)" };
@@ -3338,6 +3397,7 @@ Return strictly valid JSON:
               ${e.as ? `
                 <div class="icon-row">
                   <button class="c-btn sm" id="copyAsBtn" title="Copy Assamese">${SVG_ICONS.copy}</button>
+                  <button class="c-btn sm" id="speakAsSlowBtn" title="Slow Assamese (0.78x)" style="font-size:0.78rem;">🐢</button>
                   <button class="c-btn sm" id="speakAsBtn" title="Listen in Assamese">${SVG_ICONS.voiceAs}</button>
                 </div>` : ""}
             </div>
@@ -3412,6 +3472,8 @@ Return strictly valid JSON:
         document.getElementById("speakEnBtn").onclick = (ev) => playPronunciation(e.audio, e.en, "en", ev.currentTarget);
         const asBtn = document.getElementById("speakAsBtn");
         if (asBtn) asBtn.onclick = (ev) => playPronunciation("", e.as, "as", ev.currentTarget);
+        const asSlowBtn = document.getElementById("speakAsSlowBtn");
+        if (asSlowBtn) asSlowBtn.onclick = (ev) => playPronunciation("", e.as, "as", ev.currentTarget, 0.78);
         const cpAs = document.getElementById("copyAsBtn");
         if (cpAs) cpAs.onclick = () => navigator.clipboard?.writeText(e.as).then(() => toast("Assamese meaning copied"));
         const spHi = document.getElementById("speakHiBtn");
@@ -5590,6 +5652,13 @@ Return strictly valid JSON:
               <input type="checkbox" id="autoAiChk" ${autoAI ? "checked" : ""} /> Auto-run AI Deep Analysis on every lookup
             </label>
             <div class="diag-row" style="margin-top:10px;">
+              <span>Assamese Voice Persona</span>
+              <span style="display:inline-flex;align-items:center;gap:6px;">
+                <strong style="color:var(--ok);">${esc(getPrimaryAsPersonaLabel())}</strong>
+                <button class="pill" id="refreshAsPersonaBtn" style="height:24px;font-size:0.68rem;padding:0 8px;">↻</button>
+              </span>
+            </div>
+            <div class="diag-row">
               <span>API Time & Daily Quota</span>
               <strong>${getTotalDailyTtsUsed()} / ${Math.max(1, getGeminiKeys().length) * 20} used • Resets ${getMinutesUntilQuotaReset()} • 45s max</strong>
             </div>
@@ -5743,14 +5812,27 @@ Return strictly valid JSON:
             if (kb) { kb.className = "badge ok"; kb.textContent = "✓ Auto-Saved"; }
           }
         });
+        document.getElementById("refreshAsPersonaBtn").onclick = async () => {
+          const k = getGeminiKey();
+          if (!k) { toast("Add Gemini API key first"); return; }
+          haptic(8);
+          delete nativeAsPersonaMap[k.slice(-8)];
+          safeSaveJSON("abhidhan_as_personas_v440", nativeAsPersonaMap);
+          localStorage.removeItem("gemini_tts_schema_v440_as");
+          setLoading(true);
+          toast("Creating / discovering Native Assamese voice...");
+          try {
+            const p = await resolveNativeAssameseVoice(k);
+            toast(p && p.id ? `✓ Ready: ${p.source} (${p.label})` : "Ready: Flash 3.8 Pure (as-IN)");
+          } finally { setLoading(false); renderSettingsTab(); }
+        };
         document.getElementById("saveAiBtn").onclick = async () => {
           const saved = await persistGeminiKey(keyInpEl.value);
           localStorage.setItem("auto_ai", document.getElementById("autoAiChk").checked ? "true" : "false");
           Object.keys(ttsModelCooldowns).forEach((k) => delete ttsModelCooldowns[k]);
-          localStorage.removeItem("abhidhan_native_as_voice_v410");
-          localStorage.removeItem("gemini_tts_schema_v410_as");
-          localStorage.removeItem("gemini_tts_schema_v420_as");
-          nativeAsVoiceCache = null; nativeAsVoiceChecked = false;
+          localStorage.removeItem("abhidhan_as_personas_v440");
+          localStorage.removeItem("gemini_tts_schema_v440_as");
+          nativeAsPersonaMap = {};
           Object.keys(localStorage).forEach((k) => { if (k.startsWith("gemini_tts_best_")) localStorage.removeItem(k); });
           if (!saved) { toast("API key cleared"); renderSettingsTab(); return; }
           toast("Key saved! Verifying...");
@@ -6019,18 +6101,23 @@ Return strictly valid JSON:
         try {
           await hydratePersistedKey();
           audioCacheDb = await openAudioCacheDb();
-          if (localStorage.getItem("abhidhan_audio_schema") !== "v420") {
+          if (localStorage.getItem("abhidhan_audio_schema") !== "v440") {
             audioByteCache.clear();
             localStorage.removeItem("abhidhan_native_as_voice_v410");
             localStorage.removeItem("gemini_tts_schema_v410_as");
-          localStorage.removeItem("gemini_tts_schema_v420_as");
-            nativeAsVoiceCache = null; nativeAsVoiceChecked = false;
+            localStorage.removeItem("gemini_tts_schema_v420_as");
             await new Promise((res) => {
               const tx = audioCacheDb.transaction("clips", "readwrite");
-              tx.objectStore("clips").clear();
+              const store = tx.objectStore("clips");
+              store.openCursor().onsuccess = (ev) => {
+                const cur = ev.target.result;
+                if (!cur) return;
+                if (String(cur.key || "").includes("|as|") && !String(cur.key || "").startsWith("v440|")) cur.delete();
+                cur.continue();
+              };
               tx.oncomplete = () => res(); tx.onerror = () => res();
             });
-            localStorage.setItem("abhidhan_audio_schema", "v420");
+            localStorage.setItem("abhidhan_audio_schema", "v440");
           }
           cachedAudioCount = await countCachedAudio();
           updateLiveVoiceStatusUI();
