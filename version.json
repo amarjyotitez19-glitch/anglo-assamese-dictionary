@@ -1,12 +1,11 @@
 {
-  "version": "4.4.0",
+  "version": "4.5.0",
   "minApkVersion": "2.6.0",
   "releasedAt": "2026-12-30",
   "file": "app.html",
   "changelog": [
-    "Upgraded Assamese voice to Gemini 3.8 Native Voice Design (POST /v1beta/voices) + Extended Voice Library per project key: automatically creates and reuses a permanent Native Assamese speaker persona instead of forcing English-trained 'Kore' to speak Assamese",
-    "Eliminated pronunciation drift by removing regional accent text from speechMetadata.style (per Google's Dec 2026 Gemini TTS Prompting Guide) and sending pure verbatim transcripts with languageCode='as-IN'",
-    "Added Canonical Assamese Unicode Normalizer (NFC + split vowel recomposition for ো/ৌ/ড়/ঢ়/য়, contraction apostrophe fix for ল’ব/হ’ব/গ’লে, clean <short pause> between multi-word dictionary synonyms, and unclipped single-word prosody without forced trailing ।)",
-    "Added 1-tap Slow Assamese (0.78x) speaker button on Lookup cards and selectively purged only stale pre-v4.4.0 Assamese clips while preserving all Hyper-Vault storage (1,091 core words, 5,000 lookups, 3,000 clips)"
+    "FIXED CORRUPTED ASSAMESE WRITING ('শীতK◌ালৰ', 'স φ t কেঁচা'): upgraded default text AI from gemini-3.5-flash-lite to flagship gemini-3.8-flash + gemini-helium, and added an automatic Assamese Script Purity Validator that rejects & regenerates any AI output containing Latin/Greek glitches or broken dotted-circle matras",
+    "FIXED ASSAMESE FONT QUALITY: dynamically injects a real Google Fonts <link> stylesheet on OTA boot (loading Noto Serif Bengali literary book font + Noto Sans Bengali + Hind Siliguri + Noto Sans Devanagari), activates authentic Assamese OpenType locl glyphs via lang='as', and increases bottom scroll clearance above Android's nav bar",
+    "FIXED ASSAMESE VOICE PRONUNCIATION: removed the broken angle-bracket pause tag that caused TTS stuttering, removed failing v1beta/voices calls, added a RIFF WAV metadata-tail stripper + 15ms cosine fade-out to remove trailing static bursts, and selectively refreshed stale Assamese clips"
   ]
 }
