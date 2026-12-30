@@ -1,12 +1,12 @@
 {
-  "version": "4.7.0",
+  "version": "4.8.0",
   "minApkVersion": "2.6.0",
   "releasedAt": "2026-12-30",
   "file": "app.html",
   "changelog": [
-    "Removed Azure Speech, Bhashini, and Voice Design ID setup completely — 100% automatic with only your existing Gemini API key (zero extra accounts or configuration)",
-    "Built a deterministic Assamese Grapheme-to-IPA (G2P) Phonological Engine directly inside app.html (210+ hand-verified Assamese IPA entries + suffix stemmer + full Assamese sound rules: শ/ষ/স -> /x/, চ/ছ -> /s/, জ/য -> /z/, ৱ -> /w/, clusters স্ত/ষ্ট/স্ক -> /s/, ক্ষ -> /kʰ/~/kkʰ/)",
-    "Locks Bengali-confusable Assamese words into inline /IPA/ slashes (officially supported by Gemini 3.8 Flash TTS) using Google's exact camelCase speechMetadata + voiceConfig.voice REST schema, while keeping unambiguous Assamese words in native script for natural Assam cadence",
-    "Lookup cards now display authentic Assamese IPA (e.g. /ɔxɔm/, /sah/, /xɔmɔj/) instead of Bengali/Sanskrit transliteration, plus real human recordings from Assamese Wiktionary & Wikimedia Commons"
+    "Fixed v4.7.0 IPA speech regression: removed inline /IPA/ slashes from TTS input (Gemini 3.8 TTS reads text strictly verbatim; visual Assamese IPA remains cleanly displayed on Lookup cards)",
+    "Migrated Assamese TTS to Google's official Gemini 3.8 Interactions API (POST /v1beta/interactions) with native Assamese speech_metadata annotation and automatic 1-time Native Assamese Designed Voice creation (POST /v1beta/voices using verified minimal payload, valid 1 year on your existing Gemini key)",
+    "Replaced English prebuilt voice Kore (which has documented voice-drift issues) with your auto-designed Native Assamese voice ID (or Extended Voice Library Assamese voice / Zephyr fallback), with zero extra keys or settings required",
+    "Auto-purged stale v4.7.0 Assamese clips on launch while keeping all English/Hindi audio clips and full Hyper-Vault storage intact"
   ]
 }
