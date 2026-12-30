@@ -874,7 +874,7 @@
           <div class="app-emblem" id="appEmblem"><span>অ</span><i>✦</i></div>
           <div class="brand">
             <h1>অভিধান AI Pro</h1>
-            <small id="verBadge">v4.0.0 • Trilingual Fluency Pro</small>
+            <small id="verBadge">v4.0.1 • Quota-Proof Voice</small>
           </div>
         </div>
         <div class="hdr-actions">
@@ -969,7 +969,7 @@
     (function () {
       localStorage.removeItem("abhidhan_ota_boot_guard");
 
-      const APP_VERSION = "4.0.0";
+      const APP_VERSION = "4.0.1";
       const BOOT_INFO = window.__ABHIDHAN_BOOT__ || { apkVersion: APP_VERSION, defaultRepo: "__GITHUB_REPO__", source: "bundled", activeVersion: APP_VERSION };
       const EFFECTIVE_VERSION = BOOT_INFO.activeVersion || APP_VERSION;
 
@@ -1769,18 +1769,6 @@
           tx.onerror = () => reject(tx.error);
         });
         coreWordCount = await countCoreWords();
-          audioCacheDb = await openAudioCacheDb();
-          if (localStorage.getItem("abhidhan_voice_ver") !== APP_VERSION) {
-            localStorage.removeItem("gemini_tts_best_cfg");
-            Object.keys(localStorage).forEach((k) => { if (k.startsWith("gemini_tts_best_")) localStorage.removeItem(k); });
-            await new Promise((res) => {
-              const tx = audioCacheDb.transaction("clips", "readwrite");
-              tx.objectStore("clips").clear();
-              tx.oncomplete = () => res(); tx.onerror = () => res();
-            });
-            localStorage.setItem("abhidhan_voice_ver", APP_VERSION);
-          }
-          cachedAudioCount = await countCachedAudio();
         return coreWordCount;
       }
 
@@ -2095,7 +2083,7 @@ Return strictly valid JSON:
 
       function updateLiveVoiceStatusUI() {
         const cntEl = document.getElementById("liveAudioCountVal");
-        if (cntEl) cntEl.textContent = `${cachedAudioCount} / 250 clips`;
+        if (cntEl) cntEl.textContent = `${cachedAudioCount} / 500 clips`;
         const engEl = document.getElementById("liveVoiceEngineVal");
         if (engEl && lastVoiceEngineLabel) engEl.textContent = lastVoiceEngineLabel;
       }
@@ -2158,15 +2146,15 @@ Return strictly valid JSON:
             tx.onerror = () => resolve();
           });
           cachedAudioCount = await countCachedAudio();
-          if (cachedAudioCount > 250) {
+          if (cachedAudioCount > 500) {
             const tx = audioCacheDb.transaction("clips", "readwrite");
             const idx = tx.objectStore("clips").index("ts");
-            let toDrop = cachedAudioCount - 220;
+            let toDrop = cachedAudioCount - 450;
             idx.openCursor().onsuccess = (ev) => {
               const cur = ev.target.result;
               if (cur && toDrop > 0) { cur.delete(); toDrop--; cur.continue(); }
             };
-            cachedAudioCount = 220;
+            cachedAudioCount = 450;
           }
           updateLiveVoiceStatusUI();
         } catch {}
@@ -2309,7 +2297,9 @@ Return strictly valid JSON:
         } catch { return []; }
       }
 
-      // Official Dec 2026 Gemini 3.8 TTS REST engine (auto-selects winning schema & pins per language)
+      const ttsModelCooldowns = {};
+
+      // Quota-Proof Gemini Neural TTS (Flash-Lite First + Per-Model 429 Cooldown Rotation + Zero Wasted 400 Probes)
       async function fetchGeminiNeuralTts(text, lang) {
         const key = getGeminiKey();
         if (!key) { lastTtsError = "NO_KEY"; return null; }
@@ -2324,19 +2314,19 @@ Return strictly valid JSON:
         if (lang === "as") clean = fixAssameseScript(clean);
 
         lastTtsError = "";
-        const pinKey = `gemini_tts_best_v400_${lang}`;
-        const langPrimary = lang === "as" ? "as" : lang === "hi" ? "hi" : "en-IN";
-        const langAlt = lang === "as" ? "as-IN" : lang === "hi" ? "hi-IN" : "en-US";
+        const pinKey = `gemini_tts_best_v401_${lang}`;
+        const langPrebuilt = lang === "as" ? "as-IN" : lang === "hi" ? "hi-IN" : "en-US";
+        const langVoice = lang === "as" ? "as" : lang === "hi" ? "hi" : "en-IN";
 
-        // Official Gemini 3.8 schema (voiceConfig.voice + clean languageCode) FIRST, then prebuiltVoiceConfig fallback
+        // Prioritized by highest Free Tier daily quota first (Flash-Lite ~500 RPD -> Flash ~20 RPD)
+        // and proven prebuiltVoiceConfig schema first so zero 400 requests waste RPM!
         const allSpecs = [
-          { model: "gemini-3.8-flash-tts", mode: "voice", lc: langPrimary },
-          { model: "gemini-3.8-flash-tts", mode: "voice", lc: "" },
-          { model: "gemini-3.8-flash-tts", mode: "prebuilt", lc: langAlt },
-          { model: "gemini-3.8-flash-tts", mode: "prebuilt", lc: "" },
-          { model: "gemini-3.8-flash-lite-tts", mode: "voice", lc: langPrimary },
-          { model: "gemini-3.8-flash-lite-tts", mode: "prebuilt", lc: "" },
-          { model: "gemini-2.5-flash-preview-tts", mode: "prebuilt", lc: langAlt },
+          { model: "gemini-3.8-flash-lite-tts", mode: "prebuilt", lc: langPrebuilt },
+          { model: "gemini-3.8-flash-lite-tts", mode: "voice", lc: langVoice },
+          { model: "gemini-2.5-flash-lite-preview-tts", mode: "prebuilt", lc: langPrebuilt },
+          { model: "gemini-3.8-flash-tts", mode: "prebuilt", lc: langPrebuilt },
+          { model: "gemini-3.8-flash-tts", mode: "voice", lc: langVoice },
+          { model: "gemini-2.5-flash-preview-tts", mode: "prebuilt", lc: langPrebuilt },
           { model: "gemini-2.5-flash-preview-tts", mode: "prebuilt", lc: "" }
         ];
 
@@ -2365,7 +2355,7 @@ Return strictly valid JSON:
             method: "POST",
             headers: { "Content-Type": "application/json", "x-goog-api-key": key },
             body: JSON.stringify(body)
-          }, 22000);
+          }, 20000);
 
           const parts = data?.candidates?.[0]?.content?.parts || [];
           const audioPart = parts.find((p) => p?.inlineData?.data);
@@ -2382,8 +2372,14 @@ Return strictly valid JSON:
           return { bytes, mime: mime.includes("mp3") ? "audio/mpeg" : "audio/wav", engine: `Gemini ${spec.model.replace("gemini-", "")}` };
         };
 
+        const now = Date.now();
         const triedModels = new Set();
+        const deadModels = new Set();
+        let saw429 = false;
+
         for (const spec of attempts) {
+          if (deadModels.has(spec.model)) continue;
+          if ((ttsModelCooldowns[spec.model] || 0) > now) { saw429 = true; continue; }
           triedModels.add(spec.model);
           try {
             return await runAttempt(spec);
@@ -2391,18 +2387,29 @@ Return strictly valid JSON:
             const msg = String(e.message || "");
             lastTtsError = msg;
             if (msg.includes("HTTP 401") || msg.includes("HTTP 403") || msg.includes("API_KEY_INVALID")) throw e;
-            if (msg.includes("HTTP 429")) throw new Error("Gemini API quota limit reached (HTTP 429). Wait 30s and retry.");
+            if (msg.includes("HTTP 429") || msg.includes("RESOURCE_EXHAUSTED")) {
+              // Put ONLY this model on 65s cooldown and automatically rotate to the next TTS model!
+              ttsModelCooldowns[spec.model] = Date.now() + 65000;
+              deadModels.add(spec.model);
+              saw429 = true;
+              continue;
+            }
+            if (msg.includes("HTTP 404")) {
+              deadModels.add(spec.model);
+            }
           }
         }
 
-        // Dynamic /v1beta/models discovery fallback if all known TTS model IDs returned 404/400
-        const discovered = await discoverGeminiTtsModels(key);
-        for (const m of discovered) {
-          if (triedModels.has(m)) continue;
-          for (const mode of ["voice", "prebuilt"]) {
-            try { return await runAttempt({ model: m, mode, lc: "" }); }
+        // Only query /v1beta/models discovery if models were missing (404), NOT if quota-limited (saves quota)
+        if (!saw429) {
+          const discovered = await discoverGeminiTtsModels(key);
+          for (const m of discovered) {
+            if (triedModels.has(m)) continue;
+            try { return await runAttempt({ model: m, mode: "prebuilt", lc: langPrebuilt }); }
             catch (e) { lastTtsError = String(e.message || ""); }
           }
+        } else {
+          lastTtsError = "QUOTA_429";
         }
         return null;
       }
@@ -2567,26 +2574,57 @@ Return strictly valid JSON:
         }
 
         const task = (async () => {
-          if (audioUrl) {
-            try {
-              const bytes = await fetchBinaryAudio(audioUrl);
-              await putPersistentAudio(cacheKey, bytes, "audio/mpeg", "Dictionary Audio");
-              return { bytes, mime: "audio/mpeg", engine: "Dictionary Audio" };
-            } catch {}
-          }
-          if (isSingleEnWord) {
-            try {
-              const fd = await fetchFreeDict(cleanChunk);
-              if (fd && fd.audio) {
-                const bytes = await fetchBinaryAudio(fd.audio);
+          // 1. ENGLISH PATH (100% Unlimited — Zero Gemini TTS Quota Used!)
+          if (lang === "en") {
+            if (audioUrl) {
+              try {
+                const bytes = await fetchBinaryAudio(audioUrl);
                 await putPersistentAudio(cacheKey, bytes, "audio/mpeg", "Dictionary Audio");
                 return { bytes, mime: "audio/mpeg", engine: "Dictionary Audio" };
-              }
-            } catch {}
+              } catch {}
+            }
+            if (isSingleEnWord) {
+              try {
+                const fd = await fetchFreeDict(cleanChunk);
+                if (fd && fd.audio) {
+                  const bytes = await fetchBinaryAudio(fd.audio);
+                  await putPersistentAudio(cacheKey, bytes, "audio/mpeg", "Dictionary Audio");
+                  return { bytes, mime: "audio/mpeg", engine: "Dictionary Audio" };
+                }
+              } catch {}
+            }
+            for (const url of buildFallbackTtsUrls("", cleanChunk, "en")) {
+              try {
+                const bytes = await fetchBinaryAudio(url);
+                await putPersistentAudio(cacheKey, bytes, "audio/mpeg", "Google EN Voice");
+                return { bytes, mime: "audio/mpeg", engine: "Google EN Voice" };
+              } catch {}
+            }
+            return null;
           }
 
-          if ((lang === "as" || lang === "hi") && cleanChunk.split(/\s+/).length <= 2) {
-            const human = await fetchWikimediaNativeAudio(cleanChunk, lang);
+          // 2. HINDI PATH (100% Unlimited — Native Human + Google Hindi Voice, Zero Gemini TTS Quota Used!)
+          if (lang === "hi") {
+            if (cleanChunk.split(/\s+/).length <= 2) {
+              const human = await fetchWikimediaNativeAudio(cleanChunk, "hi");
+              if (human) {
+                await putPersistentAudio(cacheKey, human.bytes, human.mime, human.engine);
+                return human;
+              }
+            }
+            for (const url of buildFallbackTtsUrls("", cleanChunk, "hi")) {
+              try {
+                const bytes = await fetchBinaryAudio(url);
+                await putPersistentAudio(cacheKey, bytes, "audio/mpeg", "Google HI Voice");
+                return { bytes, mime: "audio/mpeg", engine: "Google HI Voice" };
+              } catch {}
+            }
+            return null;
+          }
+
+          // 3. ASSAMESE PATH (Dedicated Quota-Protected Native Assamese Pipeline!)
+          if (cleanChunk.split(/\s+/).length <= 2) {
+            const human = await fetchWikimediaNativeAudio(cleanChunk, "as");
             if (human) {
               await putPersistentAudio(cacheKey, human.bytes, human.mime, human.engine);
               return human;
@@ -2594,29 +2632,16 @@ Return strictly valid JSON:
           }
 
           if (getGeminiKey()) {
-            for (let attempt = 0; attempt < 2; attempt++) {
-              try {
-                const gem = await fetchGeminiNeuralTts(cleanChunk, lang);
-                if (gem) {
-                  await putPersistentAudio(cacheKey, gem.bytes, gem.mime, gem.engine);
-                  return gem;
-                }
-              } catch (e) {
-                lastTtsError = String(e.message || "");
-                if (lastTtsError.includes("HTTP 401") || lastTtsError.includes("HTTP 403") || lastTtsError.includes("HTTP 429") || lastTtsError.includes("API_KEY_INVALID")) throw e;
-              }
-              if (attempt === 0) await sleepMs(350);
-            }
-          }
-
-          const urls = buildFallbackTtsUrls("", cleanChunk, lang);
-          for (const url of urls) {
             try {
-              const bytes = await fetchBinaryAudio(url);
-              const eng = `Google TTS (${lang.toUpperCase()})`;
-              await putPersistentAudio(cacheKey, bytes, "audio/mpeg", eng);
-              return { bytes, mime: "audio/mpeg", engine: eng };
-            } catch {}
+              const gem = await fetchGeminiNeuralTts(cleanChunk, "as");
+              if (gem) {
+                await putPersistentAudio(cacheKey, gem.bytes, gem.mime, gem.engine);
+                return gem;
+              }
+            } catch (e) {
+              lastTtsError = String(e.message || "");
+              if (lastTtsError.includes("HTTP 401") || lastTtsError.includes("HTTP 403") || lastTtsError.includes("API_KEY_INVALID")) throw e;
+            }
           }
           return null;
         })();
@@ -2643,7 +2668,9 @@ Return strictly valid JSON:
         const langLbl = lang === "as" ? "অসমীয়া" : lang === "hi" ? "हिन्दी" : "English";
 
         try {
-          const chunks = audioUrl ? [cleanText || "audio"] : splitSpeechChunks(cleanText, getGeminiKey() ? 620 : 155);
+          // Use 620-char single-call chunks for Assamese Gemini TTS (1 API call per passage!), 155-char for unlimited EN/HI Google TTS
+          const chunkMax = (lang === "as" && getGeminiKey()) ? 620 : 155;
+          const chunks = audioUrl ? [cleanText || "audio"] : splitSpeechChunks(cleanText, chunkMax);
           if (!chunks.length) return;
 
           setLoading(true);
@@ -2674,22 +2701,31 @@ Return strictly valid JSON:
 
           if (playedAny) return;
 
-          // NEVER falsely say "API key needed" when the user ALREADY saved a Gemini API key!
-          if (!getGeminiKey()) {
-            if (lang === "as") { toast("Add your free Gemini API key in System for Assamese voice"); return; }
-          } else {
-            toast("Voice service error: " + (lastTtsError || "Check Diagnostics in System tab"));
+          // Native Android offline TTS rescue if online voice returned nothing
+          if (window.AbhidhanNative && typeof window.AbhidhanNative.speak === "function") {
+            const nativeReady = typeof window.AbhidhanNative.hasTts === "function" ? window.AbhidhanNative.hasTts() : true;
+            if (nativeReady) {
+              const spoken = window.AbhidhanNative.speak(cleanText.slice(0, 480), lang === "hi" ? "hi-IN" : lang === "as" ? "as-IN" : "en-US", Number(rate));
+              if (spoken) {
+                lastVoiceEngineLabel = "Android Offline TTS";
+                updateLiveVoiceStatusUI();
+                return;
+              }
+            }
+          }
+
+          if (lang === "as") {
+            if (!getGeminiKey()) {
+              toast("Add your free Gemini API key in System for Assamese voice");
+            } else if (lastTtsError === "QUOTA_429" || String(lastTtsError).includes("429")) {
+              toast("Gemini free voice limit reached (resets 1:30 PM IST). Cached words still play!");
+            } else {
+              toast("Assamese voice error: " + (lastTtsError || "Check internet & retry"));
+            }
             return;
           }
 
-          if (lang !== "as" && window.AbhidhanNative && typeof window.AbhidhanNative.speak === "function") {
-            const nativeReady = typeof window.AbhidhanNative.hasTts === "function" ? window.AbhidhanNative.hasTts() : true;
-            if (nativeReady) {
-              const spoken = window.AbhidhanNative.speak(cleanText.slice(0, 480), lang === "hi" ? "hi-IN" : "en-US", Number(rate));
-              if (spoken) return;
-            }
-          }
-          speakTTS(cleanText, lang === "hi" ? "hi-IN" : lang === "as" ? "as-IN" : "en-US", rate);
+          speakTTS(cleanText, lang === "hi" ? "hi-IN" : "en-US", rate);
         } catch (err) {
           if (mySeq === audioSeq) toast("Voice error: " + (err?.message || "retry"));
         } finally {
@@ -4992,7 +5028,7 @@ Return strictly valid JSON:
             </label>
             <div class="diag-row" style="margin-top:10px;">
               <span>Saved Offline Voice Clips</span>
-              <strong id="liveAudioCountVal">${cachedAudioCount} / 250 clips</strong>
+              <strong id="liveAudioCountVal">${cachedAudioCount} / 500 clips</strong>
             </div>
             <div style="display:flex;gap:8px;margin-top:10px;">
               <button class="btn-grad" id="saveAiBtn" style="margin-top:0;">Save & Verify Key</button>
@@ -5101,7 +5137,6 @@ Return strictly valid JSON:
           ];
           if (getGeminiKey()) {
             tests.push({ name: `Gemini AI (${getGeminiModel()})`, fn: () => callGemini("Reply with only the word OK.", false) });
-            tests.push({ name: "Gemini 3.8 Assamese Voice", fn: async () => { const a = await fetchGeminiNeuralTts("নমস্কাৰ", "as"); if (!a) throw new Error(lastTtsError || "No audio returned"); } });
           }
           if (otaBase) tests.push({ name: "OTA Manifest Server", fn: () => fetchJSON(`${otaBase}/version.json?t=${Date.now()}`, {}, 8000) });
 
@@ -5144,10 +5179,9 @@ Return strictly valid JSON:
           toast("Key saved! Verifying...");
           renderSettingsTab();
           try {
-            const audio = await fetchGeminiNeuralTts("নমস্কাৰ", "as");
-            if (audio) toast("✓ Key & Assamese Voice verified!");
-            else toast("Key saved, voice issue: " + (lastTtsError || "run diagnostics"));
-          } catch (e) { toast("Key error: " + e.message); }
+            await callGemini("Reply OK.", false);
+            toast("✓ Gemini API Key verified!");
+          } catch (e) { toast("Key saved (" + e.message + ")"); }
         };
         document.getElementById("clrAudioCacheBtn").onclick = async () => {
           audioByteCache.clear();
@@ -5393,6 +5427,9 @@ Return strictly valid JSON:
       (async () => {
         try {
           await hydratePersistedKey();
+          audioCacheDb = await openAudioCacheDb();
+          cachedAudioCount = await countCachedAudio();
+          updateLiveVoiceStatusUI();
           coreDb = await openCoreDb();
           coreWordCount = await countCoreWords();
           if (coreWordCount < CORE_LEXICON_RAW.length || localStorage.getItem("abhidhan_core_ver") !== APP_VERSION) { await seedCoreLexicon(); localStorage.setItem("abhidhan_core_ver", APP_VERSION); }
