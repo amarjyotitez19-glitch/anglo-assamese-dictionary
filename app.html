@@ -821,7 +821,7 @@
           <div class="app-emblem" id="appEmblem"><span>অ</span><i>✦</i></div>
           <div class="brand">
             <h1>অভিধান AI Pro</h1>
-            <small id="verBadge">v3.5.0 • Dedicated Assamese Studio</small>
+            <small id="verBadge">v3.5.1 • Pure Voice + Smooth UI</small>
           </div>
         </div>
         <div class="hdr-actions">
@@ -915,7 +915,7 @@
     (function () {
       localStorage.removeItem("abhidhan_ota_boot_guard");
 
-      const APP_VERSION = "3.5.0";
+      const APP_VERSION = "3.5.1";
       const BOOT_INFO = window.__ABHIDHAN_BOOT__ || { apkVersion: APP_VERSION, defaultRepo: "__GITHUB_REPO__", source: "bundled", activeVersion: APP_VERSION };
       const EFFECTIVE_VERSION = BOOT_INFO.activeVersion || APP_VERSION;
 
@@ -1097,15 +1097,7 @@
       let rpLog = safeReadJSON("abhidhan_rp_log", []);
       let rpAutoSpeak = localStorage.getItem("abhidhan_rp_speak") !== "false";
       let rpBusy = false;
-      let vlabInput = "নমস্কাৰ, অসমৰ চাহ আৰু অসমীয়া ভাষা বৰ মৰমৰ।";
-      let vlabAnalysis = null;
-      let vlabBusy = false;
-      let pronOverrides = safeReadJSON("abhidhan_pron_overrides", [
-        { word: "অসম", spoken: "অসম", ipa: "ɔxɔm" },
-        { word: "চাহ", spoken: "চাহ", ipa: "sah" },
-        { word: "জোন", spoken: "জোন", ipa: "zun" },
-        { word: "খোৱা", spoken: "খোৱা", ipa: "kʰuwa" }
-      ]);
+
 
 
 
@@ -1914,7 +1906,6 @@ Return strictly valid JSON:
 
 
       let audioCtx = null;
-      let masterGain = null;
       let activeSource = null;
       let audioSeq = 0;
       const activeStopResolvers = new Set();
@@ -1937,61 +1928,17 @@ Return strictly valid JSON:
         if (audioHud) audioHud.classList.remove("show");
       }
 
+      // Exact v3.2.0 Gemini Neural TTS models & fixed clear studio voice (zero user configuration required)
       const GEMINI_TTS_MODELS = [
         "gemini-3.8-flash-tts",
         "gemini-3.8-flash-lite-tts",
         "gemini-2.5-flash-preview-tts"
       ];
-      const TTS_ENGINE_MODES = [
-        { id: "auto", label: "Auto (Dedicated First)" },
-        { id: "azure", label: "Azure Assamese" },
-        { id: "bhashini", label: "Bhashini AI4Bharat" },
-        { id: "gemini-3.8-flash-tts", label: "Gemini 3.8 Flash" },
-        { id: "gemini-3.8-flash-lite-tts", label: "Gemini 3.8 Lite" }
-      ];
-      const AZURE_AS_VOICES = [
-        { id: "as-IN-YashicaNeural", label: "Yashica (Female)" },
-        { id: "as-IN-PriyomNeural", label: "Priyom (Male)" }
-      ];
-      const AZURE_REGIONS = ["centralindia", "southindia", "eastus", "southeastasia"];
-      const BHASHINI_MODELS = [
-        { id: "bhashini/ai4b/indicf5-tts", label: "IndicF5 (Latest)" },
-        { id: "ai4bharat/indic-tts-coqui-indo_aryan-gpu--t4", label: "Indic-TTS Classic" }
-      ];
-
-      function getTtsEnginePref() {
-        const saved = localStorage.getItem("gemini_tts_engine_pref") || "auto";
-        return saved === "gemini-3.1-flash-tts-preview" ? "auto" : saved;
-      }
-      function getAzureKey() { return (localStorage.getItem("azure_tts_key") || "").trim(); }
-      function getAzureRegion() { return (localStorage.getItem("azure_tts_region") || "centralindia").trim().toLowerCase(); }
-      function getAzureAsVoice() { return localStorage.getItem("azure_as_voice") || "as-IN-YashicaNeural"; }
-      function getBhashiniKey() { return (localStorage.getItem("bhashini_tts_key") || "").trim(); }
-      function getBhashiniModel() { return localStorage.getItem("bhashini_tts_model") || "bhashini/ai4b/indicf5-tts"; }
-      function getBhashiniGender() { return localStorage.getItem("bhashini_tts_gender") || "female"; }
-      const GEMINI_VOICES = [
-        { id: "Kore", label: "Kore (Clear)" },
-        { id: "Zephyr", label: "Zephyr (Warm)" },
-        { id: "Aoede", label: "Aoede (Soft)" },
-        { id: "Puck", label: "Puck (Bright)" },
-        { id: "Fenrir", label: "Fenrir (Deep)" }
-      ];
-      const EN_ACCENTS = [
-        { id: "en-IN", label: "Indian (IN)" },
-        { id: "en-US", label: "US" },
-        { id: "en-GB", label: "British (UK)" }
-      ];
-
-      function getGeminiVoice() { return localStorage.getItem("gemini_tts_voice") || "Kore"; }
-      function getEnAccent() { return localStorage.getItem("en_voice_accent") || "en-IN"; }
-      function useGeminiForAllLangs() { return localStorage.getItem("gemini_tts_all") !== "false"; }
-      function useVoiceClarityEq() { return localStorage.getItem("voice_clarity_eq") !== "false"; }
+      const FIXED_GEMINI_VOICE = "Kore";
 
       function sleepMs(ms) { return new Promise((r) => setTimeout(r, ms)); }
 
       function updateLiveVoiceStatusUI() {
-        const engEl = document.getElementById("liveVoiceEngineVal");
-        if (engEl && lastVoiceEngineLabel) engEl.textContent = lastVoiceEngineLabel;
         const cntEl = document.getElementById("liveAudioCountVal");
         if (cntEl) cntEl.textContent = `${cachedAudioCount} / 250 clips`;
       }
@@ -2068,32 +2015,15 @@ Return strictly valid JSON:
         } catch {}
       }
 
-      function rebuildMasterAudioGraph(ctx) {
-        masterGain = ctx.createGain();
-        masterGain.gain.value = 1.0;
-        if (useVoiceClarityEq() && typeof ctx.createBiquadFilter === "function") {
-          const hpf = ctx.createBiquadFilter();
-          hpf.type = "highpass"; hpf.frequency.value = 110;
-          const shelf = ctx.createBiquadFilter();
-          shelf.type = "highshelf"; shelf.frequency.value = 3200; shelf.gain.value = 2.8;
-          masterGain.connect(hpf); hpf.connect(shelf); shelf.connect(ctx.destination);
-        } else {
-          masterGain.connect(ctx.destination);
-        }
-      }
-
       function unlockAudioContext(forceFresh = false) {
         try {
           const AC = window.AudioContext || window.webkitAudioContext;
           if (!AC) return null;
           if (forceFresh && audioCtx) {
             try { audioCtx.close(); } catch {}
-            audioCtx = null; masterGain = null;
+            audioCtx = null;
           }
-          if (!audioCtx || audioCtx.state === "closed") {
-            audioCtx = new AC();
-            rebuildMasterAudioGraph(audioCtx);
-          }
+          if (!audioCtx || audioCtx.state === "closed") audioCtx = new AC();
           if (audioCtx.state === "suspended" || audioCtx.state === "interrupted") {
             audioCtx.resume().catch(() => {});
           }
@@ -2192,6 +2122,7 @@ Return strictly valid JSON:
         return bytes;
       }
 
+      // Single-word native human recordings (strictly filtered to Assamese As-/Q29401 or Hindi Hi-/Q1568)
       async function fetchWikimediaNativeAudio(word, lang) {
         const rawClean = String(word || "").trim().replace(/[.,!?;:।"'()]/g, "");
         const clean = lang === "as" ? fixAssameseScript(rawClean) : rawClean;
@@ -2200,7 +2131,6 @@ Return strictly valid JSON:
         if (lang === "hi" && !/[\u0900-\u097F]/.test(clean)) return null;
         const prefix = lang === "as" ? "As" : "Hi";
         const qid = lang === "as" ? "Q29401" : "Q1568";
-        // Strictly reject Bengali (Bn- / Q9610) recordings when searching Wikimedia Commons
         const strictTitleRx = lang === "as" ? /^File:(As-|LL-Q29401\b)/i : /^File:(Hi-|LL-Q1568\b)/i;
         try {
           const titles = `File:${prefix}-${clean}.ogg|File:${prefix}-${clean}.wav`;
@@ -2211,7 +2141,7 @@ Return strictly valid JSON:
             const audioUrl = p?.imageinfo?.[0]?.url;
             if (audioUrl) {
               const bytes = await fetchBinaryAudio(audioUrl);
-              return { bytes, mime: audioUrl.endsWith(".wav") ? "audio/wav" : "audio/ogg", engine: `Human Native ${lang.toUpperCase()} (Wikimedia)` };
+              return { bytes, mime: audioUrl.endsWith(".wav") ? "audio/wav" : "audio/ogg", engine: `Human Native ${lang.toUpperCase()}` };
             }
           }
           const srUrl = `https://commons.wikimedia.org/w/api.php?action=query&list=search&srnamespace=6&srlimit=5&srsearch=${encodeURIComponent(`"LL-${qid}" "${clean}"`)}&format=json&origin=*`;
@@ -2223,287 +2153,131 @@ Return strictly valid JSON:
             const audioUrl = infoPage?.imageinfo?.[0]?.url;
             if (audioUrl) {
               const bytes = await fetchBinaryAudio(audioUrl);
-              return { bytes, mime: audioUrl.endsWith(".wav") ? "audio/wav" : "audio/ogg", engine: `Human Native ${lang.toUpperCase()} (Lingua Libre)` };
+              return { bytes, mime: audioUrl.endsWith(".wav") ? "audio/wav" : "audio/ogg", engine: `Human Native ${lang.toUpperCase()}` };
             }
           }
         } catch {}
         return null;
       }
 
-      // --- Assamese Numeral Speller (prevents TTS engines from skipping or misreading Assamese digits ০-৯!) ---
-      const AS_NUM_WORDS = {
-        0:"শূন্য",1:"এক",2:"দুই",3:"তিনি",4:"চাৰি",5:"পাঁচ",6:"ছয়",7:"সাত",8:"আঠ",9:"ন",
-        10:"দহ",11:"এঘাৰ",12:"বাৰ",13:"তেৰ",14:"চৈধ্য",15:"পোন্ধৰ",16:"ষোল্ল",17:"সতৰ",18:"অঠৰ",19:"ঊনৈছ",
-        20:"বিছ",21:"একৈছ",22:"বাইছ",23:"তেইছ",24:"চব্বিছ",25:"পঁচিছ",30:"ত্ৰিশ",40:"চল্লিশ",50:"পঞ্চাশ",
-        60:"ষাঠি",70:"সত্তৰ",80:"আশী",90:"নব্বৈ",100:"এশ"
-      };
-      function spellAssameseNumerals(text) {
-        const asToEn = (s) => s.replace(/[\u09E6-\u09EF]/g, (ch) => String(ch.charCodeAt(0) - 0x09E6));
-        return String(text || "").replace(/[\u09E6-\u09EF0-9]+/g, (tok) => {
-          const ascii = asToEn(tok);
-          const n = Number(ascii);
-          if (Number.isInteger(n) && AS_NUM_WORDS[n]) return AS_NUM_WORDS[n];
-          if (ascii.length <= 4 && /^\d+$/.test(ascii)) {
-            return ascii.split("").map((d) => AS_NUM_WORDS[Number(d)] || d).join(" ");
+      // EXACT v3.2.0 Gemini Neural TTS call — clean verbatim text, zero prompt overrides, works for AS / EN / HI!
+      async function fetchGeminiNeuralTts(text, lang) {
+        const key = getGeminiKey();
+        if (!key) return null;
+        let clean = String(text || "")
+          .replace(/[*#\x60_~]/g, "")
+          .replace(/\/[^/\s]{1,28}\//g, "")
+          .replace(/\s+/g, " ")
+          .trim()
+          .slice(0, 650);
+        if (!clean) return null;
+        if (lang === "as") clean = fixAssameseScript(clean);
+
+        const langCode = lang === "as" ? "as-IN" : lang === "hi" ? "hi-IN" : "en-US";
+
+        for (const model of GEMINI_TTS_MODELS) {
+          for (const includeLangCode of [true, false]) {
+            try {
+              const speechConfig = { voiceConfig: { prebuiltVoiceConfig: { voiceName: FIXED_GEMINI_VOICE } } };
+              if (includeLangCode) speechConfig.languageCode = langCode;
+              const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+              const body = {
+                contents: [{ role: "user", parts: [{ text: clean }] }],
+                generationConfig: { responseModalities: ["AUDIO"], speechConfig }
+              };
+              const data = await fetchJSON(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }, 22000);
+              const parts = data?.candidates?.[0]?.content?.parts || [];
+              const audioPart = parts.find((p) => p?.inlineData?.data);
+              if (!audioPart) continue;
+              const mime = String(audioPart.inlineData.mimeType || "audio/wav");
+              let bytes = base64ToUint8(audioPart.inlineData.data);
+              if (!bytes || bytes.length < 200) continue;
+              if (!mime.includes("mpeg") && !mime.includes("mp3") && !mime.includes("ogg")) {
+                const rateMatch = mime.match(/rate=(\d+)/i);
+                const sr = rateMatch ? Number(rateMatch[1]) : 24000;
+                bytes = wrapPcmAsWav(bytes, sr, 1, 16);
+              }
+              return { bytes, mime: mime.includes("mp3") ? "audio/mpeg" : "audio/wav", engine: `Gemini Native (${model.replace("gemini-", "")})` };
+            } catch (e) {
+              const msg = String(e.message || "");
+              if (msg.includes("HTTP 401") || msg.includes("HTTP 403") || msg.includes("API_KEY_INVALID")) throw e;
+              if (!msg.includes("HTTP 400") && includeLangCode) break;
+            }
           }
-          return tok;
+        }
+        return null;
+      }
+
+      // NON-STALLING PRIMARY PLAYER: Android Native MediaPlayer via HTML <audio> Blob URL
+      // Monitors active `currentTime` every 450ms — if playback ever freezes mid-clip, fails fast to WebAudio rescue!
+      function playBytesWithHtmlAudio(bytes, mime, mySeq, rate) {
+        if (mySeq !== audioSeq) return Promise.resolve(true);
+        const blob = new Blob([bytes], { type: mime || "audio/wav" });
+        const blobUrl = URL.createObjectURL(blob);
+        return new Promise((resolve, reject) => {
+          let settled = false;
+          let ceilingTimer = null;
+          let watchTimer = null;
+          let lastPos = -1;
+          let frozenTicks = 0;
+
+          const a = new Audio();
+          a.preload = "auto";
+          a.src = blobUrl;
+          const effectiveRate = rate > 0.3 ? rate : 1.0;
+          a.playbackRate = effectiveRate;
+          activeAudio = a;
+
+          const finish = (ok, err = null) => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(ceilingTimer);
+            clearInterval(watchTimer);
+            activeStopResolvers.delete(onAbort);
+            try { a.pause(); a.removeAttribute("src"); a.load(); } catch {}
+            URL.revokeObjectURL(blobUrl);
+            if (activeAudio === a) activeAudio = null;
+            if (ok) resolve(true); else reject(err || new Error("HTML Audio error"));
+          };
+          const onAbort = () => finish(true);
+          activeStopResolvers.add(onAbort);
+
+          a.onloadedmetadata = () => {
+            if (Number.isFinite(a.duration) && a.duration > 0) {
+              clearTimeout(ceilingTimer);
+              ceilingTimer = setTimeout(() => finish(true), Math.ceil((a.duration / effectiveRate) * 1000) + 2200);
+            }
+          };
+          a.onended = () => finish(true);
+          a.onerror = () => finish(false, new Error("Audio decode error"));
+
+          // Active mid-clip freeze detector: if audio freezes at half-way for >1.4s, switch to WebAudio rescue!
+          watchTimer = setInterval(() => {
+            if (settled || mySeq !== audioSeq) return;
+            if (a.ended) { finish(true); return; }
+            const pos = a.currentTime || 0;
+            if (pos === lastPos) {
+              frozenTicks++;
+              if (frozenTicks >= 3) {
+                // If we already reached near the very end (>92%), treat cleanly as finished
+                if (Number.isFinite(a.duration) && a.duration > 0 && pos >= a.duration - 0.25) {
+                  finish(true);
+                } else {
+                  finish(false, new Error("HTML Audio froze mid-clip"));
+                }
+              }
+            } else {
+              lastPos = pos;
+              frozenTicks = 0;
+            }
+          }, 480);
+
+          ceilingTimer = setTimeout(() => finish(true), 45000);
+          a.play().catch((err) => finish(false, err));
         });
       }
 
-      function escapeXml(s = "") {
-        return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
-      }
-
-      function applyCustomPronunciation(text, lang, forSsml = false) {
-        let out = String(text || "");
-        if (lang !== "as" || !Array.isArray(pronOverrides) || !pronOverrides.length) {
-          return forSsml ? escapeXml(out) : out;
-        }
-        if (!forSsml) {
-          for (const rule of pronOverrides) {
-            if (rule.word && rule.spoken && rule.spoken !== rule.word) {
-              out = out.split(rule.word).join(rule.spoken);
-            }
-          }
-          return out;
-        }
-        // Build SSML with exact <phoneme alphabet="ipa" ph="..."> overrides for Azure Neural TTS!
-        let escaped = escapeXml(out);
-        for (const rule of pronOverrides) {
-          if (!rule.word) continue;
-          const ew = escapeXml(rule.word);
-          if (rule.ipa && rule.ipa.trim()) {
-            const ph = escapeXml(rule.ipa.trim().replace(/^\/|\/$/g, ""));
-            escaped = escaped.split(ew).join(`<phoneme alphabet="ipa" ph="${ph}">${ew}</phoneme>`);
-          } else if (rule.spoken && rule.spoken !== rule.word) {
-            escaped = escaped.split(ew).join(escapeXml(rule.spoken));
-          }
-        }
-        return escaped;
-      }
-
-      // --- DEDICATED ENGINE 1: Microsoft Azure Neural TTS (as-IN-YashicaNeural / as-IN-PriyomNeural) ---
-      async function fetchAzureNeuralTts(chunkText, lang, rate = 1.0) {
-        const key = getAzureKey();
-        if (!key) return null;
-        const clean = prepareTextForTts(chunkText, lang);
-        if (!clean) return null;
-
-        const region = getAzureRegion();
-        const isFemale = getAzureAsVoice().includes("Yashica");
-        let xmlLang = "as-IN", voiceName = getAzureAsVoice();
-        if (lang === "hi") {
-          xmlLang = "hi-IN";
-          voiceName = isFemale ? "hi-IN-SwaraNeural" : "hi-IN-MadhurNeural";
-        } else if (lang === "en") {
-          const acc = getEnAccent();
-          xmlLang = acc;
-          if (acc === "en-IN") voiceName = isFemale ? "en-IN-NeerjaNeural" : "en-IN-PrabhatNeural";
-          else if (acc === "en-GB") voiceName = isFemale ? "en-GB-SoniaNeural" : "en-GB-RyanNeural";
-          else voiceName = isFemale ? "en-US-JennyNeural" : "en-US-GuyNeural";
-        }
-
-        const pct = Math.round(((rate || 1.0) - 1.0) * 100);
-        const rateStr = `${pct >= 0 ? "+" : ""}${pct}%`;
-        const ssmlBody = applyCustomPronunciation(clean, lang, true);
-        const ssml = `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="${xmlLang}"><voice xml:lang="${xmlLang}" name="${voiceName}"><prosody rate="${rateStr}">${ssmlBody}</prosody></voice></speak>`;
-        const url = `https://${encodeURIComponent(region)}.tts.speech.microsoft.com/cognitiveservices/v1`;
-        const headers = {
-          "Ocp-Apim-Subscription-Key": key,
-          "Content-Type": "application/ssml+xml",
-          "X-Microsoft-OutputFormat": "audio-24khz-48kbitrate-mono-mp3",
-          "User-Agent": "AbhidhanAIPro"
-        };
-
-        const nativeHttp = getNativeHttpPlugin();
-        let bytes = null;
-        if (nativeHttp) {
-          const res = await nativeHttp.request({
-            url, method: "POST", headers, data: ssml,
-            responseType: "blob", connectTimeout: 10000, readTimeout: 12000
-          });
-          if (res.status === 401 || res.status === 403) throw new Error(`Azure HTTP ${res.status}: Check Speech Key & Region (${region})`);
-          if (res.status >= 200 && res.status < 300 && typeof res.data === "string" && res.data.length > 200) {
-            bytes = base64ToUint8(res.data);
-          }
-        } else {
-          const r = await window.fetch(url, { method: "POST", headers, body: ssml });
-          if (r.status === 401 || r.status === 403) throw new Error(`Azure HTTP ${r.status}: Check Speech Key & Region (${region})`);
-          if (r.ok) bytes = new Uint8Array(await r.arrayBuffer());
-        }
-        if (!looksLikeAudioBytes(bytes)) return null;
-        return {
-          bytes,
-          mime: "audio/mpeg",
-          engine: `Azure Dedicated (${voiceName.replace("Neural", "")})`
-        };
-      }
-
-      // --- DEDICATED ENGINE 2: Govt. of India BHASHINI / AI4Bharat IIT Madras Indic-TTS & IndicF5 ---
-      async function fetchBhashiniIndicTts(chunkText, lang) {
-        const key = getBhashiniKey();
-        if (!key) return null;
-        const clean = applyCustomPronunciation(prepareTextForTts(chunkText, lang), lang, false);
-        if (!clean) return null;
-
-        const srcLang = lang === "as" ? "as" : lang === "hi" ? "hi" : "en";
-        const gender = getBhashiniGender();
-        const prefModel = getBhashiniModel();
-        const serviceIds = srcLang === "en"
-          ? ["ai4bharat/indic-tts-coqui-misc-gpu--t4", "Bhashini/IISC/TTS"]
-          : [prefModel, prefModel.includes("indicf5") ? "ai4bharat/indic-tts-coqui-indo_aryan-gpu--t4" : "bhashini/ai4b/indicf5-tts"];
-
-        const url = "https://dhruva-api.bhashini.gov.in/services/inference/pipeline";
-        for (const serviceId of serviceIds) {
-          try {
-            const payload = {
-              pipelineTasks: [{
-                taskType: "tts",
-                config: {
-                  language: { sourceLanguage: srcLang },
-                  serviceId,
-                  gender,
-                  samplingRate: 24000
-                }
-              }],
-              inputData: { input: [{ source: clean }] }
-            };
-            const data = await fetchJSON(url, {
-              method: "POST",
-              headers: { "Content-Type": "application/json", "Authorization": key },
-              body: JSON.stringify(payload)
-            }, 15000);
-            const b64 = data?.pipelineResponse?.[0]?.audio?.[0]?.audioContent || "";
-            if (!b64 || b64.length < 200) continue;
-            let bytes = base64ToUint8(b64);
-            bytes = wrapPcmAsWav(bytes, 24000, 1, 16);
-            return {
-              bytes,
-              mime: "audio/wav",
-              engine: `Bhashini AI4Bharat (${serviceId.includes("indicf5") ? "IndicF5" : "Indic-TTS"} ${gender})`
-            };
-          } catch (e) {
-            const msg = String(e.message || "");
-            if (msg.includes("HTTP 401") || msg.includes("HTTP 403")) throw new Error(`Bhashini ${msg}: Check Inference Key`);
-          }
-        }
-        return null;
-      }
-
-      // Short, clean delivery descriptors per Google Gemini 3.8 TTS guide (ZERO raw letters or negative prompts!)
-      const TTS_STYLE_SHORT = {
-        as: "clear, natural native Assamese speaker",
-        hi: "clear, natural native Hindi speaker",
-        en: "clear, natural articulate speaker"
-      };
-
-      function prepareTextForTts(raw, lang) {
-        let s = String(raw || "")
-          .replace(/[*#\x60_~]/g, "")
-          .replace(/\/[^/\s]{1,28}\//g, "")      // strip IPA like /ɔxɔm/
-          .replace(/\([^)]*\/[^)]*\)/g, "")      // strip parenthetical IPA/phonetics
-          .replace(/[—–]+/g, ", ")               // convert em/en dashes to natural pause
-          .replace(/\s+/g, " ")
-          .trim();
-        if (lang === "as") s = spellAssameseNumerals(fixAssameseScript(s));
-        return s.slice(0, 280);
-      }
-
-      async function fetchGeminiNeuralTts(chunkText, lang) {
-        const key = getGeminiKey();
-        if (!key) return null;
-        const clean = prepareTextForTts(chunkText, lang);
-        if (!clean) return null;
-
-        const voiceName = getGeminiVoice();
-        const langCode = lang === "as" ? "as-IN" : lang === "hi" ? "hi-IN" : getEnAccent();
-        const shortStyle = TTS_STYLE_SHORT[lang] || TTS_STYLE_SHORT.en;
-        const pref = getTtsEnginePref();
-        const pinKey = `gemini_tts_best_v342_${pref}_${lang}`;
-
-        const spokenText = applyCustomPronunciation(clean, lang, false);
-        let allSpecs = [
-          { model: "gemini-3.8-flash-tts", schema: "v38_voice", incLang: true },
-          { model: "gemini-3.8-flash-tts", schema: "v38_plain", incLang: true },
-          { model: "gemini-3.8-flash-lite-tts", schema: "v38_voice", incLang: true },
-          { model: "gemini-3.8-flash-lite-tts", schema: "v38_plain", incLang: true },
-          { model: "gemini-2.5-flash-preview-tts", schema: "v25_clean", incLang: true },
-          { model: "gemini-2.5-flash-preview-tts", schema: "v25_clean", incLang: false }
-        ];
-
-        // If user pinned a specific model in System settings, try that model first
-        if (pref.startsWith("gemini-")) {
-          allSpecs = [
-            ...allSpecs.filter((s) => s.model === pref),
-            ...allSpecs.filter((s) => s.model !== pref)
-          ];
-        }
-
-        const attempts = [];
-        try {
-          const pinned = JSON.parse(localStorage.getItem(pinKey) || "null");
-          if (pinned && pinned.model && pinned.schema) attempts.push(pinned);
-        } catch {}
-        for (const sp of allSpecs) {
-          if (!attempts.some((a) => a.model === sp.model && a.schema === sp.schema && a.incLang === sp.incLang)) {
-            attempts.push(sp);
-          }
-        }
-
-        for (const spec of attempts) {
-          try {
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(spec.model)}:generateContent?key=${encodeURIComponent(key)}`;
-            let partObj;
-            let voiceConfig;
-
-            if (spec.schema === "v38_voice") {
-              partObj = { text: spokenText, speechMetadata: { style: shortStyle } };
-              voiceConfig = { voice: voiceName };
-            } else if (spec.schema === "v38_plain") {
-              partObj = { text: spokenText };
-              voiceConfig = { prebuiltVoiceConfig: { voiceName } };
-            } else {
-              // v25_clean / 3.1-preview: pure verbatim transcript only (NEVER read-aloud prompt essays!)
-              partObj = { text: spokenText };
-              voiceConfig = { prebuiltVoiceConfig: { voiceName } };
-            }
-
-            const speechConfig = { voiceConfig };
-            if (spec.incLang) speechConfig.languageCode = langCode;
-
-            const body = {
-              contents: [{ role: "user", parts: [partObj] }],
-              generationConfig: { responseModalities: ["AUDIO"], speechConfig }
-            };
-
-            const data = await fetchJSON(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }, 16000);
-            const parts = data?.candidates?.[0]?.content?.parts || [];
-            const audioPart = parts.find((p) => p?.inlineData?.data);
-            if (!audioPart) continue;
-
-            const mime = String(audioPart.inlineData.mimeType || "audio/wav");
-            let bytes = base64ToUint8(audioPart.inlineData.data);
-            if (!bytes || bytes.length < 200) continue;
-            if (!mime.includes("mpeg") && !mime.includes("mp3") && !mime.includes("ogg")) {
-              const rateMatch = mime.match(/rate=(\d+)/i);
-              const sr = rateMatch ? Number(rateMatch[1]) : 24000;
-              bytes = wrapPcmAsWav(bytes, sr, 1, 16);
-            }
-
-            localStorage.setItem(pinKey, JSON.stringify(spec));
-            return {
-              bytes,
-              mime: mime.includes("mp3") ? "audio/mpeg" : "audio/wav",
-              engine: `Gemini ${spec.model.replace("gemini-", "")} (${langCode})`
-            };
-          } catch (e) {
-            const msg = String(e.message || "");
-            if (msg.includes("HTTP 401") || msg.includes("HTTP 403") || msg.includes("API_KEY_INVALID")) throw e;
-          }
-        }
-        return null;
-      }
-
+      // NON-STALLING FALLBACK PLAYER: Web Audio API (with awaited resume, stall watchdog & duration ceiling)
       async function playBytesWithWebAudio(bytes, mySeq, rate) {
         let ctx = unlockAudioContext(false);
         if (!ctx) throw new Error("No AudioContext");
@@ -2531,8 +2305,7 @@ Return strictly valid JSON:
           const src = ctx.createBufferSource();
           src.buffer = decoded;
           src.playbackRate.value = effectiveRate;
-          if (!masterGain) rebuildMasterAudioGraph(ctx);
-          src.connect(masterGain || ctx.destination);
+          src.connect(ctx.destination);
           activeSource = src;
 
           const finish = (ok, err = null) => {
@@ -2551,63 +2324,27 @@ Return strictly valid JSON:
           const startClock = ctx.currentTime;
           try { src.start(0); } catch (e) { finish(false, e); return; }
 
-          if (expectedMs > 480) {
+          if (expectedMs > 500) {
             stallTimer = setTimeout(() => {
               if (settled || mySeq !== audioSeq) return;
               if (ctx.state !== "running" || ctx.currentTime <= startClock + 0.015) {
                 try { src.stop(); } catch {}
                 finish(false, new Error("AudioContext stalled"));
               }
-            }, 380);
+            }, 420);
           }
 
-          ceilingTimer = setTimeout(() => { try { src.stop(); } catch {} finish(true); }, expectedMs + 1600);
+          ceilingTimer = setTimeout(() => { try { src.stop(); } catch {} finish(true); }, expectedMs + 1800);
         });
       }
 
-      function playBytesWithHtmlAudio(bytes, mime, mySeq, rate) {
-        if (mySeq !== audioSeq) return Promise.resolve(true);
-        const blob = new Blob([bytes], { type: mime || "audio/wav" });
-        const blobUrl = URL.createObjectURL(blob);
-        return new Promise((resolve, reject) => {
-          let settled = false, ceilingTimer = null;
-          const a = new Audio(blobUrl);
-          const effectiveRate = rate > 0.3 ? rate : 1.0;
-          a.playbackRate = effectiveRate;
-          activeAudio = a;
-
-          const finish = (ok, err = null) => {
-            if (settled) return;
-            settled = true;
-            clearTimeout(ceilingTimer);
-            activeStopResolvers.delete(onAbort);
-            URL.revokeObjectURL(blobUrl);
-            if (activeAudio === a) activeAudio = null;
-            if (ok) resolve(true); else reject(err || new Error("HTML Audio error"));
-          };
-          const onAbort = () => { try { a.pause(); a.src = ""; } catch {} finish(true); };
-          activeStopResolvers.add(onAbort);
-
-          a.onloadedmetadata = () => {
-            if (Number.isFinite(a.duration) && a.duration > 0) {
-              clearTimeout(ceilingTimer);
-              ceilingTimer = setTimeout(() => finish(true), Math.ceil((a.duration / effectiveRate) * 1000) + 1800);
-            }
-          };
-          a.onended = () => finish(true);
-          a.onerror = () => finish(false, new Error("Audio decode error"));
-          a.onstalled = () => { setTimeout(() => { if (!settled && a.paused) finish(false, new Error("Audio stalled")); }, 3500); };
-
-          ceilingTimer = setTimeout(() => finish(true), 25000);
-          a.play().catch((err) => finish(false, err));
-        });
-      }
-
+      // Play via Hardware HTML <audio> FIRST (zero mid-clip WebAudio cutout on Android!), rescue with WebAudio if needed
       async function playAudioBuffer(bytes, mime, mySeq, rate) {
-        try { await playBytesWithWebAudio(bytes, mySeq, rate); }
-        catch {
-          if (mySeq !== audioSeq) return;
+        try {
           await playBytesWithHtmlAudio(bytes, mime, mySeq, rate);
+        } catch {
+          if (mySeq !== audioSeq) return;
+          await playBytesWithWebAudio(bytes, mySeq, rate);
         }
       }
 
@@ -2616,22 +2353,21 @@ Return strictly valid JSON:
         if (audioUrl) urls.push(audioUrl);
         const clean = String(chunk || "").replace(/[*#\x60_~]/g, "").replace(/\s+/g, " ").trim();
         if (!clean) return urls;
-        if (lang === "as") {
-          // Intentionally skip Google Translate TTS for Assamese so Bengali voice is never substituted
-          return urls;
-        } else if (lang === "hi") {
+        if (lang === "as") return urls; // Never fall back to Google Translate Bengali voice for Assamese!
+        if (lang === "hi") {
           urls.push(`https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=hi&q=${encodeURIComponent(clean)}`);
           urls.push(`https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=hi&q=${encodeURIComponent(clean)}`);
         } else {
-          const tl = getEnAccent();
-          urls.push(`https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${encodeURIComponent(tl)}&q=${encodeURIComponent(clean)}`);
+          urls.push(`https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en&q=${encodeURIComponent(clean)}`);
           urls.push(`https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=en&q=${encodeURIComponent(clean)}`);
           if (clean.split(" ").length <= 3) urls.push(`https://dict.youdao.com/dictvoice?audio=${encodeURIComponent(clean)}&type=2`);
         }
         return urls;
       }
 
-      function splitSpeechChunks(text, maxLen = 210) {
+      // Keep full passage intact up to 620 chars (just like v3.2.0!) so accent never breaks mid-sentence;
+      // only chunk very long pasted articles cleanly at sentence boundaries
+      function splitSpeechChunks(text, maxLen = 620) {
         const clean = String(text || "").replace(/[*#\x60_~]/g, "").replace(/\s+/g, " ").trim();
         if (!clean) return [];
         if (clean.length <= maxLen) return [clean];
@@ -2639,44 +2375,17 @@ Return strictly valid JSON:
         const chunks = [];
         let cur = "";
         for (const p of parts) {
-          if (p.length > maxLen) {
-            if (cur) { chunks.push(cur); cur = ""; }
-            const words = p.split(/\s+/);
-            let sub = "";
-            for (const w of words) {
-              if ((sub + " " + w).trim().length <= maxLen) sub = (sub + " " + w).trim();
-              else { if (sub) chunks.push(sub); sub = w; }
-            }
-            if (sub) cur = sub;
-          } else if ((cur + " " + p).trim().length <= maxLen) {
-            cur = (cur + " " + p).trim();
-          } else {
-            if (cur) chunks.push(cur);
-            cur = p;
-          }
+          if ((cur + " " + p).trim().length <= maxLen) cur = (cur + " " + p).trim();
+          else { if (cur) chunks.push(cur); cur = p.slice(0, maxLen); }
         }
         if (cur) chunks.push(cur);
-        return chunks.slice(0, 16);
+        return chunks.slice(0, 10);
       }
 
-      async function resolveSingleChunkAudio(chunkText, lang, audioUrl, neuralOn, engineOverride = null, rate = 1.0) {
-        const cleanChunk = prepareTextForTts(chunkText, lang);
-        const accentKey = lang === "en" ? getEnAccent() : lang;
-        const prefTag = engineOverride || getTtsEnginePref();
-        const hasAzure = Boolean(getAzureKey());
-        const hasBhashini = Boolean(getBhashiniKey());
-        const hasGemini = Boolean(getGeminiKey());
-
-        const voiceTag = prefTag === "azure" ? `az-${getAzureAsVoice()}`
-          : prefTag === "bhashini" ? `bh-${getBhashiniGender()}-${getBhashiniModel()}`
-          : (prefTag === "auto" && hasAzure) ? `az-${getAzureAsVoice()}`
-          : (prefTag === "auto" && hasBhashini) ? `bh-${getBhashiniGender()}-${getBhashiniModel()}`
-          : neuralOn ? `${getGeminiVoice()}-${prefTag}` : "std";
-
+      async function resolveSingleChunkAudio(chunkText, lang, audioUrl) {
+        const cleanChunk = String(chunkText || "").replace(/[*#\x60_~]/g, "").replace(/\s+/g, " ").trim();
         const isSingleEnWord = lang === "en" && /^[a-zA-Z'-]{2,28}$/.test(cleanChunk);
-        const preferHumanDictMp3 = !engineOverride && (Boolean(audioUrl) || (isSingleEnWord && prefTag === "auto"));
-        const ovSig = lang === "as" ? pronOverrides.length : 0;
-        const cacheKey = `v350|${accentKey}|${preferHumanDictMp3 ? "dict" : voiceTag}|${ovSig}|${audioUrl || cleanChunk.toLowerCase().slice(0, 220)}`;
+        const cacheKey = `v351|${lang}|${audioUrl || cleanChunk.toLowerCase().slice(0, 260)}`;
 
         const cached = await getPersistentAudio(cacheKey);
         if (cached) return { ...cached, engine: cached.engine + " (Cached)" };
@@ -2687,48 +2396,26 @@ Return strictly valid JSON:
         }
 
         const task = (async () => {
-          // Explicit single-engine audition mode (used by Voice Lab Compare!)
-          if (engineOverride === "wikimedia") {
-            const h = await fetchWikimediaNativeAudio(cleanChunk, lang);
-            if (h) await putPersistentAudio(cacheKey, h.bytes, h.mime, h.engine);
-            return h;
-          }
-          if (engineOverride === "azure") {
-            const az = await fetchAzureNeuralTts(cleanChunk, lang, rate);
-            if (az) await putPersistentAudio(cacheKey, az.bytes, az.mime, az.engine);
-            return az;
-          }
-          if (engineOverride === "bhashini") {
-            const bh = await fetchBhashiniIndicTts(cleanChunk, lang);
-            if (bh) await putPersistentAudio(cacheKey, bh.bytes, bh.mime, bh.engine);
-            return bh;
-          }
-          if (engineOverride === "gemini") {
-            const gm = await fetchGeminiNeuralTts(cleanChunk, lang);
-            if (gm) await putPersistentAudio(cacheKey, gm.bytes, gm.mime, gm.engine);
-            return gm;
-          }
-
-          // 0. Real Human Studio Dictionary MP3 for English single words
+          // 1. Real Human Dictionary MP3 for English single words when available
           if (audioUrl) {
             try {
               const bytes = await fetchBinaryAudio(audioUrl);
-              await putPersistentAudio(cacheKey, bytes, "audio/mpeg", "Human Dictionary MP3");
-              return { bytes, mime: "audio/mpeg", engine: "Human Dictionary MP3" };
+              await putPersistentAudio(cacheKey, bytes, "audio/mpeg", "Dictionary Audio");
+              return { bytes, mime: "audio/mpeg", engine: "Dictionary Audio" };
             } catch {}
           }
-          if (isSingleEnWord && prefTag === "auto") {
+          if (isSingleEnWord) {
             try {
               const fd = await fetchFreeDict(cleanChunk);
               if (fd && fd.audio) {
                 const bytes = await fetchBinaryAudio(fd.audio);
-                await putPersistentAudio(cacheKey, bytes, "audio/mpeg", "Human Dictionary MP3");
-                return { bytes, mime: "audio/mpeg", engine: "Human Dictionary MP3" };
+                await putPersistentAudio(cacheKey, bytes, "audio/mpeg", "Dictionary Audio");
+                return { bytes, mime: "audio/mpeg", engine: "Dictionary Audio" };
               }
             } catch {}
           }
 
-          // 1. Real Human Native Audio for single Assamese or Hindi words (Wikimedia / Lingua Libre)
+          // 2. Real Human Native Recording for single Assamese / Hindi words
           if ((lang === "as" || lang === "hi") && cleanChunk.split(/\s+/).length <= 2) {
             const human = await fetchWikimediaNativeAudio(cleanChunk, lang);
             if (human) {
@@ -2737,51 +2424,24 @@ Return strictly valid JSON:
             }
           }
 
-          // 2. DEDICATED ASSAMESE / INDIC NEURAL ENGINES PRIORITY (Zero Bengali Drift!)
-          //    Priority order based on user preference: Azure Dedicated -> Bhashini AI4Bharat -> Gemini 3.8
-          const tryAzure = async () => {
-            if (!hasAzure) return null;
-            try {
-              const az = await fetchAzureNeuralTts(cleanChunk, lang, rate);
-              if (az) { await putPersistentAudio(cacheKey, az.bytes, az.mime, az.engine); return az; }
-            } catch {}
-            return null;
-          };
-          const tryBhashini = async () => {
-            if (!hasBhashini) return null;
-            try {
-              const bh = await fetchBhashiniIndicTts(cleanChunk, lang);
-              if (bh) { await putPersistentAudio(cacheKey, bh.bytes, bh.mime, bh.engine); return bh; }
-            } catch {}
-            return null;
-          };
-          const tryGemini = async () => {
-            if (!neuralOn || !hasGemini) return null;
+          // 3. Exact v3.2.0 Gemini Neural TTS for Assamese, English & Hindi (automatic, zero settings!)
+          if (getGeminiKey()) {
             for (let attempt = 0; attempt < 2; attempt++) {
               try {
                 const gem = await fetchGeminiNeuralTts(cleanChunk, lang);
-                if (gem) { await putPersistentAudio(cacheKey, gem.bytes, gem.mime, gem.engine); return gem; }
+                if (gem) {
+                  await putPersistentAudio(cacheKey, gem.bytes, gem.mime, gem.engine);
+                  return gem;
+                }
               } catch (e) {
                 const msg = String(e.message || "");
                 if (msg.includes("HTTP 401") || msg.includes("HTTP 403") || msg.includes("API_KEY_INVALID")) throw e;
               }
-              if (attempt === 0) await sleepMs(320);
+              if (attempt === 0) await sleepMs(350);
             }
-            return null;
-          };
-
-          const chain = prefTag === "bhashini"
-            ? [tryBhashini, tryAzure, tryGemini]
-            : prefTag.startsWith("gemini-")
-            ? [tryGemini, tryAzure, tryBhashini]
-            : [tryAzure, tryBhashini, tryGemini]; // "auto" and "azure" prioritize dedicated Azure/Bhashini first!
-
-          for (const fn of chain) {
-            const out = await fn();
-            if (out) return out;
           }
 
-          // 3. Direct HTTP Stream Fallback (EN/HI only — never Bengali fallback for Assamese!)
+          // 4. Fallback HTTP Stream for EN / HI only (if user has no Gemini key yet)
           const urls = buildFallbackTtsUrls("", cleanChunk, lang);
           for (const url of urls) {
             try {
@@ -2798,7 +2458,7 @@ Return strictly valid JSON:
         try { return await task; } finally { inFlightAudio.delete(cacheKey); }
       }
 
-      async function playPronunciation(audioUrl, text, lang = "en", triggerBtn = null, rateOverride = null, engineOverride = null) {
+      async function playPronunciation(audioUrl, text, lang = "en", triggerBtn = null, rateOverride = null) {
         haptic(8);
         unlockAudioContext(false);
 
@@ -2813,32 +2473,16 @@ Return strictly valid JSON:
         const rate = rateOverride || speechRate || 1.0;
         if (triggerBtn) triggerBtn.classList.add("speaking");
 
-        const hasDedicated = Boolean(getAzureKey() || getBhashiniKey());
-        const neuralOn = (lang === "as" || useGeminiForAllLangs()) && (Boolean(getGeminiKey()) || hasDedicated);
         const langLbl = lang === "as" ? "অসমীয়া" : lang === "hi" ? "हिन्दी" : "English";
 
         try {
-          if (!engineOverride && !neuralOn && lang !== "as" && !audioUrl && window.AbhidhanNative && typeof window.AbhidhanNative.speak === "function") {
-            const nativeReady = typeof window.AbhidhanNative.hasTts === "function" ? window.AbhidhanNative.hasTts() : true;
-            if (nativeReady) {
-              const spoken = window.AbhidhanNative.speak(cleanText.slice(0, 480), lang === "hi" ? "hi-IN" : getEnAccent(), Number(rate));
-              if (spoken) {
-                lastVoiceEngineLabel = "Android Native TTS";
-                updateLiveVoiceStatusUI();
-                showAudioHud(`Speaking ${langLbl}...`);
-                setTimeout(() => { if (mySeq === audioSeq) { clearSpeakingHighlight(); hideAudioHud(); } }, Math.min(8000, Math.max(1400, cleanText.length * 65)));
-                return;
-              }
-            }
-          }
-
-          const chunks = audioUrl ? [cleanText || "audio"] : splitSpeechChunks(cleanText, neuralOn ? 210 : 155);
+          const chunks = audioUrl ? [cleanText || "audio"] : splitSpeechChunks(cleanText, getGeminiKey() ? 620 : 155);
           if (!chunks.length) return;
 
           setLoading(true);
           showAudioHud(chunks.length > 1 ? `Loading ${langLbl} (1/${chunks.length})...` : `Loading ${langLbl}...`);
 
-          let nextPromise = resolveSingleChunkAudio(chunks[0], lang, audioUrl, neuralOn, engineOverride, rate);
+          let nextPromise = resolveSingleChunkAudio(chunks[0], lang, audioUrl);
           let playedAny = false;
 
           for (let ci = 0; ci < chunks.length; ci++) {
@@ -2847,7 +2491,7 @@ Return strictly valid JSON:
             if (mySeq !== audioSeq) return;
 
             if (ci + 1 < chunks.length) {
-              nextPromise = resolveSingleChunkAudio(chunks[ci + 1], lang, "", neuralOn, engineOverride, rate);
+              nextPromise = resolveSingleChunkAudio(chunks[ci + 1], lang, "");
             }
 
             if (ci === 0) setLoading(false);
@@ -2856,27 +2500,25 @@ Return strictly valid JSON:
               lastVoiceEngineLabel = item.engine;
               updateLiveVoiceStatusUI();
               showAudioHud(chunks.length > 1 ? `Speaking ${langLbl} (${ci + 1}/${chunks.length})` : `Speaking ${langLbl}`);
-              // Azure already applied prosody rate inside SSML; play buffer at 1.0x for Azure to avoid double-speed!
-              const playRate = item.engine.startsWith("Azure Dedicated") ? 1.0 : rate;
-              await playAudioBuffer(item.bytes, item.mime, mySeq, playRate);
+              await playAudioBuffer(item.bytes, item.mime, mySeq, rate);
               playedAny = true;
             }
           }
 
           if (playedAny) return;
 
-          if (engineOverride) {
-            toast(`${engineOverride.toUpperCase()} returned no audio — check key in System`);
+          if (lang === "as" && !getGeminiKey()) {
+            toast("Add your free Gemini API key in System for Assamese voice");
             return;
           }
-          if (lang === "as" && !getAzureKey() && !getBhashiniKey() && !getGeminiKey()) {
-            toast("Add Azure, Bhashini, or Gemini key in System for Assamese voice");
-            return;
+          if (lang !== "as" && window.AbhidhanNative && typeof window.AbhidhanNative.speak === "function") {
+            const nativeReady = typeof window.AbhidhanNative.hasTts === "function" ? window.AbhidhanNative.hasTts() : true;
+            if (nativeReady) {
+              const spoken = window.AbhidhanNative.speak(cleanText.slice(0, 480), lang === "hi" ? "hi-IN" : "en-US", Number(rate));
+              if (spoken) return;
+            }
           }
-          if (audioUrl) {
-            try { const a = new Audio(audioUrl); a.playbackRate = rate; activeAudio = a; await a.play(); return; } catch {}
-          }
-          speakTTS(cleanText, lang === "hi" ? "hi-IN" : lang === "as" ? "as-IN" : getEnAccent(), rate);
+          speakTTS(cleanText, lang === "hi" ? "hi-IN" : lang === "as" ? "as-IN" : "en-US", rate);
         } catch (err) {
           if (mySeq === audioSeq) toast("Voice error: " + (err?.message || "retry"));
         } finally {
@@ -2892,7 +2534,7 @@ Return strictly valid JSON:
           u.lang = langTag; u.rate = rate || 1.0;
           window.speechSynthesis.speak(u);
         } else {
-          toast(langTag === "as-IN" ? "Add Gemini API key in System for native Assamese voice" : "Speech playback unavailable");
+          toast(langTag === "as-IN" ? "Add Gemini API key in System for Assamese voice" : "Speech playback unavailable");
         }
       }
 
@@ -3942,7 +3584,7 @@ Listen to the audio and return strictly valid JSON:
                 <button class="seg-b ${learnLang === "hi" ? "active" : ""}" data-ll="hi">हिन्दी</button>
               </div>
               <div class="folder-strip" style="margin-top:9px;">
-                ${[["grammar","Grammar"],["reading","Reading"],["speaking","Speaking"],["voicelab","Voice Lab"],["roleplay","AI Roleplay"],["script","অসমীয়া Script"],["reader","Tap Reader"]].map(([id, lbl]) => `
+                ${[["grammar","Grammar"],["reading","Reading"],["speaking","Speaking"],["roleplay","AI Roleplay"],["script","অসমীয়া Script"],["reader","Tap Reader"]].map(([id, lbl]) => `
                   <button class="folder-chip ${learnTrack === id ? "active" : ""}" data-lt="${id}">${lbl}</button>
                 `).join("")}
               </div>
@@ -4281,137 +3923,6 @@ Return strictly valid JSON:
             };
             document.getElementById("rpSendBtn").onclick = sendRp;
             document.getElementById("rpInput").addEventListener("keydown", (e) => { if (e.key === "Enter") sendRp(); });
-            return;
-          }
-
-          // --- Track 4B: Advanced Assamese Pronunciation Studio & Custom Voice Fixer ---
-          if (learnTrack === "voicelab") {
-            const hasAz = Boolean(getAzureKey());
-            const hasBh = Boolean(getBhashiniKey());
-            const hasGm = Boolean(getGeminiKey());
-
-            aBody.innerHTML = `
-              <div class="card ai-glow">
-                <div class="row-center">
-                  <span class="badge ai">✦ Assamese Voice Lab</span>
-                  <span class="badge ${hasAz || hasBh ? "ok" : "warn"}">${hasAz ? "Azure Active" : hasBh ? "Bhashini Active" : "Gemini Active"}</span>
-                </div>
-                <p style="font-size:0.82rem;color:var(--text-2);margin-top:6px;line-height:1.45;">
-                  Test and compare dedicated Assamese voice engines side-by-side, inspect exact Assamese IPA & syllable stress, and save custom pronunciation fixes.
-                </p>
-                <textarea id="vlabText" class="field" rows="3" placeholder="Type any Assamese word or sentence...">${esc(vlabInput)}</textarea>
-                <div class="sec-lbl" style="margin-top:10px;">Audition & Compare Engines Live</div>
-                <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:7px;">
-                  <button class="btn-soft" id="vlPlayAzure" style="margin-top:0;font-size:0.78rem;">${SVG_ICONS.voiceAs}<span>Azure ${hasAz ? "✓" : "(Setup)"}</span></button>
-                  <button class="btn-soft" id="vlPlayBhashini" style="margin-top:0;font-size:0.78rem;">${SVG_ICONS.voiceAs}<span>Bhashini ${hasBh ? "✓" : "(Setup)"}</span></button>
-                  <button class="btn-soft" id="vlPlayGemini" style="margin-top:0;font-size:0.78rem;">${SVG_ICONS.sparkles}<span>Gemini 3.8 ${hasGm ? "✓" : "(Setup)"}</span></button>
-                  <button class="btn-soft" id="vlPlayWiki" style="margin-top:0;font-size:0.78rem;">${SVG_ICONS.speaker}<span>Human Native (1 Word)</span></button>
-                </div>
-                <button class="btn-grad" id="vlAnalyzeBtn">${SVG_ICONS.sparkles}<span>Dissect Assamese IPA & Mouth Guide</span></button>
-              </div>
-
-              ${vlabBusy ? `<div class="card ai-glow no-anim"><div class="skel" style="width:55%"></div><div class="skel" style="width:95%;height:54px;"></div></div>` : ""}
-
-              ${vlabAnalysis && !vlabBusy ? (vlabAnalysis.error ? `<div class="card empty">Error: ${esc(vlabAnalysis.error)}</div>` : `
-                <div class="card">
-                  <span class="badge ok">Authentic Assamese Phonetic Guide</span>
-                  <div class="as-hero" style="font-size:1.25rem;margin-top:8px;">${esc(vlabAnalysis.syllables || "")}</div>
-                  ${vlabAnalysis.ipa ? `<div class="roman-line" style="font-size:0.9rem;">IPA: ${esc(vlabAnalysis.ipa)}</div>` : ""}
-                  ${(vlabAnalysis.sound_notes || []).length ? `
-                    <div class="sec-lbl">Sound Rules in This Phrase</div>
-                    <div class="box-list">
-                      ${vlabAnalysis.sound_notes.map((n) => `<div class="rule-li">${esc(n)}</div>`).join("")}
-                    </div>` : ""}
-                </div>
-              `) : ""}
-
-              <div class="card">
-                <div class="row-center">
-                  <div class="word-h" style="font-size:1.08rem;">Custom Pronunciation Fixer (${pronOverrides.length})</div>
-                  <button class="pill" id="vlSetupBtn" style="height:28px;font-size:0.71rem;padding:0 10px;">Engine Keys</button>
-                </div>
-                <p style="font-size:0.8rem;color:var(--text-2);margin-top:4px;line-height:1.45;">
-                  Fix any stubborn Assamese word or place name globally. IPA is injected directly into Azure SSML <code>&lt;phoneme&gt;</code>; Spoken Respelling guides Gemini & Bhashini.
-                </p>
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px;">
-                  <input id="ovWordInp" class="field" style="margin-top:0;" placeholder="Word (e.g. তেজপুৰ)" />
-                  <input id="ovIpaInp" class="field" style="margin-top:0;" placeholder="IPA (e.g. tezpuɹ)" />
-                </div>
-                <input id="ovSpokenInp" class="field" placeholder="Optional phonetic respelling for Gemini/Bhashini" />
-                <button class="btn-soft" id="ovAddBtn">+ Save Pronunciation Rule</button>
-
-                <div class="box-list" style="margin-top:10px;">
-                  ${pronOverrides.map((r, idx) => `
-                    <div class="box-item">
-                      <div class="row-center">
-                        <div>
-                          <strong style="color:var(--accent);font-size:1.02rem;">${esc(r.word)}</strong>
-                          ${r.ipa ? `<span class="badge" style="margin-left:6px;">/${esc(r.ipa)}/</span>` : ""}
-                          ${r.spoken && r.spoken !== r.word ? `<small>Spoken as: ${esc(r.spoken)}</small>` : ""}
-                        </div>
-                        <div class="icon-row">
-                          <button class="c-btn sm" data-ovplay="${idx}" title="Test">${SVG_ICONS.speaker}</button>
-                          <button class="c-btn sm" data-ovdel="${idx}" title="Delete">${SVG_ICONS.clear}</button>
-                        </div>
-                      </div>
-                    </div>
-                  `).join("")}
-                </div>
-              </div>
-            `;
-
-            const grabTxt = () => { vlabInput = document.getElementById("vlabText").value.trim(); return vlabInput; };
-            document.getElementById("vlSetupBtn").onclick = () => setTab("settings");
-            document.getElementById("vlPlayAzure").onclick = (ev) => {
-              if (!hasAz) { toast("Add Free Azure Speech key in System tab"); setTab("settings"); return; }
-              playPronunciation("", grabTxt(), "as", ev.currentTarget, null, "azure");
-            };
-            document.getElementById("vlPlayBhashini").onclick = (ev) => {
-              if (!hasBh) { toast("Add Free Bhashini Inference key in System tab"); setTab("settings"); return; }
-              playPronunciation("", grabTxt(), "as", ev.currentTarget, null, "bhashini");
-            };
-            document.getElementById("vlPlayGemini").onclick = (ev) => {
-              if (!hasGm) { toast("Add Free Gemini API key in System tab"); setTab("settings"); return; }
-              playPronunciation("", grabTxt(), "as", ev.currentTarget, null, "gemini");
-            };
-            document.getElementById("vlPlayWiki").onclick = (ev) => {
-              const firstW = grabTxt().split(/\s+/)[0] || "";
-              playPronunciation("", firstW, "as", ev.currentTarget, null, "wikimedia");
-            };
-
-            document.getElementById("vlAnalyzeBtn").onclick = async () => {
-              const txt = grabTxt(); if (!txt) return;
-              if (!getGeminiKey()) { toast("Add Gemini API key in System for IPA analysis"); setTab("settings"); return; }
-              vlabBusy = true; renderAITab();
-              try {
-                const p = `You are a native Assamese linguist from Assam. Break down the exact standard Assamese (Oxomiya) pronunciation of: "${txt}" (never Bengali pronunciation).
-Return strictly valid JSON:
-{"syllables": "hyphenated easy-to-read pronunciation (use x for শ/ষ/স, s for চ/ছ, z for জ/য, w for ৱ)", "ipa": "/exact IPA/", "sound_notes": ["brief note 1 highlighting key Assamese sounds in this text", "brief note 2"]}`;
-                vlabAnalysis = await callGemini(p, true);
-              } catch (e) { vlabAnalysis = { error: e.message }; }
-              finally { vlabBusy = false; renderAITab(); }
-            };
-
-            document.getElementById("ovAddBtn").onclick = () => {
-              const w = fixAssameseScript(document.getElementById("ovWordInp").value.trim());
-              const ipa = document.getElementById("ovIpaInp").value.trim().replace(/^\/|\/$/g, "");
-              const sp = fixAssameseScript(document.getElementById("ovSpokenInp").value.trim()) || w;
-              if (!w || (!ipa && sp === w)) { toast("Enter a word and either IPA or Spoken Respelling"); return; }
-              pronOverrides = [{ word: w, spoken: sp, ipa }, ...pronOverrides.filter((x) => x.word !== w)];
-              safeSaveJSON("abhidhan_pron_overrides", pronOverrides);
-              toast(`Saved rule for "${w}"`);
-              renderAITab();
-            };
-            aBody.querySelectorAll("[data-ovplay]").forEach((b) => {
-              b.onclick = (ev) => playPronunciation("", pronOverrides[Number(b.dataset.ovplay)].word, "as", ev.currentTarget);
-            });
-            aBody.querySelectorAll("[data-ovdel]").forEach((b) => {
-              b.onclick = () => {
-                pronOverrides.splice(Number(b.dataset.ovdel), 1);
-                safeSaveJSON("abhidhan_pron_overrides", pronOverrides);
-                renderAITab();
-              };
-            });
             return;
           }
 
@@ -5102,8 +4613,8 @@ Return strictly valid JSON:
           </div>
 
           <div class="card">
-            <div class="word-h" style="font-size:1.12rem;">Gemini AI Engine</div>
-            <p style="font-size:0.81rem;color:var(--text-2);margin-top:4px;">Free API key from Google AI Studio (stored locally only).</p>
+            <div class="word-h" style="font-size:1.12rem;">Gemini AI & Voice Engine</div>
+            <p style="font-size:0.81rem;color:var(--text-2);margin-top:4px;">Free API key from Google AI Studio (automatically powers AI Studio + native Assamese, English & Hindi voices).</p>
             <input id="apiKeyInp" type="password" class="field" placeholder="AIza..." value="${esc(getGeminiKey())}" />
             <div class="seg">
               <button class="seg-b ${getGeminiModel() === "gemini-3.5-flash-lite" ? "active" : ""}" data-mod="gemini-3.5-flash-lite">3.5 Flash-Lite</button>
@@ -5113,69 +4624,13 @@ Return strictly valid JSON:
             <label style="display:flex;align-items:center;gap:9px;margin-top:10px;font-size:0.83rem;font-weight:600;">
               <input type="checkbox" id="autoAiChk" ${autoAI ? "checked" : ""} /> Auto-run AI Deep Analysis on every lookup
             </label>
-            <div class="sec-lbl">Trilingual Studio Voice (EN • অসমীয়া • हिन्दी)</div>
-            <div class="folder-strip" style="margin-top:4px;">
-              ${GEMINI_VOICES.map((v) => `<button class="folder-chip ${getGeminiVoice() === v.id ? "active" : ""}" data-gvoice="${v.id}">${esc(v.label)}</button>`).join("")}
-            </div>
-            <div class="sec-lbl">Neural Voice Model (TTS Engine)</div>
-            <div class="folder-strip" style="margin-top:4px;">
-              ${TTS_ENGINE_MODES.map((m) => `<button class="folder-chip ${getTtsEnginePref() === m.id ? "active" : ""}" data-ttsm="${m.id}">${esc(m.label)}</button>`).join("")}
-            </div>
-            <div class="sec-lbl">English Accent Profile</div>
-            <div class="seg" style="margin-top:4px;">
-              ${EN_ACCENTS.map((a) => `<button class="seg-b ${getEnAccent() === a.id ? "active" : ""}" data-enacc="${a.id}">${esc(a.label)}</button>`).join("")}
-            </div>
-            <label style="display:flex;align-items:center;gap:9px;margin-top:10px;font-size:0.83rem;font-weight:600;">
-              <input type="checkbox" id="gemAllTtsChk" ${useGeminiForAllLangs() ? "checked" : ""} /> Studio Gemini Neural Voice for English, Hindi & Assamese
-            </label>
-            <label style="display:flex;align-items:center;gap:9px;margin-top:8px;font-size:0.83rem;font-weight:600;">
-              <input type="checkbox" id="clarityEqChk" ${useVoiceClarityEq() ? "checked" : ""} /> Crisp Vocal Clarity EQ (Clear Treble, Zero Bass Mud)
-            </label>
             <div class="diag-row" style="margin-top:10px;">
               <span>Saved Offline Voice Clips</span>
               <strong id="liveAudioCountVal">${cachedAudioCount} / 250 clips</strong>
             </div>
-            <div class="diag-row">
-              <span>Active Voice Engine</span>
-              <strong id="liveVoiceEngineVal" style="color:var(--ok);">${esc(lastVoiceEngineLabel || "Ready (Gemini 3.8 Neural)")}</strong>
-            </div>
             <div style="display:flex;gap:8px;margin-top:10px;">
-              <button class="btn-grad" id="saveAiBtn" style="margin-top:0;">Save AI & Voice</button>
+              <button class="btn-grad" id="saveAiBtn" style="margin-top:0;">Save AI Config</button>
               <button class="btn-soft" id="clrAudioCacheBtn" style="margin-top:0;width:auto;">Clear Audio</button>
-            </div>
-          </div>
-
-          <div class="card ai-glow">
-            <div class="row-center">
-              <span class="badge ai">Dedicated Assamese TTS Engines</span>
-              <span class="badge ${getAzureKey() || getBhashiniKey() ? "ok" : "warn"}">${getAzureKey() ? "Azure Ready" : getBhashiniKey() ? "Bhashini Ready" : "Optional Pro"}</span>
-            </div>
-            <p style="font-size:0.81rem;color:var(--text-2);margin-top:6px;line-height:1.45;">
-              For <strong>100% pure studio Assamese</strong> (zero Bengali drift), connect either Microsoft Azure's dedicated Assamese neural voices (<strong>500K chars/mo FREE</strong>) or Govt. of India's <strong>Bhashini AI4Bharat</strong> IIT-Madras voices.
-            </p>
-
-            <div class="sec-lbl">1. Microsoft Azure Speech (as-IN-YashicaNeural / PriyomNeural)</div>
-            <input id="azKeyInp" type="password" class="field" placeholder="Azure Speech Key (Free F0 tier)" value="${esc(getAzureKey())}" />
-            <div class="seg four" style="margin-top:6px;">
-              ${AZURE_REGIONS.map((rg) => `<button class="seg-b ${getAzureRegion() === rg ? "active" : ""}" data-azreg="${rg}" style="font-size:0.68rem;">${rg.replace("centralindia","C. India").replace("southindia","S. India").replace("southeastasia","SE Asia").replace("eastus","East US")}</button>`).join("")}
-            </div>
-            <div class="seg two" style="margin-top:6px;">
-              ${AZURE_AS_VOICES.map((v) => `<button class="seg-b ${getAzureAsVoice() === v.id ? "active" : ""}" data-azv="${v.id}">${esc(v.label)}</button>`).join("")}
-            </div>
-
-            <div class="sec-lbl">2. Bhashini / AI4Bharat IIT Madras (Govt. of India Indic-TTS)</div>
-            <input id="bhKeyInp" type="password" class="field" placeholder="Bhashini Dhruva Inference API Key" value="${esc(getBhashiniKey())}" />
-            <div class="seg two" style="margin-top:6px;">
-              ${BHASHINI_MODELS.map((m) => `<button class="seg-b ${getBhashiniModel() === m.id ? "active" : ""}" data-bhm="${m.id}">${esc(m.label)}</button>`).join("")}
-            </div>
-            <div class="seg two" style="margin-top:6px;">
-              <button class="seg-b ${getBhashiniGender() === "female" ? "active" : ""}" data-bhg="female">Female Voice</button>
-              <button class="seg-b ${getBhashiniGender() === "male" ? "active" : ""}" data-bhg="male">Male Voice</button>
-            </div>
-
-            <div style="display:flex;gap:8px;margin-top:11px;">
-              <button class="btn-grad" id="saveDedicatedTtsBtn" style="margin-top:0;">Save Dedicated Voices</button>
-              <button class="btn-soft" id="openVoiceLabBtn" style="margin-top:0;width:auto;">Voice Lab ↗</button>
             </div>
           </div>
 
@@ -5294,50 +4749,10 @@ Return strictly valid JSON:
         };
 
         mainView.querySelectorAll("[data-mod]").forEach((b) => { b.onclick = () => { localStorage.setItem("gemini_model", b.dataset.mod); renderSettingsTab(); }; });
-        mainView.querySelectorAll("[data-gvoice]").forEach((b) => {
-          b.onclick = () => { haptic(6); localStorage.setItem("gemini_tts_voice", b.dataset.gvoice); toast(`Studio voice: ${b.dataset.gvoice}`); renderSettingsTab(); };
-        });
-        mainView.querySelectorAll("[data-enacc]").forEach((b) => {
-          b.onclick = () => { haptic(6); localStorage.setItem("en_voice_accent", b.dataset.enacc); toast(`English accent: ${b.dataset.enacc}`); renderSettingsTab(); };
-        });
-        mainView.querySelectorAll("[data-ttsm]").forEach((b) => {
-          b.onclick = () => {
-            haptic(6);
-            localStorage.setItem("gemini_tts_engine_pref", b.dataset.ttsm);
-            Object.keys(localStorage).forEach((k) => { if (k.startsWith("gemini_tts_best_")) localStorage.removeItem(k); });
-            toast(`TTS Engine: ${b.textContent}`);
-            renderSettingsTab();
-          };
-        });
-        mainView.querySelectorAll("[data-azreg]").forEach((b) => {
-          b.onclick = () => { haptic(5); localStorage.setItem("azure_tts_region", b.dataset.azreg); renderSettingsTab(); };
-        });
-        mainView.querySelectorAll("[data-azv]").forEach((b) => {
-          b.onclick = () => { haptic(5); localStorage.setItem("azure_as_voice", b.dataset.azv); renderSettingsTab(); };
-        });
-        mainView.querySelectorAll("[data-bhm]").forEach((b) => {
-          b.onclick = () => { haptic(5); localStorage.setItem("bhashini_tts_model", b.dataset.bhm); renderSettingsTab(); };
-        });
-        mainView.querySelectorAll("[data-bhg]").forEach((b) => {
-          b.onclick = () => { haptic(5); localStorage.setItem("bhashini_tts_gender", b.dataset.bhg); renderSettingsTab(); };
-        });
-        document.getElementById("saveDedicatedTtsBtn").onclick = () => {
-          localStorage.setItem("azure_tts_key", document.getElementById("azKeyInp").value.trim());
-          localStorage.setItem("bhashini_tts_key", document.getElementById("bhKeyInp").value.trim());
-          toast("Dedicated Assamese voice settings saved");
-          renderSettingsTab();
-        };
-        document.getElementById("openVoiceLabBtn").onclick = () => {
-          learnPillar = "academy"; learnLang = "as"; learnTrack = "voicelab"; setTab("ai");
-        };
         document.getElementById("saveAiBtn").onclick = () => {
           localStorage.setItem("gemini_api_key", document.getElementById("apiKeyInp").value.trim());
           localStorage.setItem("auto_ai", document.getElementById("autoAiChk").checked ? "true" : "false");
-          localStorage.setItem("gemini_tts_all", document.getElementById("gemAllTtsChk").checked ? "true" : "false");
-          localStorage.setItem("voice_clarity_eq", document.getElementById("clarityEqChk").checked ? "true" : "false");
-          if (audioCtx && audioCtx.state !== "closed") { try { rebuildMasterAudioGraph(audioCtx); } catch {} }
-          Object.keys(localStorage).forEach((k) => { if (k.startsWith("gemini_tts_best_")) localStorage.removeItem(k); });
-          toast("AI & Trilingual voice settings saved");
+          toast("AI configuration saved");
         };
         document.getElementById("clrAudioCacheBtn").onclick = async () => {
           audioByteCache.clear();

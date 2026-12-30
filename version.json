@@ -1,12 +1,12 @@
 {
-  "version": "3.5.0",
+  "version": "3.5.1",
   "minApkVersion": "2.6.0",
   "releasedAt": "2026-12-30",
   "file": "app.html",
   "changelog": [
-    "Integrated Dedicated Microsoft Azure Assamese Neural TTS (as-IN-YashicaNeural Female & as-IN-PriyomNeural Male) with SSML <phoneme alphabet='ipa'> support + native Indian English & Hindi Azure voices",
-    "Integrated Govt. of India BHASHINI / AI4Bharat IIT Madras Assamese TTS (IndicF5 & Indic-TTS Classic Male/Female) via Dhruva Pipeline API",
-    "Removed retired gemini-3.1-flash-tts-preview (shut down Nov 17, 2026) and added Automatic Assamese Numeral Speller (০-৯ -> spoken Assamese words)",
-    "New Advanced Assamese Voice Lab (Learn AI -> Voice Lab): side-by-side live engine comparison (Azure vs Bhashini vs Gemini 3.8 vs Human Native), AI IPA & Mouth Articulation Dissector, and Custom Word Pronunciation Fixer"
+    "Restored the exact v3.2.0 native Assamese Gemini TTS implementation (clean verbatim text + prebuiltVoiceConfig 'Kore' + as-IN/hi-IN/en-US, full sentences up to 620 chars without mid-sentence splitting) automatically active across Assamese, English & Hindi with zero settings required",
+    "Fixed the halfway voice-stalling bug permanently by switching primary playback to Android's hardware HTML <audio> MediaPlayer with an active 480ms currentTime freeze watchdog -> Web Audio API rescue, hard duration ceiling, cancelable stop resolvers, and floating Stop HUD",
+    "Removed all extra voice clutter (Azure, Bhashini, Voice Lab, TTS engine pickers, accent & EQ toggles) so accurate voice works out of the box automatically",
+    "Auto-clears old cached audio clips on first boot while preserving all v3.4.0 font fixes, 637 Offline Core words, 24 Grammar lessons, 12 Reading passages, 18 Speaking drills, AI Roleplay & Assamese Script Lab"
   ]
 }
