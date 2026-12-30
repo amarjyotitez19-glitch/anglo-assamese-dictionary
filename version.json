@@ -1,13 +1,12 @@
 {
-  "version": "3.1.0",
+  "version": "3.2.0",
   "minApkVersion": "2.6.0",
   "releasedAt": "2026-12-30",
   "file": "app.html",
   "changelog": [
-    "New Trilingual Fluency Academy (English, Assamese, Hindi): 18 built-in interactive Grammar lessons with mini-quizzes & progress tracking",
-    "Graded Interactive Reading passages + Paste-Any-Text Article Reader with Tap-to-Define floating glass bottom sheet (EN/AS/HI + audio + save)",
-    "Speaking Fluency Drills with slow/normal shadowing audio + Gemini AI Pronunciation Coach (clarity score /100 & feedback)",
-    "Full Trilingual upgrade across Lookup (shows Assamese + Hindi meanings + Devanagari search), Translator, Live Converse (EN<->AS<->HI), Phrasebook, and Hindi audio playback",
-    "Added Hands-Free Commute Audio Mode for SM-2 Flashcards + AI Script Fixer & Bilingual Email/Letter Drafter"
+    "Fixed incorrect Assamese voice pronunciation by completely removing the Bengali (tl=bn) voice fallback that mispronounced অসম, চাহ, খোৱা, and জোন",
+    "Added authentic Assamese voice pipeline: Real Human Native Assamese audio (Wikimedia Commons / Lingua Libre) + Google Gemini 3.8 Flash Neural TTS (native Assamese as-IN support) with 5 selectable studio voices",
+    "Added persistent IndexedDB offline audio cache (150 clips) for instant 0ms replay with zero repeated API calls",
+    "Added new 'শুদ্ধ অসমীয়া উচ্চাৰণ (Authentic Assamese Sounds)' phonology lesson and upgraded phonetic guides across Assamese Speaking Drills"
   ]
 }
