@@ -1,12 +1,12 @@
 {
-  "version": "3.5.1",
+  "version": "4.0.0",
   "minApkVersion": "2.6.0",
   "releasedAt": "2026-12-30",
   "file": "app.html",
   "changelog": [
-    "Restored the exact v3.2.0 native Assamese Gemini TTS implementation (clean verbatim text + prebuiltVoiceConfig 'Kore' + as-IN/hi-IN/en-US, full sentences up to 620 chars without mid-sentence splitting) automatically active across Assamese, English & Hindi with zero settings required",
-    "Fixed the halfway voice-stalling bug permanently by switching primary playback to Android's hardware HTML <audio> MediaPlayer with an active 480ms currentTime freeze watchdog -> Web Audio API rescue, hard duration ceiling, cancelable stop resolvers, and floating Stop HUD",
-    "Removed all extra voice clutter (Azure, Bhashini, Voice Lab, TTS engine pickers, accent & EQ toggles) so accurate voice works out of the box automatically",
-    "Auto-clears old cached audio clips on first boot while preserving all v3.4.0 font fixes, 637 Offline Core words, 24 Grammar lessons, 12 Reading passages, 18 Speaking drills, AI Roleplay & Assamese Script Lab"
+    "Fixed false 'API key needed' warning when key was already saved: added dual localStorage + IndexedDB key backup (AbhidhanConfig_DB), auto-save on paste, Show/Hide toggle, live key status badge, and transparent error reporting",
+    "Upgraded Trilingual Pronunciation Engine v5 to official Gemini 3.8 Flash TTS REST schema (voiceConfig.voice + languageCode 'as'/'hi'/'en-IN' + prebuiltVoiceConfig fallback + live /v1beta/models TTS auto-discovery + hardware HTML audio anti-stall player)",
+    "Added floating Now-Playing Audio Pill with live 0.78x / 1.0x / 1.15x speed switcher & Stop button",
+    "New flagship features: Daily 5-Minute Fluency Mission & XP Level system, Listening Dictation Trainer (EN/Assamese/Hindi word-by-word accuracy diff), Trilingual Sentence Builder Challenge in Vault, Interactive Word Mind-Map, 0ms Offline Core Autocomplete, and Full Profile JSON Backup/Restore"
   ]
 }
