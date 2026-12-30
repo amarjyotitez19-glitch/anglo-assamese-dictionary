@@ -1,12 +1,12 @@
 {
-  "version": "4.1.0",
+  "version": "4.2.0",
   "minApkVersion": "2.6.0",
   "releasedAt": "2026-12-30",
   "file": "app.html",
   "changelog": [
-    "ROOT CAUSE FIX 1: Hard-blocked Android offline TTS fallback for Assamese (v4.0.1/v4.0.2 accidentally called AbhidhanNative.speak for 'as-IN', which silently switched to Bengali bn-IN and converted ৰ->র and ৱ->ব whenever Gemini was rate-limited)",
-    "ROOT CAUSE FIX 2: Restored flagship gemini-3.8-flash-tts FIRST for Assamese (Google's official regional/dialect pronunciation model); flash-lite is now used only as a 429 backup",
-    "ROOT CAUSE FIX 3: Added automatic Extended Voice Library discovery (GET /v1beta/voices?language_code=as-IN) using your existing Gemini API key + official Gemini 3.8 voiceConfig.voice & speechMetadata.style schema",
-    "ROOT CAUSE FIX 4: Bumped audio cache to v410| and auto-purged all stale pre-v4.1.0 mispronounced clips on launch, added live engine badge in the Audio HUD, and stripped Latin/symbol noise before Assamese synthesis"
+    "Upgraded Assamese pronunciation with region-anchored Upper Assamese style (Guwahati & Jorhat, Assam) on Gemini 3.8 Flash TTS, automatic Assamese numeral spelling (০-৯ -> spoken Assamese words), and natural Assamese dari (।) cadence pacing",
+    "Extended API request time ceilings across the app: Gemini TTS & Text AI increased to 45s, Gemini Vision/Audio to 55s, and Wikimedia/Audio fetches to 6s–15s so mobile networks never cut off paid responses",
+    "Added Smart RPM Pacer (2.4s spacing), automatic 429 retryDelay countdown & retry for short per-minute pauses (<=22s), least-used round-robin rotation across multi-project keys, and lazy 14-day voice discovery (0 boot calls)",
+    "Doubled persistent offline audio vault to 1,000 clips with punctuation-normalized deduplication and 800-char single-call Assamese passages; fixed multi-key input box bug so 2nd/3rd keys stay intact on Save"
   ]
 }
