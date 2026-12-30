@@ -683,6 +683,78 @@
       width: 100%; max-height: 180px; object-fit: cover; border-radius: 16px;
       border: 1px solid var(--border); margin: 10px 0; display: block;
     }
+
+    /* === v3.1.0 TRILINGUAL FLUENCY ACADEMY & TAP-TO-DEFINE READER === */
+    .tap-passage {
+      font-size: 1.03rem;
+      line-height: 1.9;
+      padding: 14px;
+      border-radius: 18px;
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      margin-top: 10px;
+    }
+    .tap-w {
+      display: inline-block;
+      padding: 1px 4px;
+      margin: 1px 1px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 0.14s, color 0.14s, transform 0.12s;
+    }
+    .tap-w:active, .tap-w.picked {
+      background: var(--accent-soft);
+      color: var(--accent);
+      transform: scale(0.96);
+    }
+
+    /* Floating Glass Bottom Sheet for Tap-to-Define */
+    .sheet-backdrop {
+      position: fixed; inset: 0; z-index: 105;
+      background: rgba(5, 7, 12, 0.56);
+      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+      display: none; align-items: flex-end; justify-content: center;
+    }
+    .sheet-backdrop.open { display: flex; animation: tabFade 0.18s var(--spring) both; }
+    .bottom-sheet {
+      width: 100%; max-width: 640px;
+      background: var(--card); border-top: 1px solid var(--border);
+      border-radius: 28px 28px 0 0;
+      padding: 18px 20px calc(22px + var(--safe-bottom));
+      box-shadow: 0 -16px 42px rgba(0, 0, 0, 0.35);
+      animation: sheetUp 0.28s var(--spring) both;
+      max-height: 76vh; overflow-y: auto;
+    }
+    @keyframes sheetUp {
+      from { transform: translate3d(0, 36px, 0); opacity: 0.6; }
+      to { transform: translate3d(0, 0, 0); opacity: 1; }
+    }
+    .sheet-handle {
+      width: 40px; height: 4px; border-radius: 999px;
+      background: var(--border); margin: 0 auto 14px;
+    }
+
+    .hi-line {
+      font-size: 1.12rem; font-weight: 700; color: var(--text);
+      margin-top: 4px; line-height: 1.45;
+    }
+    .rule-li {
+      background: var(--subtle); border-radius: 13px; padding: 10px 12px;
+      font-size: 0.88rem; line-height: 1.5; border-left: 3px solid var(--accent);
+    }
+    .prog-pill-bar {
+      width: 100%; height: 7px; border-radius: 999px;
+      background: var(--subtle); overflow: hidden; margin-top: 8px;
+    }
+    .prog-pill-fill {
+      height: 100%; background: var(--ai-grad); border-radius: 999px; transition: width 0.3s var(--spring);
+    }
+    .topic-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; cursor: pointer;
+    }
+    .commute-active {
+      background: var(--ai-grad) !important; color: #fff !important; border-color: transparent !important;
+    }
   </style>
 </head>
 <body>
@@ -697,7 +769,7 @@
           <div class="app-emblem" id="appEmblem"><span>অ</span><i>✦</i></div>
           <div class="brand">
             <h1>অভিধান AI Pro</h1>
-            <small id="verBadge">v3.0.0 • Online + OTA</small>
+            <small id="verBadge">v3.1.0 • EN • অসমীয়া • हिन्दी</small>
           </div>
         </div>
         <div class="hdr-actions">
@@ -708,7 +780,7 @@
 
       <div class="search-wrap" id="searchBarArea">
         <div class="search-bar">
-          <input id="searchInput" type="search" placeholder="Search English or অসমীয়া..." autocomplete="off" />
+          <input id="searchInput" type="search" placeholder="Search English, অসমীয়া, or हिन्दी..." autocomplete="off" />
           <button class="tool-btn" id="clearBtn" title="Clear" style="display:none;"></button>
           <button class="tool-btn" id="pasteBtn" title="Paste & Lookup"></button>
           <button class="tool-btn" id="camBtn" title="Camera / Screenshot AI Scan"></button>
@@ -749,7 +821,7 @@
       <div class="dock-slider" id="dockSlider"></div>
       <button class="nav-b active" data-tab="lookup" data-idx="0"><span class="nav-ic" data-ic="search"></span><span>Lookup</span></button>
       <button class="nav-b" data-tab="translate" data-idx="1"><span class="nav-ic" data-ic="translate"></span><span>Translate</span></button>
-      <button class="nav-b" data-tab="ai" data-idx="2"><span class="nav-ic" data-ic="sparkles"></span><span>AI Studio</span></button>
+      <button class="nav-b" data-tab="ai" data-idx="2"><span class="nav-ic" data-ic="sparkles"></span><span>Learn AI</span></button>
       <button class="nav-b" data-tab="study" data-idx="3"><span class="nav-ic" data-ic="vault"></span><span>Vault</span></button>
       <button class="nav-b" data-tab="settings" data-idx="4"><span class="nav-ic" data-ic="settings"></span><span>System</span></button>
     </nav>
@@ -770,11 +842,23 @@
     </div>
   </div>
 
+
+  <div class="sheet-backdrop" id="defineSheet">
+    <div class="bottom-sheet">
+      <div class="sheet-handle"></div>
+      <div class="row-center">
+        <span class="badge ai">Instant Tap-to-Define</span>
+        <button class="c-btn sm" id="closeDefineSheet" title="Close"></button>
+      </div>
+      <div id="defineSheetBody" style="margin-top:10px;"></div>
+    </div>
+  </div>
+
   <script>
     (function () {
       localStorage.removeItem("abhidhan_ota_boot_guard");
 
-      const APP_VERSION = "3.0.0";
+      const APP_VERSION = "3.1.0";
       const BOOT_INFO = window.__ABHIDHAN_BOOT__ || { apkVersion: APP_VERSION, defaultRepo: "__GITHUB_REPO__", source: "bundled", activeVersion: APP_VERSION };
       const EFFECTIVE_VERSION = BOOT_INFO.activeVersion || APP_VERSION;
 
@@ -844,26 +928,26 @@
 
       const PHRASEBOOK = {
         daily: [
-          { en: "How are you doing today?", as: "আজি আপোনাৰ খবৰ কেনে?" },
-          { en: "Thank you very much for your help.", as: "আপোনাৰ সহায়ৰ বাবে অশেষ ধন্যবাদ।" },
-          { en: "Please wait a moment.", as: "অনুগ্ৰহ কৰি অলপ সময় ৰওক।" },
-          { en: "Nice to meet you.", as: "আপোনাক লগ পাই ভাল লাগিল।" }
+          { en: "How are you doing today?", as: "আজি আপোনাৰ খবৰ কেনে?", hi: "आज आपका क्या हाल है?" },
+          { en: "Thank you very much for your help.", as: "আপোনাৰ সহায়ৰ বাবে অশেষ ধন্যবাদ।", hi: "आपकी मदद के लिए बहुत-बहुत धन्यवाद।" },
+          { en: "Please wait a moment.", as: "অনুগ্ৰহ কৰি অলপ সময় ৰওক।", hi: "कृपया एक क्षण प्रतीक्षा कीजिए।" },
+          { en: "Nice to meet you.", as: "আপোনাক লগ পাই ভাল লাগিল।", hi: "आपसे मिलकर अच्छा लगा।" }
         ],
         health: [
-          { en: "Take this medicine twice a day after food.", as: "এই ঔষধটো ভাত খোৱাৰ পাছত দিনত দুবাৰ খাব।" },
-          { en: "Do you have fever or body ache?", as: "আপোনাৰ জ্বৰ বা গাৰ বিষ আছে নেকি?" },
-          { en: "Drink plenty of clean boiled water.", as: "পৰ্যাপ্ত পৰিমাণে পৰিষ্কাৰ উতলোৱা পানী খাওক।" },
-          { en: "Come back for a follow-up check next week.", as: "পুনৰ পৰীক্ষাৰ বাবে অহা সপ্তাহত আহিব।" }
+          { en: "Take this medicine twice a day after food.", as: "এই ঔষধটো ভাত খোৱাৰ পাছত দিনত দুবাৰ খাব।", hi: "यह दवा खाना खाने के बाद दिन में दो बार लीजिए।" },
+          { en: "Do you have fever or body ache?", as: "আপোনাৰ জ্বৰ বা গাৰ বিষ আছে নেকি?", hi: "क्या आपको बुखार या शरीर में दर्द है?" },
+          { en: "Drink plenty of clean boiled water.", as: "পৰ্যাপ্ত পৰিমাণে পৰিষ্কাৰ উতলোৱা পানী খাওক।", hi: "पर्याप्त मात्रा में साफ़ उबला हुआ पानी पिएँ।" },
+          { en: "Come back for a follow-up check next week.", as: "পুনৰ পৰীক্ষাৰ বাবে অহা সপ্তাহত আহিব।", hi: "अगले सप्ताह दोबारा जाँच के लिए आइएगा।" }
         ],
         travel: [
-          { en: "How far is the nearest station?", as: "আটাইতকৈ ওচৰৰ ষ্টেচনটো কিমান দূৰ?" },
-          { en: "Could you please guide me to this address?", as: "অনুগ্ৰহ কৰি মোক এই ঠিকনাটোলৈ বাট দেখুৱাবনে?" },
-          { en: "What is the fare to the market?", as: "বজাৰলৈ ভাড়া কিমান?" }
+          { en: "How far is the nearest station?", as: "আটাইতকৈ ওচৰৰ ষ্টেচনটো কিমান দূৰ?", hi: "सबसे नज़दीकी स्टेशन कितनी दूर है?" },
+          { en: "Could you please guide me to this address?", as: "অনুগ্ৰহ কৰি মোক এই ঠিকনাটোলৈ বাট দেখুৱাবনে?", hi: "क्या आप कृपया मुझे इस पते का रास्ता बता सकते हैं?" },
+          { en: "What is the fare to the market?", as: "বজাৰলৈ ভাড়া কিমান?", hi: "बाज़ार तक का किराया कितना है?" }
         ],
         formal: [
-          { en: "Please find the updated report attached.", as: "অনুগ্ৰহ কৰি সংলগ্ন কৰা শেহতীয়া প্ৰতিবেদনটো চাওক।" },
-          { en: "We appreciate your prompt response.", as: "আপোনাৰ ক্ষিপ্ৰ সঁহাৰিৰ বাবে আমি কৃতজ্ঞ।" },
-          { en: "Let us schedule a brief discussion tomorrow.", as: "আহক কাইলৈ এখন চমু আলোচনাৰ সময় নিৰ্ধাৰণ কৰোঁ।" }
+          { en: "Please find the updated report attached.", as: "অনুগ্ৰহ কৰি সংলগ্ন কৰা শেহতীয়া প্ৰতিবেদনটো চাওক।", hi: "कृपया संलग्न नई रिपोर्ट देखें।" },
+          { en: "We appreciate your prompt response.", as: "আপোনাৰ ক্ষিপ্ৰ সঁহাৰিৰ বাবে আমি কৃতজ্ঞ।", hi: "हम आपके त्वरित उत्तर की सराहना करते हैं।" },
+          { en: "Let us schedule a brief discussion tomorrow.", as: "আহক কাইলৈ এখন চমু আলোচনাৰ সময় নিৰ্ধাৰণ কৰোঁ।", hi: "आइए कल एक संक्षिप्त चर्चा का समय तय करते हैं।" }
         ]
       };
 
@@ -945,6 +1029,28 @@
       let coreWordCount = 0;
       let generatedCardBlob = null;
       let generatedCardTitle = "abhidhan-word-card.png";
+      const GRAMMAR_CURRICULUM = {"en": [{"id": "en_pos", "level": "Core", "title": "Parts of Speech (8 Pillars)", "summary": "Master the 8 building blocks of every English sentence with Assamese & Hindi parallels.", "rules": ["Noun (বিশেষ্য / संज्ञा): Names a person, place, thing, or idea (river, courage, Assam).", "Pronoun (সৰ্বনাম / सर्वनाम): Replaces a noun to avoid repetition (he, she, they, which).", "Verb (ক্ৰিয়া / क्रिया): Shows action or state of being (speak, learn, is, become).", "Adjective (বিশেষণ / विशेषण): Describes a noun (serene morning, bright idea).", "Adverb (ক্ৰিয়া-বিশেষণ / क्रिया-विशेषण): Modifies a verb/adjective (speak fluently, very clear).", "Preposition & Conjunction: Connect words and ideas (in, on, at, because, although)."], "examples": [{"t": "She speaks fluently in every meeting.", "as": "তাই প্ৰতিখন সভাত সলসলীয়াকৈ কথা কয়।", "hi": "वह हर बैठक में धाराप्रवाह बोलती है।"}, {"t": "A calm mind solves hard problems quickly.", "as": "শান্ত মনে কঠিন সমস্যা সোনকালে সমাধান কৰে।", "hi": "शांत मन कठिन समस्याओं को जल्दी हल करता है।"}], "quiz": {"q": "In 'She speaks fluently', what part of speech is 'fluently'?", "opts": ["Adjective", "Adverb", "Preposition", "Noun"], "ans": 1, "exp": "'Fluently' describes HOW she speaks (modifies the verb 'speaks'), so it is an Adverb."}}, {"id": "en_tenses", "level": "Essential", "title": "12 Tenses Master Matrix", "summary": "Speak effortlessly about past, present, and future without tense confusion.", "rules": ["Present Simple (V1 / V1+s): Daily habits & facts — 'I read every morning.'", "Present Continuous (am/is/are + V-ing): Happening right now — 'I am reading now.'", "Present Perfect (has/have + V3): Past action connected to now — 'I have finished my work.'", "Past Simple (V2): Completed past event with time — 'I went to Guwahati yesterday.'", "Past Continuous (was/were + V-ing): Ongoing past action — 'It was raining at 7 PM.'", "Future (will + V1 / going to): Decisions & plans — 'I will call you tomorrow.'"], "examples": [{"t": "I have lived in Assam for ten years.", "as": "মই দহ বছৰ ধৰি অসমত বাস কৰি আছোঁ।", "hi": "मैं दस साल से असम में रह रहा हूँ।"}, {"t": "She had finished the report before noon.", "as": "তাই দুপৰীয়াৰ আগতেই প্ৰতিবেদনটো শেষ কৰিছিল।", "hi": "उसने दोपहर से पहले रिपोर्ट पूरी कर ली थी।"}], "quiz": {"q": "Choose the correct sentence:", "opts": ["I am knowing him since 2020.", "I have known him since 2020.", "I know him since 2020.", "I knew him since 2020."], "ans": 1, "exp": "State verbs like 'know' do not take -ing, and 'since 2020' connects past to present -> Present Perfect ('have known')."}}, {"id": "en_articles", "level": "Core", "title": "Articles (a, an, the) & Zero Article", "summary": "Use a/an by SOUND (not spelling) and know exactly when to skip 'the'.", "rules": ["Use 'an' before VOWEL SOUNDS (an hour, an honest person, an MBA) — not just vowel letters.", "Use 'a' before CONSONANT SOUNDS (a university, a European city, a one-day trip).", "Use 'the' for specific/unique things (the Brahmaputra, the sun, the book you gave me).", "Zero Article: Do NOT use 'the' before general plurals, languages, or meals ('I speak Assamese', 'Dinner is ready')."], "examples": [{"t": "He is an honest officer at a university.", "as": "তেওঁ এখন বিশ্ববিদ্যালয়ৰ এজন সৎ বিষয়া।", "hi": "वे एक विश्वविद्यालय में एक ईमानदार अधिकारी हैं।"}, {"t": "The Brahmaputra flows through Assam.", "as": "ব্ৰহ্মপুত্ৰ অসমৰ মাজেৰে বৈ গৈছে।", "hi": "ब्रह्मपुत्र असम से होकर बहती है।"}], "quiz": {"q": "Fill in the blank: She completed ___ MBA degree in ___ hour.", "opts": ["a / a", "an / an", "a / an", "the / a"], "ans": 1, "exp": "'MBA' starts with an 'em' vowel sound and 'hour' has a silent 'h' -> both take 'an'."}}, {"id": "en_prep", "level": "Intermediate", "title": "Prepositions (in, on, at, since, for)", "summary": "Eliminate the most common preposition errors in spoken & written English.", "rules": ["AT = exact time / specific point (at 6:30 AM, at the station, at night).", "ON = days & surfaces (on Monday, on July 29, on the table).", "IN = months, years, seasons, enclosed spaces (in December, in 2026, in Assam).", "SINCE = starting point (since morning, since 2018); FOR = duration (for two hours, for five days)."], "examples": [{"t": "The train arrives at 8 AM on Monday.", "as": "ৰেলখন সোমবাৰে পুৱা ৮ বজাত আহি পাব।", "hi": "ट्रेन सोमवार को सुबह 8 बजे पहुँचेगी।"}, {"t": "He has been working here since 2022.", "as": "তেওঁ ২০২২ চনৰ পৰা ইয়াত কাম কৰি আছে।", "hi": "वे 2022 से यहाँ काम कर रहे हैं।"}], "quiz": {"q": "We have been waiting ___ three hours ___ 9 AM.", "opts": ["since / for", "for / since", "from / at", "by / since"], "ans": 1, "exp": "Use 'for' with duration (three hours) and 'since' with a starting point (9 AM)."}}, {"id": "en_voice", "level": "Intermediate", "title": "Active & Passive Voice", "summary": "Write crisp formal reports and natural everyday speech by choosing the right voice.", "rules": ["Active Focuses on DOER: Subject + Verb + Object ('The doctor prescribed the medicine.').", "Passive Focuses on ACTION/RESULT: Object + be (tense) + V3 + by Subject ('The medicine was prescribed by the doctor.').", "Present Continuous Passive: is/are + being + V3 ('The report is being prepared.').", "Use Active for direct, energetic speaking; use Passive for official notices and medical/science reports."], "examples": [{"t": "The medicine was distributed to every patient.", "as": "প্ৰতিজন ৰোগীক ঔষধ বিতৰণ কৰা হৈছিল।", "hi": "हर रोगी को दवा वितरित की गई थी।"}, {"t": "The new bridge is being built rapidly.", "as": "নতুন দলংখন দ্ৰুতগতিত নিৰ্মাণ কৰা হৈ আছে।", "hi": "नया पुल तेज़ी से बनाया जा रहा है।"}], "quiz": {"q": "Convert to Passive: 'They are checking the stock.'", "opts": ["The stock is checked.", "The stock was being checked.", "The stock is being checked.", "The stock has been checked."], "ans": 2, "exp": "Present Continuous Active ('are checking') becomes 'is/are + being + V3' ('is being checked')."}}, {"id": "en_modals", "level": "Advanced", "title": "Modals & Polite Fluency", "summary": "Sound natural and polite using could, would, should, might, and must.", "rules": ["Polite Requests: 'Could you please send the file?' or 'Would you mind waiting?' (warmer than 'Send me').", "Advice vs Obligation: 'should' = advice ('You should rest'); 'must / have to' = necessity.", "Possibility: 'may / might / could' ('It might rain this evening').", "Conditionals: Type 1 (real): 'If you practice daily, you will speak fluently.' Type 2 (imaginary): 'If I had time, I would travel.'"], "examples": [{"t": "Could you please explain this rule again?", "as": "অনুগ্ৰহ কৰি এই নিয়মটো আকৌ এবাৰ বুজাই দিবনে?", "hi": "क्या आप कृपया यह नियम फिर से समझा सकते हैं?"}, {"t": "If you practice daily, your fluency will grow.", "as": "যদি আপুনি দৈনিক অনুশীলন কৰে, আপোনাৰ সাৱলীলতা বাঢ়িব।", "hi": "यदि आप रोज़ अभ्यास करेंगे, तो आपकी धाराप्रवाहता बढ़ेगी।"}], "quiz": {"q": "Which is the most polite way to ask a colleague for help?", "opts": ["Give me that report now.", "You must help me.", "Could you please share the report when free?", "Help me fast."], "ans": 2, "exp": "'Could you please...' softens a request and sounds professional and courteous."}}], "as": [{"id": "as_pod", "level": "মূল (Core)", "title": "অসমীয়া পদ (Parts of Speech)", "summary": "অসমীয়া ব্যাকৰণৰ ৫ প্ৰকাৰৰ পদ — বিশেষ্য, বিশেষণ, সৰ্বনাম, অব্যয় আৰু ক্ৰিয়া।", "rules": ["বাক্যত ব্যৱহাৰ হোৱা অৰ্থযুক্ত প্ৰতিটো শব্দকে 'পদ' বোলে। পদ মূলতঃ ৫ প্ৰকাৰৰ।", "১. বিশেষ্য (Noun): নাম বুজোৱা পদ — যেনে: অসম, ব্ৰহ্মপুত্ৰ, কিতাপ, সততা।", "২. বিশেষণ (Adjective): গুণ, দোষ, অৱস্থা বা সংখ্যা বুজোৱা পদ — যেনে: সেউজীয়া বাগিচা, শান্ত মন।", "৩. সৰ্বনাম (Pronoun): বিশেষ্যৰ সলনি ব্যৱহাৰ হোৱা পদ — যেনে: মই, তুমি, আপুনি, তেওঁ, সিহঁত।", "৪. অব্যয় (Indeclinable): যাৰ কোনো ৰূপ সলনি নহয় — যেনে: আৰু, কিন্তু, অথবা, হে, বাঃ।", "৫. ক্ৰিয়া (Verb): কোনো কাম কৰা বা হোৱা বুজোৱা পদ — যেনে: পঢ়িছে, গৈছিল, খাব।"], "examples": [{"t": "ব্ৰহ্মপুত্ৰ এখন বিশাল নদী।", "as": "ব্ৰহ্মপুত্ৰ (বিশেষ্য), বিশাল (বিশেষণ)।", "hi": "ब्रह्मपुत्र एक विशाल नदी है।"}, {"t": "তেওঁ সদায় সঁচা কথা কয়।", "as": "তেওঁ (সৰ্বনাম), সঁচা (বিশেষণ), কয় (ক্ৰিয়া)।", "hi": "वे हमेशा सच बोलते हैं।"}], "quiz": {"q": "'সেউজীয়া চাহ বাগিচা' — ইয়াত 'সেউজীয়া' কোনবিধ পদ?", "opts": ["বিশেষ্য", "বিশেষণ", "সৰ্বনাম", "অব্যয়"], "ans": 1, "exp": "'সেউজীয়া' শব্দই বাগিচাখনৰ ৰং বা গুণ বুজাইছে, গতিকে ই বিশেষণ পদ।"}}, {"id": "as_bibhakti", "level": "অত্যাৱশ্যকীয়", "title": "বিভক্তি আৰু কাৰক (Case Endings)", "summary": "শুদ্ধ অসমীয়া বাক্য গঠনৰ বাবে সাতোটা বিভক্তিৰ সঠিক প্ৰয়োগ শিকক।", "rules": ["প্ৰথমা (-এ, -ই): কৰ্তা কাৰকত — 'ল'ৰাজনে কিতাপ পঢ়িছে।' ('নে' নহয়, '-এ' যোগ হয়)।", "দ্বিতীয়া (-ক): কৰ্ম কাৰকত — 'ৰোগীজনক ঔষধ দিয়ক।'", "তৃতীয়া (-ৰে, -এৰে, দ্বাৰা): কৰণ কাৰকত — 'কলমেৰে লিখা হৈছে।'", "চতুৰ্থী (-লৈ): নিমিত্ত বা গন্তব্য বুজাবলৈ — 'মই বজাৰলৈ যাম।'", "পঞ্চমী (-ৰ পৰা): অপাদান কাৰকত — 'গছৰ পৰা পাত সৰিছে।'", "ষষ্ঠী (-ৰ): সম্বন্ধ বুজাবলৈ — 'অসমৰ সংস্কৃতি অতি সমৃদ্ধ।'", "সপ্তমী (-ত): স্থান বা সময় বুজাবলৈ — 'পুৱাত বতাহ শীতল থাকে।'"], "examples": [{"t": "মই কাইলৈ তেজপুৰলৈ যাম।", "as": "'তেজপুৰ + লৈ' — চতুৰ্থী বিভক্তি।", "hi": "मैं कल तेज़पुर जाऊँगा।"}, {"t": "গছৰ পৰা আমটো সৰি পৰিল।", "as": "'গছ + ৰ পৰা' — পঞ্চমী বিভক্তি।", "hi": "पेड़ से आम गिर गया।"}], "quiz": {"q": "'মই বিদ্যালয়___ যাওঁ।' — খালী ঠাইত শুদ্ধ বিভক্তি কি হ'ব?", "opts": ["ৰ", "ত", "লৈ", "ক"], "ans": 2, "exp": "কোনো ঠাইলৈ যোৱা (direction/destination) বুজাবলৈ চতুৰ্থী বিভক্তি '-লৈ' ব্যৱহাৰ হয় ('বিদ্যালয়লৈ')।"}}, {"id": "as_classifiers", "level": "সাৱলীলতা (Fluency)", "title": "নিৰ্দিষ্টতা বাচক প্ৰত্যয় (Classifiers)", "summary": "অসমীয়া ভাষাৰ অনন্য সৌন্দৰ্য — -টো, -জন, -খন, -ডাল, -গছ সঠিকভাৱে ব্যৱহাৰ কৰক।", "rules": ["-জন / -জনী / -গৰাকী: মানুহৰ ক্ষেত্ৰত — এজন শিক্ষক (পুং), এগৰাকী চিকিৎসক (সন্মানীয়/উভয়)।", "-খন: বহল বা চেপেটা বস্তুৰ ক্ষেত্ৰত — কিতাপখন, নদীখন, বাগিচাখন, চহৰখন।", "-ডাল / -গছ: দীঘল বা লাহী বস্তুৰ ক্ষেত্ৰত — কলমডাল, ৰাস্তাডাল, চুলিগছ, মালাগছ।", "-টো: সৰু বস্তু, জীৱ-জন্তু বা সংখ্যাৰ ক্ষেত্ৰত — চৰাইটো, ফলটো, দিনটো।", "-যোৰ: যোৰা বস্তুৰ ক্ষেত্ৰত — জোতাযোৰ, চশমাযোৰ।"], "examples": [{"t": "কিতাপখন মেজৰ ওপৰত থৈ দিয়ক।", "as": "কিতাপৰ লগত '-খন' প্ৰত্যয় ব্যৱহাৰ হয়।", "hi": "किताब को मेज़ पर रख दीजिए।"}, {"t": "এগৰাকী ভাল শিক্ষকে সমাজ গঢ়ে।", "as": "সন্মানীয় ব্যক্তিৰ ক্ষেত্ৰত '-গৰাকী' উত্তম।", "hi": "एक अच्छे शिक्षक समाज का निर्माण करते हैं।"}], "quiz": {"q": "'নদী' শব্দৰ লগত কোনটো নিৰ্দিষ্টতা বাচক প্ৰত্যয় শুদ্ধ?", "opts": ["নদীটো", "নদীডাল", "নদীখন", "নদীজন"], "ans": 2, "exp": "বিস্তৃত বা বহল বস্তু/নদী/কিতাপ/বাগিচাৰ ক্ষেত্ৰত '-খন' ('নদীখন') ব্যৱহাৰ হয়।"}}, {"id": "as_tenses", "level": "অত্যাৱশ্যকীয়", "title": "কাল আৰু ক্ৰিয়াৰ ৰূপ (Assamese Tenses)", "summary": "মই, তুমি, আপুনি আৰু তেওঁৰ লগত বৰ্তমান, অতীত আৰু ভৱিষ্যত কালৰ শুদ্ধ ক্ৰিয়া।", "rules": ["বৰ্তমান (Present): মই কৰোঁ • তুমি কৰা • আপুনি কৰে • তেওঁ কৰে।", "ঘটমান বৰ্তমান (Continuous): মই কৰি আছোঁ • তুমি কৰি আছা • আপুনি কৰি আছে।", "অতীত (Past): মই কৰিলোঁ • তুমি কৰিলা • আপুনি কৰিলে • তেওঁ কৰিলে।", "ভৱিষ্যত (Future): মই কৰিম • তুমি কৰিবা • আপুনি কৰিব • তেওঁ কৰিব।", "সন্মানসূচক অনুজ্ঞা (Polite Request): 'আপুনি বহক', 'অনুগ্ৰহ কৰি চাওক', 'ভালদৰে থাকিব'।"], "examples": [{"t": "মই দৈনিক ইংৰাজী আৰু অসমীয়া পঢ়োঁ।", "as": "নিত্য বৰ্তমান কাল (Daily habit)।", "hi": "मैं रोज़ अंग्रेज़ी और असमिया पढ़ता हूँ।"}, {"t": "আপুনি অনুগ্ৰহ কৰি ইয়াত বহক।", "as": "সন্মানসূচক বৰ্তমান অনুজ্ঞা।", "hi": "कृपया आप यहाँ बैठिए।"}], "quiz": {"q": "'আপুনি কাইলৈ আহি___।' — ভৱিষ্যত কালৰ শুদ্ধ ৰূপ কোনটো?", "opts": ["আহিম", "আহিবা", "আহিব", "আহিলে"], "ans": 2, "exp": "'আপুনি' সৰ্বনামৰ লগত ভৱিষ্যত কালত '-ব' প্ৰত্যয় যোগ হয় ('আহিব')।"}}, {"id": "as_spelling", "level": "শুদ্ধতা (Accuracy)", "title": "শুদ্ধ অসমীয়া বানান (ৰ, ৱ, শ/ষ/স)", "summary": "অসমীয়া লিপিত ৰ আৰু ৱ-ৰ সঠিক ব্যৱহাৰ আৰু সচৰাচৰ হোৱা বানান ভুল।", "rules": ["অসমীয়া ভাষাত সদায় 'ৰ' (পেটকটা ৰ) ব্যৱহাৰ হয় — যেনে: মৰম, ঘৰ, অসমীয়া, প্ৰকৃতি।", "অন্তঃস্থ 'ৱ' (অসমীয়া ৱ) ব্যৱহাৰ হয় — যেনে: ৱেব, ধন্যবাদ নহয় কিন্তু খোৱা, যোৱা, হোৱা, সেৱা, দেৱতা।", "ক্ৰিয়াৰ পাছত 'ৱা' ৰূপ: খা → খোৱা, যা → যোৱা, হ → হোৱা, পা → পোৱা।", "চন্দ্ৰবিন্দু (ঁ) অৰ্থ সলনি কৰে: 'কৰো' নহয় 'কৰোঁ' (মই কৰোঁ), 'আছো' নহয় 'আছোঁ' (মই আছোঁ)।"], "examples": [{"t": "মই অসমীয়া ভাষা ভালপাওঁ।", "as": "'মই'ৰ ক্ৰিয়াত চন্দ্ৰবিন্দু (ঁ) অপৰিহাৰ্য।", "hi": "मुझे असमिया भाषा पसंद है।"}, {"t": "সমাজৰ সেৱা কৰাটো আমাৰ কৰ্তব্য।", "as": "'সেৱা'ত শুদ্ধ অসমীয়া 'ৱ' ব্যৱহাৰ হৈছে।", "hi": "समाज की सेवा करना हमारा कर्तव्य है।"}], "quiz": {"q": "'মই কিতাপ পঢ়ি ___।' — শুদ্ধ বানান কোনটো?", "opts": ["আছো", "আছোঁ", "আছা", "আছে"], "ans": 1, "exp": "উত্তম পুৰুষ ('মই')ৰ ক্ৰিয়াৰ শেষত চন্দ্ৰবিন্দু (ঁ) বহে — 'আছোঁ'।"}}, {"id": "as_sandhi", "level": "উচ্চতৰ (Advanced)", "title": "সন্ধি, সমাস আৰু জতুৱা ঠাঁচ", "summary": "শব্দ গঠনৰ সন্ধি-সমাস আৰু কথন শৈলী সমৃদ্ধ কৰা জতুৱা ঠাঁচ শিকক।", "rules": ["স্বৰসন্ধি: বিদ্যা + আলয় = বিদ্যালয় • সূৰ্য + উদয় = সূৰ্যোদয় • মহা + উৎসৱ = মহোৎসৱ।", "দ্বন্দ্ব সমাস: মা আৰু দেউতা = মা-দেউতা • দিন আৰু ৰাতি = দিন-ৰাতি।", "তৎপুৰুষ সমাস: চাহৰ বাগিচা = চাহ বাগিচা • দেশৰ ভক্তি = দেশভক্তি।", "জতুৱা ঠাঁচ (Idioms): 'কঁকালত টঙালি বন্ধা' (সাজু হোৱা), 'চকু চৰহা' (ঈৰ্ষাপৰায়ণ), 'আকাশ-পাতাল' (বহুত পাৰ্থক্য)।"], "examples": [{"t": "পৰীক্ষাৰ বাবে তেওঁ কঁকালত টঙালি বান্ধিছে।", "as": "অৰ্থ: সম্পূৰ্ণভাৱে সাজু হৈছে।", "hi": "परीक्षा के लिए उन्होंने कमर कस ली है।"}, {"t": "মহা + উৎসৱ = মহোৎসৱ।", "as": "আ + উ = ও (গুণ সন্ধি)।", "hi": "महा + उत्सव = महोत्सव।"}], "quiz": {"q": "'সূৰ্য + উদয়' — সন্ধি ভাঙিলে বা লগ লগালে শুদ্ধ ৰূপ কি হ'ব?", "opts": ["সূৰ্যদয়", "সূৰ্যোদয়", "সূৰ্যউদয়", "সূৰ্যাদয়"], "ans": 1, "exp": "অ + উ = ও হয়, গতিকে সূৰ্য + উদয় = সূৰ্যোদয়।"}}], "hi": [{"id": "hi_pos", "level": "मूल (Core)", "title": "शब्द भेद (Hindi Parts of Speech)", "summary": "हिन्दी वाक्य के मुख्य अंग — संज्ञा, सर्वनाम, विशेषण, क्रिया और अव्यय को उदाहरण सहित समझें।", "rules": ["संज्ञा (Noun): व्यक्ति, स्थान, वस्तु या भाव का नाम — भारत, असम, किताब, ईमानदारी।", "सर्वनाम (Pronoun): संज्ञा के स्थान पर — मैं, तुम, आप, वह, हम, वे।", "विशेषण (Adjective): संज्ञा/सर्वनाम की विशेषता — सुंदर सुबह, मीठी चाय, शांत मन।", "क्रिया (Verb): काम का होना या करना — पढ़ना, बोलना, चलना, समझना।", "अव्यय (Indeclinable): जिनका रूप नहीं बदलता — और, लेकिन, क्योंकि, धीरे-धीरे, आज।"], "examples": [{"t": "वह रोज़ सुबह शांत मन से पढ़ता है।", "as": "তেওঁ সদায় পুৱা শান্ত মনেৰে পঢ়ে।", "hi": "वह (सर्वनाम), शांत (विशेषण), पढ़ता है (क्रिया)।"}, {"t": "परिश्रम और धैर्य से सफलता मिलती है।", "as": "পৰিশ্ৰম আৰু ধৈৰ্যৰ দ্বাৰা সফলতা পোৱা যায়।", "hi": "'और' समुच्चयबोधक अव्यय है।"}], "quiz": {"q": "'ठंडा पानी पियो' — इस वाक्य में 'ठंडा' क्या है?", "opts": ["संज्ञा", "सर्वनाम", "विशेषण", "क्रिया"], "ans": 2, "exp": "'ठंडा' शब्द 'पानी' (संज्ञा) की विशेषता बताता है, इसलिए यह विशेषण है।"}}, {"id": "hi_ling", "level": "अत्यंत आवश्यक", "title": "लिंग और वचन (का / की / के नियम)", "summary": "हिन्दी बोलने में सबसे आम गलती (पुल्लिंग/स्त्रीलिंग और का-की-के) को जड़ से ठीक करें।", "rules": ["हिन्दी में दो लिंग हैं: पुल्लिंग (Masculine: घर, दिन, पानी, समय) और स्त्रीलिंग (Feminine: किताब, नदी, चाय, सुबह, भाषा)।", "का = पुल्लिंग एकवचन ('मेरा भाई', 'असम का मौसम')।", "की = स्त्रीलिंग एकवचन/बहुवचन ('मेरी किताब', 'असम की चाय', 'हिंदी की भाषा')।", "के = पुल्लिंग बहुवचन या आदरसूचक ('मेरे दोस्त', 'आपके पिताजी')।", "क्रिया भी लिंग के अनुसार बदलती है: 'लड़का जाता है' • 'लड़की जाती है' • 'वे जाते हैं'।"], "examples": [{"t": "असम की चाय पूरी दुनिया में प्रसिद्ध है।", "as": "অসমৰ চাহ সমগ্ৰ বিশ্বতে বিখ্যাত।", "hi": "'चाय' स्त्रीलिंग है, इसलिए 'की' लगा।"}, {"t": "मेरी किताब मेज़ पर रखी है।", "as": "মোৰ কিতাপখন মেজৰ ওপৰত থোৱা আছে।", "hi": "'किताब' स्त्रीलिंग है -> मेरी / रखी है।"}], "quiz": {"q": "सही वाक्य चुनिए:", "opts": ["असम का चाय बहुत अच्छा है।", "असम की चाय बहुत अच्छी है।", "असम के चाय बहुत अच्छा है।", "असम की चाय बहुत अच्छा है।"], "ans": 1, "exp": "'चाय' स्त्रीलिंग संज्ञा है, इसलिए 'की' और 'अच्छी है' सही होगा।"}}, {"id": "hi_karak", "level": "महत्वपूर्ण", "title": "कारक और विभक्ति (ने, को, से, में, पर)", "summary": "हिन्दी में 'ने' का सही प्रयोग और सभी 8 कारकों को आसानी से सीखें।", "rules": ["कर्ता (ने): भूतकाल में सकर्मक क्रिया (Transitive Verb) के साथ — 'मैंने किताब पढ़ी', 'उसने दवा ली'। (अकर्मक जैसे 'गया/आया/सोया' में 'ने' नहीं लगता: 'मैं गया', 'मैंने गया' गलत है!)।", "कर्म (को): 'रोगी को पानी दीजिए।'", "करण (से / के द्वारा): साधन — 'कलम से लिखो।' • अपादान (से): अलग होना — 'पेड़ से पत्ता गिरा।'", "संप्रदान (के लिए): 'स्वास्थ्य के लिए व्यायाम ज़रूरी है।'", "अधिकरण (में / पर): स्थान — 'घर में', 'मेज़ पर'।"], "examples": [{"t": "मैंने आज एक नया शब्द सीखा।", "as": "মই আজি এটা নতুন শব্দ শিকিলোঁ।", "hi": "सकर्मक भूतकाल -> 'मैंने' + 'सीखा'।"}, {"t": "मैं कल बाज़ार गया था।", "as": "মই কালি বজাৰলৈ গৈছিলোঁ।", "hi": "'जाना' अकर्मक है, इसलिए 'ने' नहीं लगता।"}], "quiz": {"q": "निम्नलिखित में से कौन-सा वाक्य शुद्ध है?", "opts": ["मैंने कल दिल्ली गया।", "मैं कल दिल्ली गया।", "मैंने कल दिल्ली गई।", "मुझको कल दिल्ली गया।"], "ans": 1, "exp": "'जाना' अकर्मक क्रिया है, इसलिए कर्ता के साथ 'ने' का प्रयोग नहीं होता -> 'मैं कल दिल्ली गया।'"}}, {"id": "hi_kaal", "level": "अत्यंत आवश्यक", "title": "काल (वर्तमान, भूत और भविष्यत्)", "summary": "तीनों कालों में धाराप्रवाह हिन्दी बोलने के सरल सूत्र।", "rules": ["सामान्य वर्तमान (ता है / ती है / ते हैं): आदत — 'मैं रोज़ अभ्यास करता हूँ।' / 'वह पढ़ती है।'", "अपूर्ण वर्तमान (रहा है / रही है / रहे हैं): अभी चल रहा है — 'बारिश हो रही है।'", "सामान्य भूत (आ / ई / ए): 'उसने उत्तर दिया।' • पूर्ण भूत (था / थी / थे): 'हम मिल चुके थे।'", "सामान्य भविष्यत् (ऊँगा / एगा / एगी / एँगे): 'मैं कल ज़रूर आऊँगा।' • 'आप कब आएँगे?'"], "examples": [{"t": "हम कल सुबह आठ बजे मिलेंगे।", "as": "আমি কাইলৈ পুৱা আঠ বজাত লগ পাম।", "hi": "सामान्य भविष्यत् काल।"}, {"t": "बाहर हल्की बारिश हो रही है।", "as": "বাহিৰত লাহে লাহে বৰষুণ দি আছে।", "hi": "अपूर्ण वर्तमान काल (Continuous)।"}], "quiz": {"q": "'तुम कल क्या ___?' — भविष्यत् काल के लिए सही क्रिया:", "opts": ["करते हो", "कर रहे हो", "करोगे", "किया"], "ans": 2, "exp": "'तुम' के साथ भविष्यत् काल में 'करोगे' का प्रयोग होता है।"}}, {"id": "hi_sandhi", "level": "उन्नत (Advanced)", "title": "संधि और समास (Word Formation)", "summary": "हिन्दी और असमिया दोनों में काम आने वाले संधि-समास के मूल नियम।", "rules": ["दीर्घ संधि: विद्या + आलय = विद्यालय • धर्म + अर्थ = धर्मार्थ।", "गुण संधि: सूर्य + उदय = सूर्योदय • महा + उत्सव = महोत्सव।", "द्वंद्व समास: माता और पिता = माता-पिता • सुख और दुःख = सुख-दुःख।", "तत्पुरुष समास: देश का भक्त = देशभक्त • रसोई के लिए घर = रसोईघर।", "बहुव्रीहि समास: नीला है कंठ जिसका = नीलकंठ (शिव)।"], "examples": [{"t": "विद्या + आलय = विद्यालय।", "as": "বিদ্যা + আলয় = বিদ্যালয়।", "hi": "आ + आ = आ (दीर्घ स्वर संधि)।"}, {"t": "देशभक्ति सबसे बड़ा कर्तव्य है।", "as": "দেশভক্তি আটাইতকৈ ডাঙৰ কৰ্তব্য।", "hi": "तत्पुरुष समास (देश के लिए भक्ति)।"}], "quiz": {"q": "'हिम + आलय' की सही संधि क्या होगी?", "opts": ["हिमल्य", "हिमालय", "हेमालय", "हिमआलय"], "ans": 1, "exp": "अ + आ = आ (दीर्घ संधि), अतः हिम + आलय = हिमालय।"}}, {"id": "hi_muhavare", "level": "धाराप्रवाह (Fluency)", "title": "शुद्ध वर्तनी और लोकप्रिय मुहावरे", "summary": "रोज़मर्रा की बातचीत को प्रभावशाली बनाने वाले मुहावरे और विनम्र वाक्य।", "rules": ["विनम्र निवेदन (Polite Hindi): 'कृपया बैठिए', 'क्या आप मेरी मदद कर सकते हैं?', 'क्षमा कीजिए'।", "नौ दो ग्यारह होना = भाग जाना • आँखों का तारा = बहुत प्यारा।", "कमर कसना = पूरी तरह तैयार होना • चार चाँद लगाना = शोभा बढ़ाना।", "शुद्ध वर्तनी ध्यान दें: 'आशीर्वाद' (आशिर्वाद नहीं), 'कवयित्री' (कवियत्री नहीं), 'उज्ज्वल' (दोनों ज आधे)।"], "examples": [{"t": "आपकी मुस्कान ने महफ़िल में चार चाँद लगा दिए।", "as": "আপোনাৰ হাঁহিয়ে সভাখনৰ সৌন্দৰ্য দুগুণে বঢ়ালে।", "hi": "मुहावरा: चार चाँद लगाना (शोभा बढ़ाना)।"}, {"t": "कृपया अपनी सेहत का ध्यान रखिए।", "as": "অনুগ্ৰহ কৰি নিজৰ স্বাস্থ্যৰ যত্ন লওক।", "hi": "विनम्र और स्वाभाविक हिन्दी अभिव्यक्ति।"}], "quiz": {"q": "'आँखों का तारा' मुहावरे का सही अर्थ क्या है?", "opts": ["बहुत दूर होना", "बहुत प्यारा होना", "गुस्सा होना", "नींद आना"], "ans": 1, "exp": "'आँखों का तारा' का अर्थ है 'अत्यंत प्रिय या बहुत प्यारा होना'।"}}]};
+      const READING_PASSAGES = {"en": [{"level": "Beginner", "title": "Morning in a Tea Garden", "text": "The early morning mist floats gently over the green tea garden. Birds sing from tall shade trees while workers begin their peaceful day with warm smiles. Fresh air and golden sunlight fill the valley with quiet energy.", "as": "পুৱাৰ কোমল কুঁৱলী সেউজীয়া চাহ বাগিচাৰ ওপৰেৰে লাহে লাহে ভাহি ফুৰে। ওখ ছাঁ দিয়া গছবোৰৰ পৰা চৰাইবোৰে গান গায় আৰু শ্ৰমিকসকলে উমাল হাঁহিৰে তেওঁলোকৰ শান্ত দিনটো আৰম্ভ কৰে। সতেজ বতাহ আৰু সোণালী ৰ'দে উপত্যকাটোক নিৰৱ শক্তিৰে ভৰাই তোলে।", "hi": "सुबह की हल्की धुंध हरे चाय बागान के ऊपर धीरे-धीरे तैरती है। ऊँचे छायादार पेड़ों से पक्षी गीत गाते हैं जबकि मज़दूर मुस्कान के साथ अपने शांत दिन की शुरुआत करते हैं। ताज़ी हवा और सुनहरी धूप घाटी को शांत ऊर्जा से भर देती है।"}, {"level": "Intermediate", "title": "The Power of Daily Habits", "text": "True fluency does not arrive overnight. When you read one short paragraph, learn five useful words, and speak aloud for ten minutes every day, your confidence grows steadily. Consistency turns small efforts into lasting mastery.", "as": "প্ৰকৃত সাৱলীলতা ৰাতিটোৰ ভিতৰতে নাহে। যেতিয়া আপুনি দৈনিক এটা চমু অনুচ্ছেদ পঢ়ে, পাঁচটা উপযোগী শব্দ শিকে, আৰু দহ মিনিট উচ্চস্বৰে কথা কয়, তেতিয়া আপোনাৰ আত্মবিশ্বাস লাহে লাহে বাঢ়ে। ধাৰাবাহিকতাই সৰু প্ৰচেষ্টাক স্থায়ী দক্ষতালৈ ৰূপান্তৰ কৰে।", "hi": "सच्ची धाराप्रवाहता रातों-रात नहीं आती। जब आप रोज़ एक छोटा अनुच्छेद पढ़ते हैं, पाँच उपयोगी शब्द सीखते हैं और दस मिनट ज़ोर से बोलने का अभ्यास करते हैं, तो आपका आत्मविश्वास लगातार बढ़ता है। निरंतरता छोटे प्रयासों को स्थायी निपुणता में बदल देती है।"}], "as": [{"level": "আৰম্ভণি (Beginner)", "title": "ব্ৰহ্মপুত্ৰৰ পাৰত সন্ধিয়া", "text": "সন্ধিয়া সময়ত ব্ৰহ্মপুত্ৰ নদীৰ পাৰত বতাহ অতি শীতল হয়। সূৰ্যৰ ৰঙা পোহৰ পানীৰ ওপৰত জিলিকি উঠে। মানুহবোৰে শান্ত মনেৰে নদীৰ সৌন্দৰ্য উপভোগ কৰে আৰু পৰিয়ালৰ লগত আনন্দৰে সময় কটায়।", "en": "In the evening, the breeze along the banks of the Brahmaputra river becomes very cool. The red glow of the sun sparkles on the water. People enjoy the beauty of the river with calm minds and spend happy moments with family.", "hi": "शाम के समय ब्रह्मपुत्र नदी के किनारे हवा बहुत ठंडी हो जाती है। सूर्य की लाल किरणें पानी पर चमक उठती हैं। लोग शांत मन से नदी की सुंदरता का आनंद लेते हैं और परिवार के साथ खुशी से समय बिताते हैं।"}, {"level": "মধ্যম (Intermediate)", "title": "স্বাস্থ্য আৰু সজাগতা", "text": "সুস্থ শৰীৰেই মানুহৰ আটাইতকৈ ডাঙৰ সম্পদ। দৈনিক পৰিষ্কাৰ পানী খোৱা, সময়মতে পুষ্টিকৰ আহাৰ গ্ৰহণ কৰা আৰু নিয়মীয়া ব্যায়ামে আমাক বহুতো ৰোগৰ পৰা সুৰক্ষিত ৰাখে। সৰু সৰু ভাল অভ্যাসে জীৱনটো সুখী কৰি তোলে।", "en": "A healthy body is a person's greatest wealth. Drinking clean water daily, eating nutritious meals on time, and exercising regularly protect us from many diseases. Small good habits make life truly happy.", "hi": "स्वस्थ शरीर ही मनुष्य की सबसे बड़ी संपत्ति है। रोज़ स्वच्छ पानी पीना, समय पर पौष्टिक भोजन करना और नियमित व्यायाम हमें कई रोगों से सुरक्षित रखते हैं। छोटी-छोटी अच्छी आदतें जीवन को सुखी बनाती हैं।"}], "hi": [{"level": "प्रारंभिक (Beginner)", "title": "सुबह की सैर", "text": "सुबह जल्दी उठकर टहलना सेहत के लिए बहुत लाभदायक होता है। ताज़ी हवा मन को शांत करती है और शरीर को नई ऊर्जा देती है। पेड़ों की हरियाली और चिड़ियों की चहचहाहट दिन की शुरुआत को सुंदर बनाती है।", "en": "Waking up early and going for a morning walk is very beneficial for health. Fresh air calms the mind and gives new energy to the body. The greenery of trees and chirping of birds make the start of the day beautiful.", "as": "পুৱা সোনকালে উঠি খোজ কঢ়াটো স্বাস্থ্যৰ বাবে অতি উপকাৰী। সতেজ বতাহে মন শান্ত কৰে আৰু শৰীৰক নতুন শক্তি দিয়ে। গছৰ সেউজীয়া আৰু চৰাইৰ কিচিৰ-মিচিৰে দিনটোৰ আৰম্ভণি ধুনীয়া কৰি তোলে।"}, {"level": "मध्यम (Intermediate)", "title": "भाषा सीखने की कला", "text": "नई भाषा सीखना केवल व्याकरण याद करना नहीं है, बल्कि उसे रोज़मर्रा के जीवन में बोलना और सुनना है। यदि हम बिना झिझक छोटे-छोटे वाक्यों का अभ्यास करें, तो कुछ ही महीनों में स्वाभाविक धाराप्रवाहता आ जाती है।", "en": "Learning a new language is not just memorizing grammar, but speaking and listening to it in daily life. If we practice short sentences without hesitation, natural fluency arrives within just a few months.", "as": "নতুন ভাষা শিকাটো কেৱল ব্যাকৰণ মুখস্থ কৰা নহয়, বৰঞ্চ দৈনন্দিন জীৱনত কোৱা আৰু শুনা। যদি আমি সংকোচ নকৰাকৈ সৰু সৰু বাক্য অনুশীলন কৰোঁ, তেন্তে কেইমাহমানৰ ভিতৰতে স্বাভাৱিক সাৱলীলতা আহে।"}]};
+      const SPEAKING_DRILLS = {"en": [{"cat": "Daily Intro", "line": "Good morning! It is wonderful to meet you today. How has your week been going?", "phon": "Gud MOR-ning! It iz WUN-der-ful tu meet yu tu-DAY.", "as": "সুপ্ৰভাত! আজি আপোনাক লগ পাই বৰ ভাল লাগিল। আপোনাৰ সপ্তাহটো কেনে গৈছে?", "hi": "सुप्रभात! आज आपसे मिलकर बहुत अच्छा लगा। आपका सप्ताह कैसा रहा?"}, {"cat": "Healthcare", "line": "Please take one tablet after dinner and drink plenty of warm water.", "phon": "Pleez tayk wun TAB-let AF-ter DIN-er...", "as": "অনুগ্ৰহ কৰি ৰাতিৰ আহাৰৰ পাছত এটা বড়ি খাব আৰু পৰ্যাপ্ত কুহুমীয়া পানী খাব।", "hi": "कृपया रात के खाने के बाद एक गोली लें और पर्याप्त गुनगुना पानी पिएँ।"}, {"cat": "Polite Work", "line": "Could you please share the updated register before five o'clock?", "phon": "Kud yu pleez shair the up-DAY-ted REJ-is-ter...", "as": "অনুগ্ৰহ কৰি পাঁচ বজাৰ আগতে শেহতীয়া পঞ্জীখন পঠিয়াব পাৰিবনে?", "hi": "क्या आप कृपया पाँच बजे से पहले नया रजिस्टर साझा कर सकते हैं?"}], "as": [{"cat": "আদৰণি (Greeting)", "line": "নমস্কাৰ, আপোনাৰ খবৰ কেনে? আহক, বহক আৰু একাপ চাহ খাওক।", "phon": "No-mos-KAR, a-po-nar kho-bor ke-ne? A-hok, bo-hok a-ru e-kap sah kha-ok.", "en": "Hello, how are you? Please come in, sit down, and have a cup of tea.", "hi": "नमस्कार, आपका क्या हाल है? आइए, बैठिए और एक कप चाय पीजिए।"}, {"cat": "স্বাস্থ্য (Health)", "line": "আপোনাৰ কেইদিনমানৰ পৰা জ্বৰ হৈছে নেকি? সময়মতে ঔষধ খাই জিৰণি ল'ব।", "phon": "A-po-nar kei-din-ma-nor po-ra jor hoi-se ne-ki? Xo-moy-mo-te au-xodh khai ji-ro-ni lo-bo.", "en": "Have you had a fever for a few days? Take medicine on time and get rest.", "hi": "क्या आपको कुछ दिनों से बुखार है? समय पर दवा लें और आराम करें।"}, {"cat": "কৰ্মক্ষেত্ৰ (Polite)", "line": "অনুগ্ৰহ কৰি আজিৰ হিচাপটো ভালদৰে মিলাই চাই মোক জনাব।", "phon": "O-nu-groh ko-ri a-jir hi-sap-to bhal-do-re mi-lai sai mok jo-na-bo.", "en": "Please double-check today's accounts carefully and let me know.", "hi": "कृपया आज का हिसाब अच्छे से मिलाकर मुझे बताइएगा।"}], "hi": [{"cat": "अभिवादन (Greeting)", "line": "नमस्ते, आप कैसे हैं? आपसे बात करके बहुत अच्छा लगा।", "phon": "Na-mas-TE, aap kai-se hain? Aap-se baat kar-ke ba-hut ach-chha la-ga.", "en": "Hello, how are you? It was very nice speaking with you.", "as": "নমস্কাৰ, আপুনি কেনে আছে? আপোনাৰ লগত কথা পাতি বৰ ভাল লাগিল।"}, {"cat": "स्वास्थ्य (Health)", "line": "यह दवा खाना खाने के बाद दिन में दो बार लीजिए और आराम कीजिए।", "phon": "Yeh da-va kha-na kha-ne ke baad din mein do baar lee-ji-ye.", "en": "Take this medicine twice a day after meals and take rest.", "as": "এই ঔষধটো ভাত খোৱাৰ পাছত দিনত দুবাৰ খাব আৰু জিৰণি ল'ব।"}, {"cat": "कार्यालय (Formal)", "line": "क्या आप कृपया कल सुबह तक यह विवरण भेज सकते हैं?", "phon": "Kya aap kri-pa-ya kal su-bah tak yeh vi-va-ran bhej sak-te hain?", "en": "Could you please send these details by tomorrow morning?", "as": "অনুগ্ৰহ কৰি কাইলৈ পুৱাৰ ভিতৰত এই বিৱৰণটো পঠিয়াব পাৰিবনে?"}]};
+
+      let learnPillar = "academy"; // academy | chat
+      let learnLang = localStorage.getItem("abhidhan_learn_lang") || "en"; // en | as | hi
+      let learnTrack = "grammar"; // grammar | reading | speaking | reader
+      let openGrammarId = null;
+      let readingIdx = 0;
+      let showReadingTrans = true;
+      let customReaderText = localStorage.getItem("abhidhan_reader_txt") || "";
+      let aiGeneratedPassage = null;
+      let coachFeedback = null;
+      let coachRecorder = null;
+      let completedLessons = new Set(safeReadJSON("abhidhan_lessons_done", []));
+      let transFrom = "en";
+      let transTo = "as";
+      let convPair = "en|as"; // en|as | en|hi | as|hi
+      let commutePlaying = false;
+      let commuteTimer = null;
+      let draftTone = "polite";
+
 
 
       function touchDailyStreak(incLookup = false) {
@@ -987,6 +1093,11 @@
       const cardPreviewImg = document.getElementById("cardPreviewImg");
       camBtn.innerHTML = SVG_ICONS.camera;
       document.getElementById("closeCardModal").innerHTML = SVG_ICONS.clear;
+      const defineSheet = document.getElementById("defineSheet");
+      const defineSheetBody = document.getElementById("defineSheetBody");
+      document.getElementById("closeDefineSheet").innerHTML = SVG_ICONS.clear;
+      document.getElementById("closeDefineSheet").onclick = () => defineSheet.classList.remove("open");
+      defineSheet.onclick = (e) => { if (e.target === defineSheet) defineSheet.classList.remove("open"); };
       phoneticToggle.classList.toggle("active", phoneticMode);
       searchBtn.innerHTML = `<span>Go</span>${SVG_ICONS.arrowRight}`;
       scrollTopBtn.innerHTML = SVG_ICONS.up;
@@ -1855,6 +1966,10 @@ Return strictly valid JSON:
           urls.push(`https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=bn&q=${encodeURIComponent(bnTxt)}`);
           urls.push(`https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=bn&q=${encodeURIComponent(bnTxt)}`);
           urls.push(`https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=as&q=${encodeURIComponent(asTxt)}`);
+        } else if (lang === "hi") {
+          const hiTxt = normalizeForTts(chunk, "hi");
+          urls.push(`https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=hi&q=${encodeURIComponent(hiTxt)}`);
+          urls.push(`https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=hi&q=${encodeURIComponent(hiTxt)}`);
         } else {
           const enTxt = normalizeForTts(chunk, "en");
           urls.push(`https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en&q=${encodeURIComponent(enTxt)}`);
@@ -1903,7 +2018,7 @@ Return strictly valid JSON:
           if (!audioUrl && window.AbhidhanNative && typeof window.AbhidhanNative.speak === "function") {
             const nativeReady = typeof window.AbhidhanNative.hasTts === "function" ? window.AbhidhanNative.hasTts() : true;
             if (nativeReady) {
-              const spoken = window.AbhidhanNative.speak(cleanText.slice(0, 450), lang === "as" ? "as-IN" : "en-US", Number(speechRate) || 1.0);
+              const spoken = window.AbhidhanNative.speak(cleanText.slice(0, 450), lang === "as" ? "as-IN" : lang === "hi" ? "hi-IN" : "en-US", Number(speechRate) || 1.0);
               if (spoken) {
                 setTimeout(() => { if (mySeq === audioSeq) clearSpeakingHighlight(); }, Math.min(6000, Math.max(1400, cleanText.length * 65)));
                 return;
@@ -1950,7 +2065,7 @@ Return strictly valid JSON:
               return;
             } catch {}
           }
-          speakTTS(cleanText, lang === "as" ? "bn-IN" : "en-US");
+          speakTTS(cleanText, lang === "as" ? "bn-IN" : lang === "hi" ? "hi-IN" : "en-US");
         } finally {
           if (mySeq === audioSeq) clearSpeakingHighlight();
         }
@@ -1993,9 +2108,13 @@ Return strictly valid JSON:
         sugTimer = setTimeout(async () => {
           try {
             const isAs = /[\u0980-\u09FF]/.test(q);
+            const isHi = /[\u0900-\u097F]/.test(q);
             let items = [];
             if (isAs) {
               const res = await fetchJSON(`https://as.wiktionary.org/w/api.php?action=opensearch&search=${encodeURIComponent(q)}&limit=6&origin=*`, {}, 3800);
+              items = Array.isArray(res[1]) ? res[1] : [];
+            } else if (isHi) {
+              const res = await fetchJSON(`https://hi.wiktionary.org/w/api.php?action=opensearch&search=${encodeURIComponent(q)}&limit=6&origin=*`, {}, 3800);
               items = Array.isArray(res[1]) ? res[1] : [];
             } else {
               const res = await fetchJSON(`https://api.datamuse.com/sug?s=${encodeURIComponent(q)}&max=6`, {}, 3800);
@@ -2061,27 +2180,50 @@ Return strictly valid JSON:
 
         try {
           const isAs = /[\u0980-\u09FF]/.test(q);
-          let tr = null, dict = null, related = [], enCandidate = q, asDisplay = "", romanAs = "";
+          const isHi = /[\u0900-\u097F]/.test(q);
+          let tr = null, dict = null, related = [], enCandidate = q, asDisplay = "", hiDisplay = "", romanAs = "";
 
-          if (!isAs) {
+          if (!isAs && !isHi) {
             const enHead = q.split(/[\s,;\/]+/)[0].replace(/[^a-zA-Z'-]/g, "");
             const runDict = Boolean(enHead && enHead.length <= 32);
-            const [trRes, fdRes, wkRes, relRes] = await Promise.allSettled([
+            const [trAsRes, trHiRes, fdRes, wkRes, relRes] = await Promise.allSettled([
               liveTranslate(q, "en", "as"),
+              liveTranslate(q, "en", "hi"),
               runDict ? fetchFreeDict(enHead) : Promise.resolve(null),
               runDict ? fetchWiktionaryEn(enHead) : Promise.resolve(null),
               runDict ? fetchRelatedWords(enHead) : Promise.resolve([])
             ]);
             if (mySeq !== lookupSeq) return;
-            if (trRes.status !== "fulfilled") throw trRes.reason;
-            tr = trRes.value;
+            if (trAsRes.status !== "fulfilled") throw trAsRes.reason;
+            tr = trAsRes.value;
+            hiDisplay = trHiRes.status === "fulfilled" ? (trHiRes.value.trans || "") : "";
             dict = (fdRes.status === "fulfilled" && fdRes.value) || (wkRes.status === "fulfilled" && wkRes.value) || null;
             related = (relRes.status === "fulfilled" && Array.isArray(relRes.value)) ? relRes.value : [];
             enCandidate = q; asDisplay = tr.trans || ""; romanAs = tr.translit || "";
-          } else {
-            tr = await liveTranslate(q, "as", "en");
+          } else if (isAs) {
+            const [trEnRes, trHiRes] = await Promise.allSettled([liveTranslate(q, "as", "en"), liveTranslate(q, "as", "hi")]);
             if (mySeq !== lookupSeq) return;
+            if (trEnRes.status !== "fulfilled") throw trEnRes.reason;
+            tr = trEnRes.value;
+            hiDisplay = trHiRes.status === "fulfilled" ? (trHiRes.value.trans || "") : "";
             enCandidate = tr.trans || q; asDisplay = q; romanAs = tr.srcTranslit || "";
+            const enHead = enCandidate.split(/[\s,;\/]+/)[0].replace(/[^a-zA-Z'-]/g, "");
+            if (enHead && enHead.length <= 32) {
+              const [fdRes, wkRes, relRes] = await Promise.allSettled([fetchFreeDict(enHead), fetchWiktionaryEn(enHead), fetchRelatedWords(enHead)]);
+              if (mySeq !== lookupSeq) return;
+              dict = (fdRes.status === "fulfilled" && fdRes.value) || (wkRes.status === "fulfilled" && wkRes.value) || null;
+              related = (relRes.status === "fulfilled" && Array.isArray(relRes.value)) ? relRes.value : [];
+            }
+          } else {
+            // Devanagari Hindi input -> English + Assamese!
+            const [trEnRes, trAsRes] = await Promise.allSettled([liveTranslate(q, "hi", "en"), liveTranslate(q, "hi", "as")]);
+            if (mySeq !== lookupSeq) return;
+            if (trEnRes.status !== "fulfilled") throw trEnRes.reason;
+            tr = trEnRes.value;
+            hiDisplay = q;
+            enCandidate = tr.trans || q;
+            asDisplay = trAsRes.status === "fulfilled" ? (trAsRes.value.trans || "") : "";
+            romanAs = trAsRes.status === "fulfilled" ? (trAsRes.value.translit || "") : "";
             const enHead = enCandidate.split(/[\s,;\/]+/)[0].replace(/[^a-zA-Z'-]/g, "");
             if (enHead && enHead.length <= 32) {
               const [fdRes, wkRes, relRes] = await Promise.allSettled([fetchFreeDict(enHead), fetchWiktionaryEn(enHead), fetchRelatedWords(enHead)]);
@@ -2093,7 +2235,7 @@ Return strictly valid JSON:
 
           const elapsed = Math.round(performance.now() - t0);
           currentEntry = {
-            query: q, en: dict?.word || enCandidate, as: asDisplay, roman: romanAs,
+            query: q, en: dict?.word || enCandidate, as: asDisplay, hi: hiDisplay, roman: romanAs,
             ipa: dict?.ipa || "", audio: dict?.audio || "",
             dictGroups: tr.dictGroups || [], meanings: dict?.meanings || [],
             related: related.slice(0, 8),
@@ -2173,6 +2315,19 @@ Return strictly valid JSON:
                 </div>` : ""}
             </div>
             ${e.roman ? `<div class="roman-line">Pronunciation: ${esc(e.roman)}</div>` : ""}
+            ${e.hi ? `
+              <div class="box-item" style="margin:6px 0 10px;">
+                <div class="row-center">
+                  <div>
+                    <span class="badge" style="margin-bottom:3px;">हिन्दी</span>
+                    <div class="hi-line">${esc(e.hi)}</div>
+                  </div>
+                  <div class="icon-row">
+                    <button class="c-btn sm" id="copyHiBtn" title="Copy Hindi">${SVG_ICONS.copy}</button>
+                    <button class="c-btn sm" id="speakHiBtn" title="Listen in Hindi">${SVG_ICONS.speaker}</button>
+                  </div>
+                </div>
+              </div>` : ""}
 
             ${e.dictGroups?.length ? `
               <div class="sec-lbl">Bilingual Meanings</div>
@@ -2210,6 +2365,10 @@ Return strictly valid JSON:
         if (asBtn) asBtn.onclick = (ev) => playPronunciation("", e.as, "as", ev.currentTarget);
         const cpAs = document.getElementById("copyAsBtn");
         if (cpAs) cpAs.onclick = () => navigator.clipboard?.writeText(e.as).then(() => toast("Assamese meaning copied"));
+        const spHi = document.getElementById("speakHiBtn");
+        if (spHi) spHi.onclick = (ev) => playPronunciation("", e.hi, "hi", ev.currentTarget);
+        const cpHi = document.getElementById("copyHiBtn");
+        if (cpHi) cpHi.onclick = () => navigator.clipboard?.writeText(e.hi).then(() => toast("Hindi meaning copied"));
 
         document.getElementById("cardPngBtn").onclick = () => {
           openStyledWordCardModal({
@@ -2418,20 +2577,35 @@ Return ONLY valid JSON with these exact keys:
               </div>
             </div>` : ""}
 
+          <div class="card ai-glow">
+            <div class="row-center">
+              <span class="badge ai">✦ Trilingual Fluency Academy</span>
+              <span class="badge ok">${completedLessons.size} / 18 Lessons</span>
+            </div>
+            <p style="font-size:0.84rem;color:var(--text-2);margin-top:7px;line-height:1.45;">
+              Learn <strong>English</strong>, <strong>অসমীয়া</strong> & <strong>हिन्दी</strong> reading, fluent speaking & complete grammar step-by-step.
+            </p>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:10px;">
+              <button class="btn-soft" id="goAcEn" style="margin-top:0;padding:9px 4px;font-size:0.78rem;">English</button>
+              <button class="btn-soft" id="goAcAs" style="margin-top:0;padding:9px 4px;font-size:0.78rem;">অসমীয়া</button>
+              <button class="btn-soft" id="goAcHi" style="margin-top:0;padding:9px 4px;font-size:0.78rem;">हिन्दी</button>
+            </div>
+          </div>
+
           <div class="card">
             <div class="sec-lbl" style="margin-top:0;">Pro Tools</div>
             <div class="box-list">
               <div class="box-item clickable" id="goTr">
                 <span class="tool-tile-ic">${SVG_ICONS.translate}</span>
-                <div><strong>Translator & Phrasebook</strong><small>Full sentences, audio, history & ready Assamese phrases</small></div>
+                <div><strong>Trilingual Translator & Converse</strong><small>English ↔ অসমীয়া ↔ हिन्दी text, voice & camera scan</small></div>
               </div>
               <div class="box-item clickable" id="goAi">
                 <span class="tool-tile-ic">${SVG_ICONS.sparkles}</span>
-                <div><strong>AI Language Studio</strong><small>Formatted Markdown tutor, Assamese/English grammar & idioms</small></div>
+                <div><strong>Tap-to-Define Article Reader</strong><small>Paste any English, Assamese, or Hindi text & tap words</small></div>
               </div>
               <div class="box-item clickable" id="goFc">
                 <span class="tool-tile-ic">${SVG_ICONS.cards}</span>
-                <div><strong>3D Flashcards & Quiz</strong><small>Flip-card spaced mastery & bidirectional EN ↔ অসমীয়া quiz</small></div>
+                <div><strong>SM-2 Flashcards & Commute Audio</strong><small>Hands-free audio flashcards & bidirectional vocab quiz</small></div>
               </div>
             </div>
           </div>
@@ -2456,16 +2630,21 @@ Return ONLY valid JSON with these exact keys:
         };
         const clrRec = document.getElementById("clearRecBtn");
         if (clrRec) clrRec.onclick = () => { recents = []; safeSaveJSON("abhidhan_recents", recents); renderLookupTab(); };
+        const openAc = (lng) => { learnLang = lng; localStorage.setItem("abhidhan_learn_lang", lng); learnPillar = "academy"; learnTrack = "grammar"; setTab("ai"); };
+        document.getElementById("goAcEn").onclick = () => openAc("en");
+        document.getElementById("goAcAs").onclick = () => openAc("as");
+        document.getElementById("goAcHi").onclick = () => openAc("hi");
         document.getElementById("goTr").onclick = () => setTab("translate");
-        document.getElementById("goAi").onclick = () => setTab("ai");
+        document.getElementById("goAi").onclick = () => { learnPillar = "academy"; learnTrack = "reader"; setTab("ai"); };
         document.getElementById("goFc").onclick = () => { studyMode = "cards"; setTab("study"); };
         mainView.querySelectorAll("[data-jump]").forEach((el) => { el.onclick = () => lookupWord(el.dataset.jump); });
       }
 
+      const LANG_NAMES = { en: "English", as: "অসমীয়া", hi: "हिन्दी" };
+
       function renderTranslateTab() {
-        const [sl, tl] = transDir.split("|");
-        const fromLabel = sl === "en" ? "English" : "অসমীয়া";
-        const toLabel = tl === "as" ? "অসমীয়া" : "English";
+        const fromLabel = LANG_NAMES[transFrom] || "English";
+        const toLabel = LANG_NAMES[transTo] || "অসমীয়া";
         const phrases = PHRASEBOOK[phraseCat] || PHRASEBOOK.daily;
 
         mainView.innerHTML = `
@@ -2490,7 +2669,7 @@ Return ONLY valid JSON with these exact keys:
             <div class="card ai-glow">
               <span class="badge ai">✦ Camera & Screenshot AI Scanner</span>
               <p style="font-size:0.86rem;color:var(--text-2);margin-top:8px;line-height:1.5;">
-                Snap a photo of any book page, sign, prescription, or pick a screenshot. Gemini Vision extracts text, translates between English & অসমীয়া, and pulls out saveable vocabulary.
+                Snap a photo of any book page, sign, prescription, or pick a screenshot. Gemini Vision extracts text, translates between English, অসমীয়া & हिन्दी, and pulls out saveable vocabulary.
               </p>
               <button class="btn-grad" id="launchVisionBtn">${SVG_ICONS.camera}<span>Scan Photo or Pick Screenshot</span></button>
             </div>
@@ -2510,9 +2689,7 @@ Return ONLY valid JSON with these exact keys:
                 <div class="box-item" style="color:var(--accent);font-weight:700;">${esc(lastVisionResult.translated_text || "")}</div>
                 ${(lastVisionResult.vocab || []).length ? `
                   <div class="sec-lbl">Tap Any Word to Explore</div>
-                  <div class="tags">
-                    ${lastVisionResult.vocab.map((v) => `<span class="tag" data-vjump="${esc(v.en)}">${esc(v.en)} • ${esc(v.as)}</span>`).join("")}
-                  </div>` : ""}
+                  <div class="tags">${lastVisionResult.vocab.map((v) => `<span class="tag" data-vjump="${esc(v.en)}">${esc(v.en)} • ${esc(v.as)}</span>`).join("")}</div>` : ""}
               </div>
             `) : ""}
           `;
@@ -2522,35 +2699,45 @@ Return ONLY valid JSON with these exact keys:
           const vs = document.getElementById("visSpeakTr");
           if (vs) vs.onclick = (ev) => {
             const t = lastVisionResult.translated_text || "";
-            playPronunciation("", t, /[\u0980-\u09FF]/.test(t) ? "as" : "en", ev.currentTarget);
+            const l = /[\u0980-\u09FF]/.test(t) ? "as" : /[\u0900-\u097F]/.test(t) ? "hi" : "en";
+            playPronunciation("", t, l, ev.currentTarget);
           };
           body.querySelectorAll("[data-vjump]").forEach((el) => { el.onclick = () => lookupWord(el.dataset.vjump); });
           return;
         }
 
         if (transSubMode === "converse") {
+          const [lA, lB] = convPair.split("|");
           body.innerHTML = `
+            <div class="card" style="padding:12px;">
+              <div class="seg" style="margin-top:0;">
+                <button class="seg-b ${convPair === "en|as" ? "active" : ""}" data-cp="en|as">EN ↔ অসমীয়া</button>
+                <button class="seg-b ${convPair === "en|hi" ? "active" : ""}" data-cp="en|hi">EN ↔ हिन्दी</button>
+                <button class="seg-b ${convPair === "as|hi" ? "active" : ""}" data-cp="as|hi">অসমীয়া ↔ हिन्दी</button>
+              </div>
+            </div>
+
             <div class="interp-pane">
               <div class="row-center">
-                <span class="badge">Speaker A • English</span>
+                <span class="badge">Speaker A • ${LANG_NAMES[lA]}</span>
                 <label style="display:flex;align-items:center;gap:6px;font-size:0.75rem;font-weight:700;">
                   <input type="checkbox" id="interpAutoSpkChk" ${interpAutoSpeak ? "checked" : ""} /> Auto-Speak
                 </label>
               </div>
               <div style="display:flex;gap:7px;margin-top:8px;">
-                <input id="interpEnInp" class="field" style="margin-top:0;" placeholder="Type or speak English..." />
-                <button class="go-btn" id="interpEnGo" style="height:auto;padding:0 14px;">→ অ</button>
+                <input id="interpAInp" class="field" style="margin-top:0;" placeholder="Type in ${LANG_NAMES[lA]}..." />
+                <button class="go-btn" id="interpAGo" style="height:auto;padding:0 14px;">→ ${LANG_NAMES[lB]}</button>
               </div>
             </div>
 
             <div class="interp-pane as-pane">
               <div class="row-center">
-                <span class="badge ai">Speaker B • অসমীয়া</span>
-                <span style="font-size:0.73rem;color:var(--text-2);font-weight:600;">Instant Two-Way Voice</span>
+                <span class="badge ai">Speaker B • ${LANG_NAMES[lB]}</span>
+                <span style="font-size:0.73rem;color:var(--text-2);font-weight:600;">Two-Way Spoken Interpreter</span>
               </div>
               <div style="display:flex;gap:7px;margin-top:8px;">
-                <input id="interpAsInp" class="field" style="margin-top:0;" placeholder="অসমীয়াত লিখক (বা phonetic)..." />
-                <button class="go-btn" id="interpAsGo" style="height:auto;padding:0 14px;">→ EN</button>
+                <input id="interpBInp" class="field" style="margin-top:0;" placeholder="Type in ${LANG_NAMES[lB]}..." />
+                <button class="go-btn" id="interpBGo" style="height:auto;padding:0 14px;">→ ${LANG_NAMES[lA]}</button>
               </div>
             </div>
 
@@ -2569,10 +2756,11 @@ Return ONLY valid JSON with these exact keys:
                     <button class="c-btn sm" data-ispk="${idx}" title="Replay">${SVG_ICONS.speaker}</button>
                   </div>
                 </div>
-              `).join("") : `<div class="empty" style="padding:18px 10px;">Send a line from English or অসমীয়া above for instant spoken two-way interpretation.</div>`}
+              `).join("") : `<div class="empty" style="padding:18px 10px;">Send a line from either speaker for instant spoken two-way interpretation.</div>`}
             </div>
           `;
 
+          body.querySelectorAll("[data-cp]").forEach((b) => { b.onclick = () => { convPair = b.dataset.cp; renderTranslateTab(); }; });
           document.getElementById("interpAutoSpkChk").onchange = (ev) => {
             interpAutoSpeak = ev.target.checked;
             localStorage.setItem("abhidhan_interp_speak", interpAutoSpeak ? "true" : "false");
@@ -2592,36 +2780,41 @@ Return ONLY valid JSON with these exact keys:
             finally { setLoading(false); }
           };
 
-          document.getElementById("interpEnGo").onclick = () => runInterp(document.getElementById("interpEnInp").value, "en", "as");
-          document.getElementById("interpAsGo").onclick = () => runInterp(document.getElementById("interpAsInp").value, "as", "en");
-          document.getElementById("interpEnInp").addEventListener("keydown", (e) => { if (e.key === "Enter") document.getElementById("interpEnGo").click(); });
-          document.getElementById("interpAsInp").addEventListener("keydown", (e) => { if (e.key === "Enter") document.getElementById("interpAsGo").click(); });
+          document.getElementById("interpAGo").onclick = () => runInterp(document.getElementById("interpAInp").value, lA, lB);
+          document.getElementById("interpBGo").onclick = () => runInterp(document.getElementById("interpBInp").value, lB, lA);
+          document.getElementById("interpAInp").addEventListener("keydown", (e) => { if (e.key === "Enter") document.getElementById("interpAGo").click(); });
+          document.getElementById("interpBInp").addEventListener("keydown", (e) => { if (e.key === "Enter") document.getElementById("interpBGo").click(); });
           body.querySelectorAll("[data-ispk]").forEach((b) => {
-            b.onclick = (ev) => {
-              const item = interpLog[Number(b.dataset.ispk)];
-              playPronunciation("", item.dst, item.toL, ev.currentTarget);
-            };
+            b.onclick = (ev) => { const item = interpLog[Number(b.dataset.ispk)]; playPronunciation("", item.dst, item.toL, ev.currentTarget); };
           });
           const ci = document.getElementById("clrInterpBtn");
           if (ci) ci.onclick = () => { interpLog = []; safeSaveJSON("abhidhan_interp", []); renderTranslateTab(); };
           return;
         }
 
-        // Standard Text Translator + Phrasebook + History
+        // Trilingual Text Translator + Phrasebook
         body.innerHTML = `
           <div class="card">
-            <div class="row-center">
-              <span class="badge">${fromLabel}</span>
-              <button class="pill" id="swapDirBtn">${SVG_ICONS.translate}<span>Swap</span></button>
-              <span class="badge ai">${toLabel}</span>
+            <div class="row-center" style="gap:6px;">
+              <select id="selTrFrom" class="field" style="margin-top:0;padding:8px 10px;font-weight:700;flex:1;">
+                <option value="en" ${transFrom === "en" ? "selected" : ""}>English</option>
+                <option value="as" ${transFrom === "as" ? "selected" : ""}>অসমীয়া</option>
+                <option value="hi" ${transFrom === "hi" ? "selected" : ""}>हिन्दी</option>
+              </select>
+              <button class="pill" id="swapDirBtn" style="flex-shrink:0;">${SVG_ICONS.translate}</button>
+              <select id="selTrTo" class="field" style="margin-top:0;padding:8px 10px;font-weight:700;flex:1;">
+                <option value="as" ${transTo === "as" ? "selected" : ""}>অসমীয়া</option>
+                <option value="hi" ${transTo === "hi" ? "selected" : ""}>हिन्दी</option>
+                <option value="en" ${transTo === "en" ? "selected" : ""}>English</option>
+              </select>
             </div>
-            <textarea id="trInput" class="field" rows="4" maxlength="1200" placeholder="Type or paste a sentence or paragraph in ${fromLabel}..."></textarea>
+            <textarea id="trInput" class="field" rows="4" maxlength="1200" placeholder="Type or paste a sentence in ${fromLabel}..."></textarea>
             <div class="row-center" style="margin-top:6px;">
               <small id="trCharCount" style="font-size:0.74rem;color:var(--text-2);">0 / 1200</small>
               <button class="pill" id="trClrBtn" style="height:26px;font-size:0.71rem;padding:0 10px;">Clear</button>
             </div>
             <div style="display:flex;gap:8px;margin-top:10px;">
-              <button class="btn-grad" id="runTrBtn" style="margin-top:0;">Translate Live</button>
+              <button class="btn-grad" id="runTrBtn" style="margin-top:0;">Translate (${fromLabel} → ${toLabel})</button>
               <button class="btn-soft" id="aiPolishBtn" style="margin-top:0;width:auto;white-space:nowrap;">${SVG_ICONS.sparkles}<span>AI Polish</span></button>
             </div>
           </div>
@@ -2629,7 +2822,7 @@ Return ONLY valid JSON with these exact keys:
           <div id="trOutput"></div>
 
           <div class="card">
-            <div class="sec-lbl" style="margin-top:0;">Bilingual Phrasebook</div>
+            <div class="sec-lbl" style="margin-top:0;">Trilingual Phrasebook (EN • অসমীয়া • हिन्दी)</div>
             <div class="seg four" style="margin-top:4px;">
               <button class="seg-b ${phraseCat === "daily" ? "active" : ""}" data-pc="daily">Daily</button>
               <button class="seg-b ${phraseCat === "health" ? "active" : ""}" data-pc="health">Health</button>
@@ -2639,15 +2832,14 @@ Return ONLY valid JSON with these exact keys:
             <ul class="box-list" style="margin-top:10px;">
               ${phrases.map((p, idx) => `
                 <li class="box-item">
-                  <div class="row-between">
-                    <div style="flex:1;">
-                      <div style="font-weight:600;">${esc(p.en)}</div>
-                      <div style="color:var(--accent);font-weight:700;margin-top:3px;">${esc(p.as)}</div>
-                    </div>
-                    <div class="icon-row">
-                      <button class="c-btn sm" data-pspk="${idx}" title="Listen Assamese">${SVG_ICONS.voiceAs}</button>
-                      <button class="c-btn sm" data-pcp="${idx}" title="Copy">${SVG_ICONS.copy}</button>
-                    </div>
+                  <div style="font-weight:700;">${esc(p.en)}</div>
+                  <div style="color:var(--accent);font-weight:700;margin-top:3px;">${esc(p.as)}</div>
+                  <div style="color:var(--text-2);font-weight:600;margin-top:2px;font-size:0.86rem;">${esc(p.hi)}</div>
+                  <div style="display:flex;gap:6px;margin-top:8px;">
+                    <button class="pill" data-pspk-en="${idx}" style="height:27px;font-size:0.7rem;padding:0 9px;">🔊 EN</button>
+                    <button class="pill" data-pspk-as="${idx}" style="height:27px;font-size:0.7rem;padding:0 9px;">🔊 অসমীয়া</button>
+                    <button class="pill" data-pspk-hi="${idx}" style="height:27px;font-size:0.7rem;padding:0 9px;">🔊 हिन्दी</button>
+                    <button class="c-btn sm" data-pcp="${idx}" style="margin-left:auto;" title="Copy all">${SVG_ICONS.copy}</button>
                   </div>
                 </li>
               `).join("")}
@@ -2676,11 +2868,24 @@ Return ONLY valid JSON with these exact keys:
         trInput.oninput = () => { trCharCount.textContent = `${trInput.value.length} / 1200`; };
         document.getElementById("trClrBtn").onclick = () => { trInput.value = ""; trCharCount.textContent = "0 / 1200"; trInput.focus(); };
 
-        document.getElementById("swapDirBtn").onclick = () => { haptic(); transDir = transDir === "en|as" ? "as|en" : "en|as"; renderTranslateTab(); };
+        document.getElementById("selTrFrom").onchange = (ev) => {
+          transFrom = ev.target.value;
+          if (transFrom === transTo) transTo = transFrom === "en" ? "as" : "en";
+          renderTranslateTab();
+        };
+        document.getElementById("selTrTo").onchange = (ev) => {
+          transTo = ev.target.value;
+          if (transTo === transFrom) transFrom = transTo === "en" ? "as" : "en";
+          renderTranslateTab();
+        };
+        document.getElementById("swapDirBtn").onclick = () => { haptic(); const t = transFrom; transFrom = transTo; transTo = t; renderTranslateTab(); };
+
         body.querySelectorAll("[data-pc]").forEach((b) => { b.onclick = () => { phraseCat = b.dataset.pc; renderTranslateTab(); }; });
-        body.querySelectorAll("[data-pspk]").forEach((b) => { b.onclick = (ev) => playPronunciation("", phrases[Number(b.dataset.pspk)].as, "as", ev.currentTarget); });
+        body.querySelectorAll("[data-pspk-en]").forEach((b) => { b.onclick = () => playPronunciation("", phrases[Number(b.dataset.pspkEn)].en, "en"); });
+        body.querySelectorAll("[data-pspk-as]").forEach((b) => { b.onclick = () => playPronunciation("", phrases[Number(b.dataset.pspkAs)].as, "as"); });
+        body.querySelectorAll("[data-pspk-hi]").forEach((b) => { b.onclick = () => playPronunciation("", phrases[Number(b.dataset.pspkHi)].hi, "hi"); });
         body.querySelectorAll("[data-pcp]").forEach((b) => {
-          b.onclick = () => { const p = phrases[Number(b.dataset.pcp)]; navigator.clipboard?.writeText(`${p.en}\n${p.as}`).then(() => toast("Phrase copied")); };
+          b.onclick = () => { const p = phrases[Number(b.dataset.pcp)]; navigator.clipboard?.writeText(`${p.en}\n${p.as}\n${p.hi}`).then(() => toast("Trilingual phrase copied")); };
         });
         const clrH = document.getElementById("clrTrHist");
         if (clrH) clrH.onclick = () => { transHistory = []; safeSaveJSON("abhidhan_trans_hist", []); renderTranslateTab(); };
@@ -2693,7 +2898,7 @@ Return ONLY valid JSON with these exact keys:
           setLoading(true);
           out.innerHTML = `<div class="card no-anim"><div class="skel" style="width:70%"></div><div class="skel" style="width:95%"></div></div>`;
           try {
-            const res = await liveTranslate(text, sl, tl);
+            const res = await liveTranslate(text, transFrom, transTo);
             const ms = Math.round(performance.now() - t0);
             transHistory.unshift({ src: text.slice(0, 140), dst: res.trans.slice(0, 220), ts: Date.now() });
             transHistory = transHistory.slice(0, 10);
@@ -2713,7 +2918,7 @@ Return ONLY valid JSON with these exact keys:
               </div>
             `;
             document.getElementById("trCopy").onclick = () => navigator.clipboard?.writeText(res.trans).then(() => toast("Translation copied"));
-            document.getElementById("trSpeak").onclick = (ev) => playPronunciation("", res.trans, tl, ev.currentTarget);
+            document.getElementById("trSpeak").onclick = (ev) => playPronunciation("", res.trans, transTo, ev.currentTarget);
           } catch (err) {
             out.innerHTML = `<div class="card empty">Translation failed: ${esc(err.message)}</div>`;
           } finally { setLoading(false); }
@@ -2727,7 +2932,7 @@ Return ONLY valid JSON with these exact keys:
           setLoading(true);
           out.innerHTML = `<div class="card ai-glow no-anim"><div class="skel" style="width:60%"></div><div class="skel" style="width:100%"></div></div>`;
           try {
-            const prompt = `Translate this text from ${fromLabel} to ${toLabel}. Always use authentic Assamese script (ৰ and ৱ).
+            const prompt = `Translate this text from ${fromLabel} to ${toLabel}. Always use authentic Assamese script (ৰ and ৱ) when writing Assamese and accurate Devanagari when writing Hindi.
 Provide:
 1. **Natural everyday translation**
 2. **Formal / literary translation**
@@ -2742,41 +2947,491 @@ Text: "${text}"`;
         };
       }
 
-      function renderAITab() {
-        const prompts = {
-          chat: {
-            ph: "Ask anything in English or অসমীয়া...",
-            hint: "Bilingual AI Tutor for vocabulary, writing, and Assamese/English usage.",
-            starters: ["Since vs For in Assamese", "5 polite English office phrases", "Write a short Assamese greeting"]
-          },
-          grammar: {
-            ph: "Ask a grammar rule or paste a sentence...",
-            hint: "Answers Assamese & English grammar questions or fixes sentences with rules.",
-            starters: ["পদ কেই প্ৰকাৰৰ আৰু কি কি?", "She don't like coffee yesterday", "Active vs Passive voice rules"]
-          },
-          idiom: {
-            ph: "Enter an idiom or Assamese ফকৰা-যোজনা...",
-            hint: "Explains literal & figurative meaning with matching bilingual proverbs.",
-            starters: ["Blessing in disguise", "অধিক মাছত বগলী কণা", "Once in a blue moon"]
-          },
-          compare: {
-            ph: "Compare two words (e.g. Affect vs Effect)...",
-            hint: "Clear side-by-side nuance comparison with Assamese meanings.",
-            starters: ["Affect vs Effect", "Advice vs Advise", "Empathy vs Sympathy"]
-          }
-        };
-        const cfg = prompts[aiMode];
+      // --- Tap-to-Define Floating Glass Bottom Sheet (Works in Reading & Custom Reader!) ---
+      function makeTappableTextHTML(text) {
+        return String(text || "").split(/(\s+)/).map((tok) => {
+          if (!tok.trim()) return tok;
+          const clean = tok.replace(/^[\s"'“”‘’(\[.,!?;:।—-]+|[\s"'“”‘’)\].,!?;:।—-]+$/g, "");
+          if (!clean) return esc(tok);
+          return `<span class="tap-w" data-tapw="${esc(clean)}">${esc(tok)}</span>`;
+        }).join("");
+      }
 
-        mainView.innerHTML = `
-          <div class="card ai-glow">
-            <span class="badge ai">✦ AI Language Studio</span>
-            <div class="seg four">
-              <button class="seg-b ${aiMode === "chat" ? "active" : ""}" data-am="chat">Tutor</button>
-              <button class="seg-b ${aiMode === "grammar" ? "active" : ""}" data-am="grammar">Grammar</button>
-              <button class="seg-b ${aiMode === "idiom" ? "active" : ""}" data-am="idiom">Idioms</button>
-              <button class="seg-b ${aiMode === "compare" ? "active" : ""}" data-am="compare">Compare</button>
+      async function openTapDefineSheet(word) {
+        const q = String(word || "").trim();
+        if (!q) return;
+        haptic(8);
+        defineSheet.classList.add("open");
+        defineSheetBody.innerHTML = `
+          <div class="word-h" style="font-size:1.45rem;">${esc(q)}</div>
+          <div class="skel" style="margin-top:12px;width:75%"></div>
+          <div class="skel" style="width:95%;height:48px;"></div>
+        `;
+
+        try {
+          const isAs = /[\u0980-\u09FF]/.test(q);
+          const isHi = /[\u0900-\u097F]/.test(q);
+          let enW = q, asW = "", hiW = "", defText = "", ipa = "";
+
+          if (!isAs && !isHi) {
+            const [rAs, rHi, fd] = await Promise.allSettled([
+              liveTranslate(q, "en", "as"), liveTranslate(q, "en", "hi"), fetchFreeDict(q.replace(/[^a-zA-Z'-]/g, ""))
+            ]);
+            asW = rAs.status === "fulfilled" ? rAs.value.trans : "";
+            hiW = rHi.status === "fulfilled" ? rHi.value.trans : "";
+            if (fd.status === "fulfilled" && fd.value) {
+              ipa = fd.value.ipa || "";
+              defText = fd.value.meanings?.[0]?.defs?.[0]?.text || "";
+            }
+          } else if (isAs) {
+            asW = q;
+            const [rEn, rHi] = await Promise.allSettled([liveTranslate(q, "as", "en"), liveTranslate(q, "as", "hi")]);
+            enW = rEn.status === "fulfilled" ? rEn.value.trans : q;
+            hiW = rHi.status === "fulfilled" ? rHi.value.trans : "";
+          } else {
+            hiW = q;
+            const [rEn, rAs] = await Promise.allSettled([liveTranslate(q, "hi", "en"), liveTranslate(q, "hi", "as")]);
+            enW = rEn.status === "fulfilled" ? rEn.value.trans : q;
+            asW = rAs.status === "fulfilled" ? rAs.value.trans : "";
+          }
+
+          defineSheetBody.innerHTML = `
+            <div class="row-between">
+              <div>
+                <div class="word-h" style="font-size:1.5rem;">${esc(enW)}</div>
+                ${ipa ? `<div class="sub-line">${esc(ipa)}</div>` : ""}
+              </div>
+              <div class="icon-row">
+                <button class="c-btn sm" id="shSpkEn" title="English">${SVG_ICONS.speaker}</button>
+                <button class="c-btn sm" id="shSaveBtn" title="Save to Vault">${SVG_ICONS.starOutline}</button>
+              </div>
             </div>
-            <p style="font-size:0.81rem;color:var(--text-2);margin-top:9px;">${cfg.hint}</p>
+            ${asW ? `<div class="row-center" style="margin-top:10px;"><div class="as-hero" style="margin:0;font-size:1.28rem;">${esc(asW)}</div><button class="c-btn sm" id="shSpkAs">${SVG_ICONS.voiceAs}</button></div>` : ""}
+            ${hiW ? `<div class="row-center" style="margin-top:8px;"><div class="hi-line" style="margin:0;"><span class="badge" style="margin-right:6px;">हिन्दी</span>${esc(hiW)}</div><button class="c-btn sm" id="shSpkHi">${SVG_ICONS.speaker}</button></div>` : ""}
+            ${defText ? `<div class="box-item" style="margin-top:10px;">${esc(defText)}</div>` : ""}
+            <button class="btn-grad" id="shFullLookup">Open Full Dictionary Entry ↗</button>
+          `;
+
+          document.getElementById("shSpkEn").onclick = (ev) => playPronunciation("", enW, "en", ev.currentTarget);
+          const sAs = document.getElementById("shSpkAs");
+          if (sAs) sAs.onclick = (ev) => playPronunciation("", asW, "as", ev.currentTarget);
+          const sHi = document.getElementById("shSpkHi");
+          if (sHi) sHi.onclick = (ev) => playPronunciation("", hiW, "hi", ev.currentTarget);
+          document.getElementById("shSaveBtn").onclick = (ev) => {
+            haptic();
+            if (!bookmarks.some((b) => b.en.toLowerCase() === enW.toLowerCase())) {
+              bookmarks.unshift({ en: enW, as: asW || hiW, ipa, def: defText, folder: "Daily" });
+              safeSaveJSON("abhidhan_saved", bookmarks);
+              ev.currentTarget.style.color = "#f59e0b";
+              ev.currentTarget.innerHTML = SVG_ICONS.starSolid;
+              toast("Saved to Vault (Daily)");
+            } else toast("Already in Vault");
+          };
+          document.getElementById("shFullLookup").onclick = () => { defineSheet.classList.remove("open"); lookupWord(enW); };
+        } catch (err) {
+          defineSheetBody.innerHTML = `<div class="empty">Could not define "${esc(q)}": ${esc(err.message)}</div>`;
+        }
+      }
+
+      // --- AI Pronunciation Coach Recorder ---
+      async function runPronunciationCoach(targetText, langCode, btnEl) {
+        if (coachRecorder && coachRecorder.state === "recording") {
+          coachRecorder.stop(); return;
+        }
+        if (!getGeminiKey()) { toast("Add free Gemini API key in System for Pronunciation Coach"); setTab("settings"); return; }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          toast("Microphone access unavailable in this WebView"); return;
+        }
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          const chunks = [];
+          coachRecorder = new MediaRecorder(stream);
+          btnEl.classList.add("commute-active");
+          btnEl.innerHTML = `${SVG_ICONS.mic}<span>Listening... Tap to Stop</span>`;
+          toast("Read the sentence aloud clearly...");
+          coachRecorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+          coachRecorder.onstop = async () => {
+            stream.getTracks().forEach((t) => t.stop());
+            btnEl.classList.remove("commute-active");
+            setLoading(true);
+            coachFeedback = { loading: true };
+            renderAITab();
+            try {
+              const blob = new Blob(chunks, { type: coachRecorder.mimeType || "audio/webm" });
+              const b64 = await new Promise((res) => {
+                const fr = new FileReader();
+                fr.onload = () => res(String(fr.result).split(",")[1]);
+                fr.readAsDataURL(blob);
+              });
+              const langLabel = LANG_NAMES[langCode] || "English";
+              const prompt = `You are a supportive ${langLabel} pronunciation & speaking fluency coach. The user attempted to say: "${targetText}".
+Listen to the audio and return strictly valid JSON:
+{
+  "score": 85,
+  "heard": "What you heard them say",
+  "praise": "One encouraging strength",
+  "tips": "2 specific pronunciation / rhythm / intonation tips in clear English + Assamese (always use ৰ and ৱ)"
+}`;
+              coachFeedback = await callGeminiMultimodal(prompt, { mimeType: blob.type || "audio/webm", data: b64 }, true);
+            } catch (err) {
+              coachFeedback = { error: err.message };
+            } finally { setLoading(false); renderAITab(); }
+          };
+          coachRecorder.start();
+          setTimeout(() => { if (coachRecorder && coachRecorder.state === "recording") coachRecorder.stop(); }, 9000);
+        } catch {
+          toast("Microphone permission denied");
+        }
+      }
+
+      function renderAITab() {
+        mainView.innerHTML = `
+          <div class="card" style="padding:10px;">
+            <div class="seg two" style="margin-top:0;">
+              <button class="seg-b ${learnPillar === "academy" ? "active" : ""}" data-lp="academy">✦ Fluency Academy</button>
+              <button class="seg-b ${learnPillar === "chat" ? "active" : ""}" data-lp="chat">AI Chat & Tools</button>
+            </div>
+          </div>
+          <div id="learnHost"></div>
+        `;
+
+        mainView.querySelectorAll("[data-lp]").forEach((b) => {
+          b.onclick = () => { haptic(6); learnPillar = b.dataset.lp; renderAITab(); };
+        });
+
+        const host = document.getElementById("learnHost");
+
+        // =====================================================================
+        // PILLAR 1: TRILINGUAL FLUENCY ACADEMY (English / অসমীয়া / हिन्दी)
+        // =====================================================================
+        if (learnPillar === "academy") {
+          const topics = GRAMMAR_CURRICULUM[learnLang] || GRAMMAR_CURRICULUM.en;
+          const doneInLang = topics.filter((t) => completedLessons.has(t.id)).length;
+          const pct = Math.round((doneInLang / Math.max(1, topics.length)) * 100);
+
+          host.innerHTML = `
+            <div class="card ai-glow" style="padding:15px;">
+              <div class="row-center">
+                <span class="badge ai">EN • অসমীয়া • हिन्दी</span>
+                <span class="badge ok">${doneInLang}/${topics.length} Done</span>
+              </div>
+              <div class="seg" style="margin-top:10px;">
+                <button class="seg-b ${learnLang === "en" ? "active" : ""}" data-ll="en">English</button>
+                <button class="seg-b ${learnLang === "as" ? "active" : ""}" data-ll="as">অসমীয়া</button>
+                <button class="seg-b ${learnLang === "hi" ? "active" : ""}" data-ll="hi">हिन्दी</button>
+              </div>
+              <div class="seg four" style="margin-top:8px;">
+                <button class="seg-b ${learnTrack === "grammar" ? "active" : ""}" data-lt="grammar">Grammar</button>
+                <button class="seg-b ${learnTrack === "reading" ? "active" : ""}" data-lt="reading">Reading</button>
+                <button class="seg-b ${learnTrack === "speaking" ? "active" : ""}" data-lt="speaking">Speaking</button>
+                <button class="seg-b ${learnTrack === "reader" ? "active" : ""}" data-lt="reader">Reader</button>
+              </div>
+              <div class="prog-pill-bar"><div class="prog-pill-fill" style="width:${pct}%;"></div></div>
+            </div>
+            <div id="academyBody"></div>
+          `;
+
+          host.querySelectorAll("[data-ll]").forEach((b) => {
+            b.onclick = () => {
+              haptic(6); learnLang = b.dataset.ll; localStorage.setItem("abhidhan_learn_lang", learnLang);
+              openGrammarId = null; readingIdx = 0; aiGeneratedPassage = null; coachFeedback = null; renderAITab();
+            };
+          });
+          host.querySelectorAll("[data-lt]").forEach((b) => {
+            b.onclick = () => { haptic(6); learnTrack = b.dataset.lt; renderAITab(); };
+          });
+
+          const aBody = document.getElementById("academyBody");
+
+          // --- Track 1: Interactive Grammar Curriculum ---
+          if (learnTrack === "grammar") {
+            aBody.innerHTML = topics.map((t, tIdx) => {
+              const isOpen = openGrammarId === t.id;
+              const isDone = completedLessons.has(t.id);
+              return `
+                <article class="card">
+                  <div class="topic-head" data-gtog="${t.id}">
+                    <div style="flex:1;">
+                      <div class="badges" style="margin-top:0;margin-bottom:5px;">
+                        <span class="badge">${esc(t.level)}</span>
+                        ${isDone ? `<span class="badge ok">Completed</span>` : ""}
+                      </div>
+                      <div style="font-size:1.05rem;font-weight:800;">${tIdx + 1}. ${esc(t.title)}</div>
+                      <div style="font-size:0.82rem;color:var(--text-2);margin-top:2px;">${esc(t.summary)}</div>
+                    </div>
+                    <span class="c-btn sm">${isOpen ? "−" : "+"}</span>
+                  </div>
+
+                  ${isOpen ? `
+                    <div style="margin-top:12px;">
+                      <div class="sec-lbl" style="margin-top:4px;">Core Rules & Formulas</div>
+                      <div class="box-list">
+                        ${t.rules.map((r) => `<div class="rule-li">${esc(r)}</div>`).join("")}
+                      </div>
+
+                      <div class="sec-lbl">Trilingual Examples (Tap 🔊 to Listen)</div>
+                      <div class="box-list">
+                        ${t.examples.map((ex, eIdx) => `
+                          <div class="box-item">
+                            <div class="row-between">
+                              <div style="flex:1;">
+                                <div style="font-weight:700;">${esc(ex.t)}</div>
+                                <div style="color:var(--accent);font-weight:600;margin-top:3px;font-size:0.86rem;">${esc(ex.as)}</div>
+                                <div style="color:var(--text-2);margin-top:2px;font-size:0.84rem;">${esc(ex.hi)}</div>
+                              </div>
+                              <button class="c-btn sm" data-gspk="${tIdx}:${eIdx}" title="Listen">${SVG_ICONS.speaker}</button>
+                            </div>
+                          </div>
+                        `).join("")}
+                      </div>
+
+                      <div class="sec-lbl">Quick Check Quiz</div>
+                      <div class="box-item">
+                        <div style="font-weight:700;margin-bottom:6px;">${esc(t.quiz.q)}</div>
+                        ${t.quiz.opts.map((opt, oi) => `<button class="quiz-opt" style="padding:10px 12px;font-size:0.86rem;" data-gq="${t.id}:${oi}">${esc(opt)}</button>`).join("")}
+                        <div id="gq-exp-${t.id}" style="display:none;margin-top:8px;font-size:0.83rem;color:var(--ok);font-weight:600;"></div>
+                      </div>
+
+                      <div style="display:flex;gap:8px;margin-top:12px;">
+                        <button class="btn-soft" data-gdone="${t.id}" style="margin-top:0;">${SVG_ICONS.check}<span>${isDone ? "Completed" : "Mark Done"}</span></button>
+                        <button class="btn-grad" data-gai="${t.id}" style="margin-top:0;">${SVG_ICONS.sparkles}<span>AI Practice Drill</span></button>
+                      </div>
+                      <div id="gai-slot-${t.id}"></div>
+                    </div>
+                  ` : ""}
+                </article>
+              `;
+            }).join("");
+
+            aBody.querySelectorAll("[data-gtog]").forEach((h) => {
+              h.onclick = () => { haptic(6); openGrammarId = openGrammarId === h.dataset.gtog ? null : h.dataset.gtog; renderAITab(); };
+            });
+            aBody.querySelectorAll("[data-gspk]").forEach((b) => {
+              b.onclick = (ev) => {
+                const [ti, ei] = b.dataset.gspk.split(":").map(Number);
+                playPronunciation("", topics[ti].examples[ei].t, learnLang, ev.currentTarget);
+              };
+            });
+            aBody.querySelectorAll("[data-gq]").forEach((btn) => {
+              btn.onclick = () => {
+                const [tid, oi] = btn.dataset.gq.split(":");
+                const topic = topics.find((x) => x.id === tid); if (!topic) return;
+                const picked = Number(oi);
+                const parent = btn.parentElement;
+                parent.querySelectorAll(".quiz-opt").forEach((oBtn, j) => {
+                  oBtn.classList.remove("correct", "wrong");
+                  if (j === topic.quiz.ans) oBtn.classList.add("correct");
+                  else if (j === picked) oBtn.classList.add("wrong");
+                });
+                const expEl = document.getElementById(`gq-exp-${tid}`);
+                if (expEl) { expEl.style.display = "block"; expEl.textContent = (picked === topic.quiz.ans ? "✓ Correct! " : "✕ ") + topic.quiz.exp; }
+                haptic(picked === topic.quiz.ans ? 12 : 30);
+              };
+            });
+            aBody.querySelectorAll("[data-gdone]").forEach((btn) => {
+              btn.onclick = () => {
+                const tid = btn.dataset.gdone;
+                if (completedLessons.has(tid)) completedLessons.delete(tid); else completedLessons.add(tid);
+                safeSaveJSON("abhidhan_lessons_done", [...completedLessons]);
+                haptic(12); renderAITab();
+              };
+            });
+            aBody.querySelectorAll("[data-gai]").forEach((btn) => {
+              btn.onclick = async () => {
+                if (!getGeminiKey()) { toast("Add free Gemini key in System tab"); setTab("settings"); return; }
+                const topic = topics.find((x) => x.id === btn.dataset.gai); if (!topic) return;
+                const slot = document.getElementById(`gai-slot-${topic.id}`);
+                setLoading(true);
+                slot.innerHTML = `<div class="box-item" style="margin-top:10px;"><div class="skel" style="width:65%"></div><div class="skel" style="width:95%"></div></div>`;
+                try {
+                  const res = await callGemini(
+                    `Create a short interactive 3-question practice exercise with answers for the ${LANG_NAMES[learnLang]} grammar topic: "${topic.title}". Explain each answer briefly in English + Assamese (always use ৰ and ৱ) + Hindi.`,
+                    false
+                  );
+                  slot.innerHTML = `<div class="box-item" style="margin-top:10px;">${renderMD(res)}</div>`;
+                } catch (e) { slot.innerHTML = `<div class="box-item" style="margin-top:10px;">Error: ${esc(e.message)}</div>`; }
+                finally { setLoading(false); }
+              };
+            });
+            return;
+          }
+
+          // --- Track 2: Graded Interactive Reading Fluency (Tap-Any-Word!) ---
+          if (learnTrack === "reading") {
+            const list = READING_PASSAGES[learnLang] || READING_PASSAGES.en;
+            const cur = aiGeneratedPassage || list[((readingIdx % list.length) + list.length) % list.length];
+
+            aBody.innerHTML = `
+              <div class="card">
+                <div class="row-center">
+                  <span class="badge">${esc(cur.level || "Graded")} • ${LANG_NAMES[learnLang]}</span>
+                  <div class="icon-row">
+                    <button class="c-btn sm" id="rdPrev">${SVG_ICONS.chevL}</button>
+                    <button class="c-btn sm" id="rdSpk" title="Listen Along">${SVG_ICONS.speaker}</button>
+                    <button class="c-btn sm" id="rdNext">${SVG_ICONS.chevR}</button>
+                  </div>
+                </div>
+                <div class="word-h" style="font-size:1.3rem;margin-top:10px;">${esc(cur.title)}</div>
+                <div style="font-size:0.78rem;color:var(--text-2);margin-top:3px;">Tap any word inside the passage for instant EN • অসমীয়া • हिन्दी meaning.</div>
+
+                <div class="tap-passage" id="rdPassageBox">${makeTappableTextHTML(cur.text)}</div>
+
+                <div style="display:flex;gap:8px;margin-top:11px;">
+                  <button class="btn-soft" id="rdTogTr" style="margin-top:0;">${showReadingTrans ? "Hide" : "Show"} Translations</button>
+                  <button class="btn-grad" id="rdGenAi" style="margin-top:0;">${SVG_ICONS.sparkles}<span>New AI Story</span></button>
+                </div>
+
+                ${showReadingTrans ? `
+                  <div class="box-list" style="margin-top:11px;">
+                    ${cur.en ? `<div class="box-item"><span class="badge" style="margin-bottom:4px;">English</span><div>${esc(cur.en)}</div></div>` : ""}
+                    ${cur.as ? `<div class="box-item"><span class="badge" style="margin-bottom:4px;">অসমীয়া</span><div style="color:var(--accent);font-weight:600;">${esc(cur.as)}</div></div>` : ""}
+                    ${cur.hi ? `<div class="box-item"><span class="badge" style="margin-bottom:4px;">हिन्दी</span><div>${esc(cur.hi)}</div></div>` : ""}
+                  </div>` : ""}
+              </div>
+            `;
+
+            document.getElementById("rdPrev").onclick = () => { aiGeneratedPassage = null; readingIdx--; renderAITab(); };
+            document.getElementById("rdNext").onclick = () => { aiGeneratedPassage = null; readingIdx++; renderAITab(); };
+            document.getElementById("rdSpk").onclick = (ev) => playPronunciation("", cur.text, learnLang, ev.currentTarget);
+            document.getElementById("rdTogTr").onclick = () => { showReadingTrans = !showReadingTrans; renderAITab(); };
+            document.getElementById("rdPassageBox").onclick = (e) => {
+              const w = e.target.closest(".tap-w");
+              if (w) openTapDefineSheet(w.dataset.tapw);
+            };
+            document.getElementById("rdGenAi").onclick = async () => {
+              if (!getGeminiKey()) { toast("Add free Gemini key in System tab"); setTab("settings"); return; }
+              setLoading(true);
+              try {
+                const p = `Write a fresh, engaging 4-sentence intermediate reading passage in ${LANG_NAMES[learnLang]} about everyday life, culture, health, or nature in India/Assam. Always use authentic Assamese script (ৰ and ৱ) for Assamese.
+Return strictly valid JSON:
+{"level":"AI Custom","title":"Short Title","text":"Passage in ${LANG_NAMES[learnLang]}","en":"English translation (empty if passage is English)","as":"Assamese translation (empty if passage is Assamese)","hi":"Hindi translation (empty if passage is Hindi)"}`;
+                aiGeneratedPassage = await callGemini(p, true);
+                renderAITab();
+              } catch (err) { toast("AI Story error: " + err.message); }
+              finally { setLoading(false); }
+            };
+            return;
+          }
+
+          // --- Track 3: Speaking Fluency Drills, Shadowing & AI Pronunciation Coach ---
+          if (learnTrack === "speaking") {
+            const drills = SPEAKING_DRILLS[learnLang] || SPEAKING_DRILLS.en;
+            aBody.innerHTML = `
+              ${coachFeedback ? `
+                <div class="card ai-glow">
+                  <span class="badge ai">✦ AI Pronunciation Coach</span>
+                  ${coachFeedback.loading ? `<div class="skel" style="margin-top:10px;width:60%"></div><div class="skel" style="width:95%"></div>`
+                    : coachFeedback.error ? `<div style="margin-top:8px;">Error: ${esc(coachFeedback.error)}</div>`
+                    : `
+                      <div class="row-center" style="margin-top:10px;">
+                        <div class="word-h" style="font-size:1.55rem;color:var(--ok);">${esc(coachFeedback.score)} / 100</div>
+                        <span class="badge ok">Clarity Score</span>
+                      </div>
+                      ${coachFeedback.heard ? `<div class="box-item" style="margin-top:8px;"><strong>Heard:</strong> “${esc(coachFeedback.heard)}”</div>` : ""}
+                      ${coachFeedback.praise ? `<div class="box-item" style="margin-top:6px;"><strong>Strength:</strong> ${esc(coachFeedback.praise)}</div>` : ""}
+                      ${coachFeedback.tips ? `<div class="box-item" style="margin-top:6px;">${renderMD(coachFeedback.tips)}</div>` : ""}
+                    `}
+                </div>` : ""}
+
+              ${drills.map((d, idx) => `
+                <div class="card">
+                  <div class="row-center">
+                    <span class="badge">${esc(d.cat)}</span>
+                    <div class="icon-row">
+                      <button class="pill" data-sp-slow="${idx}" style="height:28px;font-size:0.7rem;padding:0 9px;">🐢 0.78x</button>
+                      <button class="pill" data-sp-norm="${idx}" style="height:28px;font-size:0.7rem;padding:0 9px;">🔊 1.0x</button>
+                    </div>
+                  </div>
+                  <div style="font-size:1.12rem;font-weight:800;margin-top:10px;line-height:1.45;">${esc(d.line)}</div>
+                  <div class="roman-line" style="margin-top:5px;">${esc(d.phon)}</div>
+                  <div class="box-item" style="font-size:0.84rem;">
+                    ${d.en ? `<div><strong>EN:</strong> ${esc(d.en)}</div>` : ""}
+                    ${d.as ? `<div style="color:var(--accent);font-weight:600;"><strong>অসমীয়া:</strong> ${esc(d.as)}</div>` : ""}
+                    ${d.hi ? `<div style="color:var(--text-2);"><strong>हिन्दी:</strong> ${esc(d.hi)}</div>` : ""}
+                  </div>
+                  <button class="btn-grad" data-coach="${idx}" style="margin-top:10px;">${SVG_ICONS.mic}<span>Record & Check Pronunciation</span></button>
+                </div>
+              `).join("")}
+            `;
+
+            const playWithSpeed = (txt, spd) => {
+              const old = speechRate; speechRate = spd;
+              playPronunciation("", txt, learnLang).finally(() => { speechRate = old; });
+            };
+            aBody.querySelectorAll("[data-sp-slow]").forEach((b) => { b.onclick = () => playWithSpeed(drills[Number(b.dataset.spSlow)].line, 0.78); });
+            aBody.querySelectorAll("[data-sp-norm]").forEach((b) => { b.onclick = () => playWithSpeed(drills[Number(b.dataset.spNorm)].line, 1.0); });
+            aBody.querySelectorAll("[data-coach]").forEach((b) => {
+              b.onclick = () => runPronunciationCoach(drills[Number(b.dataset.coach)].line, learnLang, b);
+            });
+            return;
+          }
+
+          // --- Track 4: Paste-Any-Text Interactive Tap-to-Define Article Reader ---
+          aBody.innerHTML = `
+            <div class="card">
+              <div class="row-center">
+                <span class="badge ai">Tap-to-Define Article Reader</span>
+                ${customReaderText ? `<button class="pill" id="clrReaderBtn" style="height:26px;font-size:0.71rem;padding:0 10px;">Clear</button>` : ""}
+              </div>
+              <p style="font-size:0.82rem;color:var(--text-2);margin-top:6px;">Paste any English, অসমীয়া, or हिन्दी paragraph below. Every word becomes tappable for instant trilingual meaning & audio.</p>
+              <textarea id="readerSrcInp" class="field" rows="3" placeholder="Paste article, news, story, or email here...">${esc(customReaderText)}</textarea>
+              <div style="display:flex;gap:8px;margin-top:9px;">
+                <button class="btn-grad" id="loadReaderBtn" style="margin-top:0;">Open Tap-to-Define View</button>
+                <button class="btn-soft" id="listenReaderBtn" style="margin-top:0;width:auto;">${SVG_ICONS.speaker}</button>
+              </div>
+            </div>
+            ${customReaderText ? `
+              <div class="card">
+                <div class="sec-lbl" style="margin-top:0;">Interactive Reading View (Tap Any Word)</div>
+                <div class="tap-passage" id="customReaderBox">${makeTappableTextHTML(customReaderText)}</div>
+              </div>` : ""}
+          `;
+
+          const clrR = document.getElementById("clrReaderBtn");
+          if (clrR) clrR.onclick = () => { customReaderText = ""; localStorage.removeItem("abhidhan_reader_txt"); renderAITab(); };
+          document.getElementById("loadReaderBtn").onclick = () => {
+            customReaderText = document.getElementById("readerSrcInp").value.trim();
+            localStorage.setItem("abhidhan_reader_txt", customReaderText);
+            renderAITab();
+          };
+          document.getElementById("listenReaderBtn").onclick = (ev) => {
+            const t = document.getElementById("readerSrcInp").value.trim(); if (!t) return;
+            const l = /[\u0980-\u09FF]/.test(t) ? "as" : /[\u0900-\u097F]/.test(t) ? "hi" : "en";
+            playPronunciation("", t, l, ev.currentTarget);
+          };
+          const crBox = document.getElementById("customReaderBox");
+          if (crBox) crBox.onclick = (e) => { const w = e.target.closest(".tap-w"); if (w) openTapDefineSheet(w.dataset.tapw); };
+          return;
+        }
+
+        // =====================================================================
+        // PILLAR 2: UPGRADED AI CHAT & WRITING STUDIO (6 Trilingual Modes)
+        // =====================================================================
+        const prompts = {
+          chat: { ph: "Ask in English, অসমীয়া, or हिन्दी...", hint: "Trilingual AI Tutor for speaking, reading, vocabulary & writing.", starters: ["Since vs For in Assamese & Hindi", "5 polite English office phrases", "Write a short Assamese greeting"] },
+          grammar: { ph: "Ask a grammar rule or paste a sentence...", hint: "Fixes & explains English, অসমীয়া & हिन्दी grammar clearly.", starters: ["পদ কেই প্ৰকাৰৰ আৰু কি কি?", "हिन्दी में 'ने' का सही प्रयोग", "She don't like coffee yesterday"] },
+          script: { ph: "Paste অসমীয়া or हिन्दी text to polish...", hint: "Assamese (ৰ/ৱ) & Hindi (शुद्ध वर्तनी) spelling & script polisher.", starters: ["মই অসমত বাস করো আৰু বই পড়ি আছো", "असम का चाय बहुत अच्छा है", "Explain সন্ধি with 5 examples"] },
+          draft: { ph: "Describe the email, letter, or message...", hint: "Drafts formal/polite/short letters & messages in EN, অসমীয়া & हिन्दी.", starters: ["Leave application for 2 days (EN + AS)", "Polite reminder for medicine stock", "Formal Hindi office email"] },
+          idiom: { ph: "Enter an idiom, ফকৰা-যোজনা, or मुहावरा...", hint: "Explains figurative meaning with matching EN/AS/HI proverbs.", starters: ["Blessing in disguise", "অধিক মাছত বগলী কণা", "आँखों का तारा"] },
+          compare: { ph: "Compare two words (e.g. Affect vs Effect)...", hint: "Side-by-side nuance breakdown in EN, অসমীয়া & हिन्दी.", starters: ["Affect vs Effect", "Advice vs Advise", "Empathy vs Sympathy"] }
+        };
+        const cfg = prompts[aiMode] || prompts.chat;
+
+        host.innerHTML = `
+          <div class="card ai-glow">
+            <span class="badge ai">✦ AI Chat & Writing Studio</span>
+            <div class="folder-strip" style="margin-top:9px;">
+              ${[["chat","Tutor"],["grammar","Grammar"],["script","Script Fix"],["draft","Drafter"],["idiom","Idioms"],["compare","Compare"]].map(([id, lbl]) => `
+                <button class="folder-chip ${aiMode === id ? "active" : ""}" data-am="${id}">${lbl}</button>
+              `).join("")}
+            </div>
+            ${aiMode === "draft" ? `
+              <div class="seg" style="margin-top:8px;">
+                <button class="seg-b ${draftTone === "polite" ? "active" : ""}" data-dt="polite">Polite</button>
+                <button class="seg-b ${draftTone === "formal" ? "active" : ""}" data-dt="formal">Formal</button>
+                <button class="seg-b ${draftTone === "short" ? "active" : ""}" data-dt="short">Short</button>
+              </div>` : ""}
+            <p style="font-size:0.81rem;color:var(--text-2);margin-top:8px;">${cfg.hint}</p>
             <div class="quick-ai-row" style="margin-top:8px;">
               ${cfg.starters.map((st) => `<button class="qai-btn" data-starter="${esc(st)}">${esc(st)}</button>`).join("")}
             </div>
@@ -2796,20 +3451,22 @@ Text: "${text}"`;
                     <button class="c-btn sm" data-aicp="${idx}" title="Copy">${SVG_ICONS.copy}</button>
                   </div>
                 </div>`
-            ).join("") : `<div class="empty">Tap any quick starter chip above or ask your own question in English or অসমীয়া.</div>`}
+            ).join("") : `<div class="empty">Tap any starter chip above or ask your question in English, অসমীয়া, or हिन्दी.</div>`}
             ${aiTyping ? `<div class="bubble ai"><div class="typing-dots"><span></span><span></span><span></span></div></div>` : ""}
           </div>
           ${chatLog.length ? `<button class="btn-soft" id="clearChatBtn">Clear Conversation</button>` : ""}
         `;
 
-        mainView.querySelectorAll("[data-am]").forEach((b) => { b.onclick = () => { aiMode = b.dataset.am; renderAITab(); }; });
-        mainView.querySelectorAll("[data-aicp]").forEach((b) => {
+        host.querySelectorAll("[data-am]").forEach((b) => { b.onclick = () => { aiMode = b.dataset.am; renderAITab(); }; });
+        host.querySelectorAll("[data-dt]").forEach((b) => { b.onclick = () => { draftTone = b.dataset.dt; renderAITab(); }; });
+        host.querySelectorAll("[data-aicp]").forEach((b) => {
           b.onclick = () => navigator.clipboard?.writeText(chatLog[Number(b.dataset.aicp)].text).then(() => toast("Response copied"));
         });
-        mainView.querySelectorAll("[data-aispk]").forEach((b) => {
+        host.querySelectorAll("[data-aispk]").forEach((b) => {
           b.onclick = () => {
             const raw = chatLog[Number(b.dataset.aispk)].text.replace(/[*#\x60]/g, "");
-            playPronunciation("", raw, /[\u0980-\u09FF]/.test(raw) ? "as" : "en", b);
+            const l = /[\u0980-\u09FF]/.test(raw) ? "as" : /[\u0900-\u097F]/.test(raw) ? "hi" : "en";
+            playPronunciation("", raw, l, b);
           };
         });
 
@@ -2820,16 +3477,17 @@ Text: "${text}"`;
           if (!getGeminiKey()) { toast("Add your free Gemini API key in System"); setTab("settings"); return; }
           inp.value = ""; inp.blur();
           chatLog.push({ role: "user", text: `[${aiMode.toUpperCase()}] ${msg}` });
-          aiTyping = true;
-          renderAITab();
+          aiTyping = true; renderAITab();
           setTimeout(() => { mainScroller.scrollTop = mainScroller.scrollHeight; }, 40);
           setLoading(true);
 
           const sysMap = {
-            chat: "You are an expert English-Assamese language tutor. Always use authentic Assamese script (ৰ, ৱ). Format clearly with short headings or bullet points.",
-            grammar: "You are a bilingual English and Assamese grammar expert (always use authentic Assamese script ৰ and ৱ). If the user asks a grammar question in Assamese or English, answer it clearly with examples. If the user provides a sentence to check, show the corrected sentence and explain each fix concisely.",
-            idiom: "Explain this idiom/proverb clearly: literal meaning, real figurative meaning, equivalent Assamese proverb (ফকৰা-যোজনা) or English equivalent, and 2 examples.",
-            compare: "Compare these words clearly: core difference, exact Assamese equivalents (use ৰ, ৱ), common mistakes, and bilingual example sentences."
+            chat: "You are an expert trilingual English, Assamese, and Hindi language tutor. Always use authentic Assamese script (ৰ, ৱ) and proper Devanagari Hindi. Format clearly with short headings or bullet points.",
+            grammar: "You are an expert English, Assamese (ৰ, ৱ), and Hindi grammar teacher. Answer grammar questions clearly with examples or fix sentences and explain every rule concisely.",
+            script: "You are an Assamese and Hindi script & spelling editor. Fix spelling, grammar, and replace stray Bengali letters with authentic Assamese ৰ and ৱ (or fix Hindi gender/spelling). Show the **Polished Version** first, then list exact fixes.",
+            draft: `Write a ready-to-send ${draftTone} message/email/letter based on the user's request. Provide clean English and authentic Assamese (ৰ, ৱ) or Hindi versions as requested.`,
+            idiom: "Explain this idiom/proverb clearly: literal meaning, figurative meaning, matching English, Assamese (ফকৰা-যোজনা), and Hindi (मुहावरा) equivalents, and 2 examples.",
+            compare: "Compare these words clearly: core difference, exact Assamese (ৰ, ৱ) and Hindi equivalents, common mistakes, and example sentences."
           };
 
           try {
@@ -2845,7 +3503,7 @@ Text: "${text}"`;
           }
         };
 
-        mainView.querySelectorAll("[data-starter]").forEach((b) => { b.onclick = () => { haptic(8); send(b.dataset.starter); }; });
+        host.querySelectorAll("[data-starter]").forEach((b) => { b.onclick = () => { haptic(8); send(b.dataset.starter); }; });
         document.getElementById("aiSend").onclick = () => send();
         document.getElementById("aiInput").addEventListener("keydown", (e) => { if (e.key === "Enter") send(); });
         const clr = document.getElementById("clearChatBtn");
@@ -3095,6 +3753,9 @@ Text: "${text}"`;
               <button class="sm2-btn good" data-sm2q="4"><span>Good</span><small>${previewSm2Interval(sm2, 4)}</small></button>
               <button class="sm2-btn easy" data-sm2q="5"><span>Easy</span><small>${previewSm2Interval(sm2, 5)}</small></button>
             </div>
+            <button class="btn-soft ${commutePlaying ? "commute-active" : ""}" id="commuteToggleBtn" style="margin-top:11px;">
+              ${SVG_ICONS.speaker}<span>${commutePlaying ? "■ Stop Hands-Free Commute Audio" : "▶ Hands-Free Commute Audio Mode"}</span>
+            </button>
           `;
 
           document.getElementById("fcFlipBox").onclick = (ev) => {
@@ -3111,6 +3772,39 @@ Text: "${text}"`;
               fcIndex++; fcFlipped = false; renderStudyTab();
             };
           });
+          const runCommuteStep = async () => {
+            if (!commutePlaying || activeTab !== "study" || studyMode !== "cards") { commutePlaying = false; return; }
+            const d = getOrderedSm2Deck();
+            if (!d.length) { commutePlaying = false; return; }
+            const item = d[((fcIndex % d.length) + d.length) % d.length];
+            fcFlipped = false;
+            const box = document.getElementById("fcFlipBox");
+            if (box) box.classList.remove("flipped");
+            await playPronunciation("", item.en, "en");
+            if (!commutePlaying) return;
+            await new Promise((r) => { commuteTimer = setTimeout(r, 2200); });
+            if (!commutePlaying) return;
+            fcFlipped = true;
+            const box2 = document.getElementById("fcFlipBox");
+            if (box2) box2.classList.add("flipped");
+            await playPronunciation("", item.as, "as");
+            if (!commutePlaying) return;
+            commuteTimer = setTimeout(() => {
+              if (!commutePlaying) return;
+              fcIndex++; fcFlipped = false;
+              renderStudyTab();
+              runCommuteStep();
+            }, 1600);
+          };
+
+          document.getElementById("commuteToggleBtn").onclick = () => {
+            haptic(10);
+            if (commutePlaying) {
+              commutePlaying = false; clearTimeout(commuteTimer); stopAudio(); renderStudyTab();
+            } else {
+              commutePlaying = true; renderStudyTab(); runCommuteStep();
+            }
+          };
         } else {
           if (!quizState.current) buildQuizQuestion();
           const { target, options } = quizState.current;
@@ -3320,8 +4014,9 @@ Text: "${text}"`;
             </div>
             <p style="font-size:0.81rem;color:var(--text-2);margin-top:4px;">Verify live dictionary APIs, Gemini AI key, audio playback & native bridge.</p>
             <div style="display:flex;gap:8px;margin-top:9px;">
-              <button class="btn-soft" id="testEnAudioBtn" style="margin-top:0;">${SVG_ICONS.speaker}<span>Test EN Voice</span></button>
-              <button class="btn-soft" id="testAsAudioBtn" style="margin-top:0;">${SVG_ICONS.voiceAs}<span>Test অসমীয়া Voice</span></button>
+              <button class="btn-soft" id="testEnAudioBtn" style="margin-top:0;padding:9px 6px;font-size:0.78rem;">${SVG_ICONS.speaker}<span>EN</span></button>
+              <button class="btn-soft" id="testAsAudioBtn" style="margin-top:0;padding:9px 6px;font-size:0.78rem;">${SVG_ICONS.voiceAs}<span>অসমীয়া</span></button>
+              <button class="btn-soft" id="testHiAudioBtn" style="margin-top:0;padding:9px 6px;font-size:0.78rem;">${SVG_ICONS.speaker}<span>हिन्दी</span></button>
             </div>
             <div id="diagBox"></div>
           </div>
@@ -3388,6 +4083,7 @@ Text: "${text}"`;
 
         document.getElementById("testEnAudioBtn").onclick = () => playPronunciation("", "Welcome to Abhidhan AI Pro.", "en");
         document.getElementById("testAsAudioBtn").onclick = () => playPronunciation("", "নমস্কাৰ, অভিধান এআই প্ৰ'লৈ স্বাগতম।", "as");
+        document.getElementById("testHiAudioBtn").onclick = () => playPronunciation("", "नमस्ते, अभिधान एआई प्रो में आपका स्वागत है।", "hi");
 
         document.getElementById("runDiagBtn").onclick = async () => {
           const box = document.getElementById("diagBox");
@@ -3477,6 +4173,7 @@ Text: "${text}"`;
       }
 
       function setTab(tab, doRender = true, tapEvent = null) {
+        if (commutePlaying && tab !== "study") { commutePlaying = false; clearTimeout(commuteTimer); stopAudio(); }
         tabScrollPos[activeTab] = mainScroller.scrollTop;
         const changed = activeTab !== tab;
         activeTab = tab;
@@ -3606,6 +4303,7 @@ Text: "${text}"`;
         const capApp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
         if (capApp && typeof capApp.addListener === "function") {
           capApp.addListener("backButton", () => {
+            if (defineSheet.classList.contains("open")) { defineSheet.classList.remove("open"); return; }
             if (cardModal.classList.contains("open")) { cardModal.classList.remove("open"); return; }
             const kb = document.getElementById("kbDrawer");
             if (kb.classList.contains("open")) { kb.classList.remove("open"); return; }

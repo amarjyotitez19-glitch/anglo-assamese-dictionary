@@ -1,13 +1,13 @@
 {
-  "version": "3.0.0",
+  "version": "3.1.0",
   "minApkVersion": "2.6.0",
   "releasedAt": "2026-12-30",
   "file": "app.html",
   "changelog": [
-    "Camera & Screenshot AI Scanner (Gemini Vision): extract text, translate EN <-> Assamese, and tap vocabulary words directly from photos",
-    "Phonetic Assamese Typing (A->অ): type 'morom', 'axom', 'dhanobad' in English for instant authentic Assamese candidates",
-    "WhatsApp-Ready Styled Word Cards (1080x1350 PNG): generate and share frosted-glass image cards for any word or Assamese proverb",
-    "SM-2 Spaced Repetition Flashcards (Again/Hard/Good/Easy with Due Today tracking) + Custom Vault Folders (Favorites, Daily, Exam, Work)",
-    "Live Two-Way Bilingual Conversation Interpreter (Split-Screen EN <-> Assamese with Auto-Speak) + Verb Tense Conjugation Tables + 250+ Built-in Offline Core Lexicon"
+    "New Trilingual Fluency Academy (English, Assamese, Hindi): 18 built-in interactive Grammar lessons with mini-quizzes & progress tracking",
+    "Graded Interactive Reading passages + Paste-Any-Text Article Reader with Tap-to-Define floating glass bottom sheet (EN/AS/HI + audio + save)",
+    "Speaking Fluency Drills with slow/normal shadowing audio + Gemini AI Pronunciation Coach (clarity score /100 & feedback)",
+    "Full Trilingual upgrade across Lookup (shows Assamese + Hindi meanings + Devanagari search), Translator, Live Converse (EN<->AS<->HI), Phrasebook, and Hindi audio playback",
+    "Added Hands-Free Commute Audio Mode for SM-2 Flashcards + AI Script Fixer & Bilingual Email/Letter Drafter"
   ]
 }
