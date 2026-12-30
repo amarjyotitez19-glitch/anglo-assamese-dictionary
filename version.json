@@ -1,12 +1,13 @@
 {
-  "version": "3.3.0",
+  "version": "3.4.0",
   "minApkVersion": "2.6.0",
   "releasedAt": "2026-12-30",
   "file": "app.html",
   "changelog": [
-    "Unified Studio Neural Voice (Gemini 3.8 Flash TTS) enabled by default across English, Hindi & Assamese + Wikimedia/Lingua Libre native human recordings for single Assamese & Hindi words",
-    "Added English Accent Selector (Indian en-IN, US en-US, British en-GB) + Crisp Vocal Clarity EQ (high-pass rumble cut + gentle treble presence boost)",
-    "Faster audio startup via winning TTS model pinning, in-flight request deduplication, and expanded 250-clip persistent offline audio cache",
-    "Added Lesson #1 Pronunciation & Phonology Guides for English and Hindi (21 total Academy lessons) + Trilingual 3D Flashcards & Hands-Free Commute Audio (EN -> Assamese -> Hindi)"
+    "Fixed Assamese font rendering & conjunct clipping by loading Noto Sans Bengali / Hind Siliguri + Noto Sans Devanagari via OTA, removing negative letter-spacing, increasing Indic line-height, and auto-normalizing stray Bengali ra to authentic Assamese ৰ",
+    "Fixed voice stalling/freezing halfway with Zero-Stall Streaming Audio Engine v4: awaited AudioContext resume + recreate, 380ms stall watchdog -> instant HTML audio fallback, hard duration ceiling, cancelable resolver registry, sentence-chunked streaming with lookahead prefetch (up to 16 chunks), and floating Now-Playing Stop pill",
+    "Fixed 3D Flashcard text overflow using CSS Grid auto-sizing, hoisted Commute Mode loop, and fixed speed-override race condition in Speaking Drills",
+    "Added AI Roleplay Conversation Simulator (6 real-world scenarios in EN/AS/HI with Auto-Voice & inline tips), Interactive Assamese Alphabet & Conjuncts Sound Lab (অসমীয়া বৰ্ণমালা), and 4-mode Trilingual Vault Quiz",
+    "Massive offline & curriculum expansion: 630+ Offline Trilingual Core Lexicon words, 30 WOTD, 24 browsable Assamese Proverbs, 24 Grammar Lessons, 12 Graded Reading Passages, and 18 Speaking Drills"
   ]
 }
