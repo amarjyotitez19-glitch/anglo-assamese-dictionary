@@ -1,11 +1,12 @@
 {
-  "version": "3.4.1",
+  "version": "3.4.2",
   "minApkVersion": "2.6.0",
   "releasedAt": "2026-12-30",
   "file": "app.html",
   "changelog": [
-    "Fixed Bengali accent mixing in Assamese voice with Pure Assamese Lock: enforced languageCode='as-IN' + Gemini 3.8 speechMetadata.style phonology guide (and strict Assamese accent prompt on Gemini 2.5 backup) so shared script words never drift into Bengali",
-    "Removed Google Translate Assamese HTTP fallback (which silently served a Bengali voice) and restricted Wikimedia Commons native recordings strictly to Assamese File:As-* / Lingua Libre LL-Q29401 files",
-    "Added per-language TTS config pinning (so EN/HI never overwrite Assamese settings) and automatic one-time purge of old pre-v3.4.1 cached Assamese audio clips on first launch"
+    "Fixed widespread mispronunciations caused by v3.4.1's long negative linguistics prompt inside speechMetadata.style and text; switched to clean verbatim transcripts + ultra-short style descriptors per official Gemini 3.8 TTS schema",
+    "Added gemini-3.1-flash-tts-preview (Google AI Studio free-tier flagship) alongside gemini-3.8-flash-tts, gemini-3.8-flash-lite-tts, and gemini-2.5-flash-preview-tts, plus a manual TTS Model selector in System",
+    "Restored Real Human Studio Dictionary MP3 priority for English words (instead of overwriting Oxford/Wiktionary recordings with generative TTS) and added IPA/symbol sanitizer before TTS",
+    "Fixed written Assamese phonetic typos (চহৰ -> Sohor, ৰাস্তা for স্ত conjunct, clean single-word playback in Script Lab) and auto-wiped stale v3.4.1 cached audio clips on launch"
   ]
 }
