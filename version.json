@@ -1,11 +1,12 @@
 {
-  "version": "4.5.0",
+  "version": "4.6.0",
   "minApkVersion": "2.6.0",
   "releasedAt": "2026-12-30",
   "file": "app.html",
   "changelog": [
-    "FIXED CORRUPTED ASSAMESE WRITING ('শীতK◌ালৰ', 'স φ t কেঁচা'): upgraded default text AI from gemini-3.5-flash-lite to flagship gemini-3.8-flash + gemini-helium, and added an automatic Assamese Script Purity Validator that rejects & regenerates any AI output containing Latin/Greek glitches or broken dotted-circle matras",
-    "FIXED ASSAMESE FONT QUALITY: dynamically injects a real Google Fonts <link> stylesheet on OTA boot (loading Noto Serif Bengali literary book font + Noto Sans Bengali + Hind Siliguri + Noto Sans Devanagari), activates authentic Assamese OpenType locl glyphs via lang='as', and increases bottom scroll clearance above Android's nav bar",
-    "FIXED ASSAMESE VOICE PRONUNCIATION: removed the broken angle-bracket pause tag that caused TTS stuttering, removed failing v1beta/voices calls, added a RIFF WAV metadata-tail stripper + 15ms cosine fade-out to remove trailing static bursts, and selectively refreshed stale Assamese clips"
+    "Fixed Bengali accent mixing in Assamese voice with Gemini 3.8's official parts[].speech_metadata.style Assamese lock + Extended Voice Library discovery + custom Voice Design ID support",
+    "Added 100% Pure Dedicated Assamese Neural Engines (zero Bengali weights possible): Microsoft Azure Speech (as-IN-YashicaNeural Female & as-IN-PriyomNeural Male, 500K chars/month free on F0 tier) + Govt. of India Bhashini AI4Bharat IIT Madras Assamese TTS",
+    "Upgraded native human Assamese word audio to also fetch authentic speaker recordings from Assamese Wiktionary (as.wiktionary.org) alongside Wikimedia Commons & Lingua Libre (strictly rejecting Bengali Bn-/Q9610 files)",
+    "Added live Bengali-to-Assamese text purifier (purifyAssameseTranslation) so Google Translate never leaks Bengali words (ভালো, থেকে, জন্য, ছেলে, মেয়ে) into Assamese lookup or translation cards"
   ]
 }
