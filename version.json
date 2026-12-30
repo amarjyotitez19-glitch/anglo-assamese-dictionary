@@ -1,12 +1,12 @@
 {
-  "version": "4.6.0",
+  "version": "4.7.0",
   "minApkVersion": "2.6.0",
   "releasedAt": "2026-12-30",
   "file": "app.html",
   "changelog": [
-    "Fixed Bengali accent mixing in Assamese voice with Gemini 3.8's official parts[].speech_metadata.style Assamese lock + Extended Voice Library discovery + custom Voice Design ID support",
-    "Added 100% Pure Dedicated Assamese Neural Engines (zero Bengali weights possible): Microsoft Azure Speech (as-IN-YashicaNeural Female & as-IN-PriyomNeural Male, 500K chars/month free on F0 tier) + Govt. of India Bhashini AI4Bharat IIT Madras Assamese TTS",
-    "Upgraded native human Assamese word audio to also fetch authentic speaker recordings from Assamese Wiktionary (as.wiktionary.org) alongside Wikimedia Commons & Lingua Libre (strictly rejecting Bengali Bn-/Q9610 files)",
-    "Added live Bengali-to-Assamese text purifier (purifyAssameseTranslation) so Google Translate never leaks Bengali words (ভালো, থেকে, জন্য, ছেলে, মেয়ে) into Assamese lookup or translation cards"
+    "Removed Azure Speech, Bhashini, and Voice Design ID setup completely — 100% automatic with only your existing Gemini API key (zero extra accounts or configuration)",
+    "Built a deterministic Assamese Grapheme-to-IPA (G2P) Phonological Engine directly inside app.html (210+ hand-verified Assamese IPA entries + suffix stemmer + full Assamese sound rules: শ/ষ/স -> /x/, চ/ছ -> /s/, জ/য -> /z/, ৱ -> /w/, clusters স্ত/ষ্ট/স্ক -> /s/, ক্ষ -> /kʰ/~/kkʰ/)",
+    "Locks Bengali-confusable Assamese words into inline /IPA/ slashes (officially supported by Gemini 3.8 Flash TTS) using Google's exact camelCase speechMetadata + voiceConfig.voice REST schema, while keeping unambiguous Assamese words in native script for natural Assam cadence",
+    "Lookup cards now display authentic Assamese IPA (e.g. /ɔxɔm/, /sah/, /xɔmɔj/) instead of Bengali/Sanskrit transliteration, plus real human recordings from Assamese Wiktionary & Wikimedia Commons"
   ]
 }

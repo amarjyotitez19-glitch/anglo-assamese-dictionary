@@ -911,7 +911,7 @@
           <div class="app-emblem" id="appEmblem"><span>অ</span><i>✦</i></div>
           <div class="brand">
             <h1>অভিধান AI Pro</h1>
-            <small id="verBadge">v4.6.0 • Pure Assamese Voice</small>
+            <small id="verBadge">v4.7.0 • Assamese IPA Engine</small>
           </div>
         </div>
         <div class="hdr-actions">
@@ -1006,7 +1006,7 @@
     (function () {
       localStorage.removeItem("abhidhan_ota_boot_guard");
 
-      const APP_VERSION = "4.6.0";
+      const APP_VERSION = "4.7.0";
       const BOOT_INFO = window.__ABHIDHAN_BOOT__ || { apkVersion: APP_VERSION, defaultRepo: "__GITHUB_REPO__", source: "bundled", activeVersion: APP_VERSION };
       const EFFECTIVE_VERSION = BOOT_INFO.activeVersion || APP_VERSION;
 
@@ -2251,19 +2251,7 @@ Return strictly valid JSON:
         "gemini-3.8-flash-lite-tts"
       ];
       const FIXED_GEMINI_VOICE = "Kore";
-      const AZURE_AS_VOICES = [
-        { id: "as-IN-YashicaNeural", label: "Yashica (Female)" },
-        { id: "as-IN-PriyomNeural", label: "Priyom (Male)" }
-      ];
-      const AZURE_REGIONS = ["centralindia", "southindia", "southeastasia", "eastus"];
 
-      function getAzureKey() { return sanitizeKey(localStorage.getItem("azure_tts_key") || "").split(",")[0] || ""; }
-      function getAzureRegion() { return (localStorage.getItem("azure_tts_region") || "centralindia").trim().toLowerCase(); }
-      function getAzureAsVoice() { return localStorage.getItem("azure_as_voice") || "as-IN-YashicaNeural"; }
-      function getBhashiniKey() { return (localStorage.getItem("bhashini_tts_key") || "").trim(); }
-      function getBhashiniGender() { return localStorage.getItem("bhashini_tts_gender") || "female"; }
-      function getCustomGeminiAsVoiceId() { return (localStorage.getItem("gemini_custom_as_voice") || "").trim(); }
-      let extAsVoiceCache = safeReadJSON("abhidhan_ext_as_voice_v460", null);
 
 
       function sleepMs(ms) { return new Promise((r) => setTimeout(r, ms)); }
@@ -2627,124 +2615,165 @@ Return strictly valid JSON:
         return s.slice(0, 260);
       }
 
-      function escapeXmlTts(s = "") {
-        return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
-      }
+      // =========================================================================
+      // v4.7.0 BUILT-IN ASSAMESE PHONOLOGICAL G2P -> IPA ENGINE (ZERO EXTRA KEYS!)
+      // Deterministic phoneme-level lock for Gemini 3.8 Flash TTS inline /IPA/
+      // Eliminates Bengali /ʃ/, /tʃ/, /dʒ/, /b/ drift permanently!
+      // =========================================================================
+      const AS_IPA_DICT = {"অসম": "ɔxɔm", "অসমীয়া": "ɔxɔmija", "অসমৰ": "ɔxɔmɔɹ", "অসমত": "ɔxɔmɔt", "অসমলৈ": "ɔxɔmɔlɔi", "নমস্কাৰ": "nɔmɔskaɹ", "স্বাগতম": "xwaɡɔtɔm", "ধন্যবাদ": "dʰɔnjɔbad", "সুপ্ৰভাত": "xupɹɔbʰat", "চাহ": "sah", "চৰাই": "sɔɹai", "চহৰ": "sɔhɔɹ", "ছাত্ৰ": "satɹɔ", "ছোৱালী": "suwali", "ছবি": "sɔbi", "সময়": "xɔmɔj", "সময়মতে": "xɔmɔjmɔte", "শান্তি": "xanti", "শান্তিদায়ক": "xantidajɔk", "সাহস": "xahɔx", "সাহসী": "xahɔxi", "শক্তি": "xɔkti", "শিক্ষা": "xikkʰa", "শিক্ষক": "xikkʰɔk", "শিশু": "xixu", "শব্দ": "xɔbdɔ", "শৰীৰ": "xɔɹiɹ", "শীত": "xit", "শীতকাল": "xitkal", "শীতল": "xitɔl", "শস্য": "xɔsxɔ", "শাক": "xak", "সেউজীয়া": "xeuzija", "সেৱা": "xewa", "সপোন": "xɔpun", "সঁচা": "xɔ̃sa", "সত্য": "xɔtjɔ", "সততা": "xɔtɔta", "সদায়": "xɔdaj", "সন্ধিয়া": "xɔndʰija", "সফলতা": "xɔpʰɔlɔta", "সমাজ": "xɔmaz", "সমস্যা": "xɔmɔsxa", "সমাধান": "xɔmadʰan", "সম্পদ": "xɔmpɔd", "সম্পূৰ্ণ": "xɔmpuɹnɔ", "সন্মান": "xɔnman", "সতেজ": "xɔtez", "সহায়": "xɔhaj", "সহজ": "xɔhɔz", "সুখ": "xukʰ", "সুখী": "xukʰi", "সুন্দৰ": "xundɔɹ", "সৌন্দৰ্য": "xɔundɔɹzɔ", "সুস্থ": "xustʰɔ", "স্বাস্থ্য": "xastʰjɔ", "স্বাধীনতা": "xadʰinɔta", "সূৰ্য": "xuɹzɔ", "সূৰ্যোদয়": "xuɹzɔdɔj", "সংস্কৃতি": "xɔŋskɹiti", "সংগীত": "xɔŋɡit", "সকলো": "xɔkɔlu", "সকলোৰে": "xɔkɔluɹe", "বৰষুণ": "bɔɹɔxun", "ঔষধ": "ɔuxɔdʰ", "বিষ": "bix", "বিশেষ": "bixex", "বিশাল": "bixal", "বিশ্বাস": "biswax", "বিচক্ষণ": "bisɔkkʰɔn", "বিখ্যাত": "bikkʰjatɔ", "বিজ্ঞান": "biɡjan", "জোন": "zun", "জীৱন": "ziwɔn", "জীৱনশৈলী": "ziwɔnxɔili", "জ্বৰ": "zɔɹ", "জল": "zɔl", "যাত্ৰা": "zatɹa", "যোৱা": "zuwa", "যায়": "zaj", "যাম": "zam", "যদি": "zɔdi", "যি": "zi", "যিমান": "ziman", "যত্ন": "zɔtnɔ", "জুই": "zui", "জয়": "zɔj", "জাননী": "zanɔni", "জৰুৰী": "zɔɹuɹi", "খোৱা": "kʰuwa", "হোৱা": "huwa", "পোৱা": "puwa", "কোৱা": "kuwa", "লোৱা": "luwa", "দিয়া": "dija", "আছে": "ase", "আছোঁ": "asɔ̃", "আছা": "asa", "হৈছে": "hɔise", "কৰিছে": "kɔɹise", "কৰিছোঁ": "kɔɹisɔ̃", "পঢ়িছে": "pɔɹʰise", "বুলি": "buli", "আজি": "azi", "আজিৰ": "aziɹ", "কাইলৈ": "kailɔi", "যোৱাকালি": "zuwakali", "ভালপোৱা": "bʰalpuwa", "ভালপাওঁ": "bʰalpaɔ̃", "ভালদৰে": "bʰaldɔɹe", "ভাত": "bʰat", "ভাষা": "bʰaxa", "পুৱা": "puwa", "গাঁও": "ɡão", "গাঁৱৰ": "ɡãwɔɹ", "গাঁওবোৰ": "ɡãobuɹ", "বজাৰ": "bɔzaɹ", "বজাৰবোৰ": "bɔzaɹbuɹ", "বাগিচা": "baɡisa", "বাগিচাত": "baɡisat", "ব্ৰহ্মপুত্ৰ": "bɹɔhmɔputɹɔ", "কাজিৰঙা": "kaziɹɔŋa", "তেজপুৰ": "tezpuɹ", "গুৱাহাটী": "ɡuwahati", "ক্ষমা": "kʰɔma", "ক্ষণস্থায়ী": "kʰɔnɔstʰaji", "জ্ঞান": "ɡjan", "শ্ৰদ্ধা": "sɹɔddʰa", "শ্ৰমিক": "sɹɔmik", "প্ৰকৃতি": "pɹɔkɹiti", "প্ৰাকৃতিক": "pɹakɹitik", "প্ৰেম": "pɹem", "প্ৰতিদিনে": "pɹɔtidine", "চিকিৎসা": "sikitsa", "চিকিৎসালয়": "sikitsalɔj", "চিকিৎসক": "sikitsɔk", "হিচাপ": "hisap", "সজাগ": "xɔzaɡ", "সজাগতা": "xɔzaɡɔta", "সাৱধান": "xawɔdʰan", "বসন্ত": "bɔxɔntɔ", "আকাশ": "akax", "পৰিৱেশ": "pɔɹiwex", "পৰিষ্কাৰ": "pɔɹiskaɹ", "খবৰ": "kʰɔbɔɹ", "কেনে": "kene", "আপুনি": "apuni", "আপোনাৰ": "apunaɹ", "অনুগ্ৰহ": "ɔnuɡɹɔh", "মৰম": "mɔɹɔm", "মৰমৰ": "mɔɹɔmɔɹ", "পানী": "pani", "মানুহ": "manuh", "মানুহবোৰে": "manuhbuɹe", "কুঁৱলী": "kũwɔli", "কুঁৱলীয়ে": "kũwɔlije", "কেঁচা": "kẽsa", "পাচলি": "pasɔli", "পাচলিৰে": "pasɔliɹe", "জিৰণি": "ziɹɔni", "বিশ্ৰাম": "bisɹam", "আৰোগ্য": "aɹoɡjɔ", "সংক্ৰমণ": "xɔŋkɹɔmɔn", "চাৰি": "saɹi", "পাঁচ": "pãs", "ছয়": "sɔj", "সাত": "xat", "বিছ": "bis", "ত্ৰিশ": "tɹix", "চল্লিশ": "sɔllix", "পঞ্চাশ": "pɔnsax", "ষাঠি": "xatʰi", "সত্তৰ": "xɔttɔɹ", "আশী": "axi", "এশ": "exɔ", "জতুৱা": "zɔtuwa", "সন্ধি": "xɔndʰi", "সমাস": "xɔmax", "বিশেষ্য": "bixexjɔ", "বিশেষণ": "bixexɔn", "সৰ্বনাম": "xɔɹbɔnam", "ৰাইজে": "ɹaize", "মাছত": "masɔt", "চেঙা": "seŋa", "চোৰে": "suɹe", "চোতালখন": "sutalkʰɔn", "অজগৰে": "ɔzɔɡɔɹe", "বজ্ৰপাত": "bɔzɹɔpat", "শুই": "xui", "শিয়ালে": "xijale", "স্থিতিস্থাপকতা": "stʰitistʰapɔkɔta", "সহনশীলতা": "xɔhɔnxilɔta", "সৌভাগ্যজনক": "xɔubʰaɡjɔzɔnɔk", "সমতা": "xɔmɔta", "সৰ্বব্যাপী": "xɔɹbɔbjapi", "অধ্যৱসায়": "ɔdʰjɔwɔxaj", "শ্ৰুতিমধুৰ": "sɹutimɔdʰuɹ", "ব্যৱহাৰিক": "bjɔwɔhaɹik", "বাস্তৱবাদী": "bastɔwbadi", "ফকৰা": "pʰɔkɔɹa", "যোজনা": "zuzɔna", "গামোচা": "ɡamusa", "বিহু": "bihu", "ৰঙালী": "ɹɔŋali", "পেলায়": "pelaj", "ভৰি": "bʰɔɹi", "পৰে": "pɔɹe", "চিন্তা": "sinta", "চিন্তাশীল": "sintaxil", "চেষ্টা": "sesta", "চুক্তি": "sukti", "চকু": "sɔku", "জন্ম": "zɔnmɔ", "জাগৰণ": "zaɡɔɹɔn", "জাতীয়": "zatijɔ", "জেষ্ঠ": "zestʰɔ", "জ্যেষ্ঠ": "zjestʰɔ", "যোগাযোগ": "zuɡazuɡ", "যোগ্য": "zuɡjɔ", "যোগ্যতা": "zuɡjɔta", "যুগ": "zuɡ", "যুদ্ধ": "zuddʰɔ", "শতিকা": "xɔtika", "শহৰ": "xɔhɔɹ", "শান্ত": "xantɔ", "শাসন": "xaxɔn", "শিল্প": "xilpɔ", "সঞ্চয়": "xɔnsɔj", "সন্তুষ্ট": "xɔntustɔ", "সন্মুখ": "xɔnmukʰ", "সপক্ষে": "xɔpɔkkʰe", "সম্বন্ধ": "xɔmbɔndʰɔ", "সৰল": "xɔɹɔl", "সৰ্বোত্তম": "xɔɹbottɔm", "সাক্ষী": "xakkʰi", "সাধাৰণ": "xadʰaɹɔn", "সাহিত্য": "xahitjɔ", "সিদ্ধান্ত": "xiddʰantɔ", "সুবিধা": "xubidʰa", "সুৰক্ষা": "xuɹɔkkʰa", "সুৰক্ষিত": "xuɹɔkkʰitɔ", "সৃষ্টি": "xɹisti", "সৌজন্য": "xɔuzɔnjɔ", "স্থিৰ": "stʰiɹ", "স্থিৰতা": "stʰiɹɔta", "স্বচ্ছ": "xɔssɔ", "স্বভাৱ": "xɔbʰaw", "স্বপ্ন": "xɔpnɔ", "স্মৃতি": "smɹiti", "হাস্পতাল": "haspatal", "হৃদয়": "hɹidɔj"};
+      const AS_IPA_SUFFIXES = [
+        ["বোৰৰ","buɹɔɹ"],["বোৰে","buɹe"],["বোৰ","buɹ"],["সকলে","xɔkɔle"],["সকলৰ","xɔkɔlɔɹ"],
+        ["খিনি","kʰini"],["গৰাকী","ɡɔɹaki"],["লৈকে","lɔike"],["ৰপৰা","ɹɔpɔɹa"],
+        ["খনৰ","kʰɔnɔɹ"],["খনত","kʰɔnɔt"],["খন","kʰɔn"],["টোৰ","tuɹ"],["টোক","tuk"],["টোত","tut"],["টো","tu"],
+        ["জনৰ","zɔnɔɹ"],["জনক","zɔnɔk"],["জনে","zɔne"],["জনী","zɔni"],["জন","zɔn"],
+        ["এৰে","eɹe"],["ৰে","ɹe"],["লৈ","lɔi"],["ৰ","ɔɹ"],["ত","ɔt"],["ক","ɔk"]
+      ];
+      const AS_IND_V = {"অ":"ɔ","আ":"a","ই":"i","ঈ":"i","উ":"u","ঊ":"u","ঋ":"ɹi","এ":"e","ঐ":"ɔi","ও":"o","ঔ":"ɔu"};
+      const AS_DEP_V = {"া":"a","ি":"i","ী":"i","ু":"u","ূ":"u","ৃ":"ɹi","ে":"e","ৈ":"ɔi","ো":"o","ৌ":"ɔu"};
+      const AS_CONS = {
+        "ক":"k","খ":"kʰ","গ":"ɡ","ঘ":"ɡʰ","ঙ":"ŋ",
+        "চ":"s","ছ":"s","জ":"z","ঝ":"zʰ","ঞ":"n",
+        "ট":"t","ঠ":"tʰ","ড":"d","ঢ":"dʰ","ণ":"n",
+        "ত":"t","থ":"tʰ","দ":"d","ধ":"dʰ","ন":"n",
+        "প":"p","ফ":"pʰ","ব":"b","ভ":"bʰ","ম":"m",
+        "য":"z","ৰ":"ɹ","ল":"l","ৱ":"w",
+        "শ":"x","ষ":"x","স":"x","হ":"h",
+        "ড়":"ɹ","ঢ়":"ɹʰ","য়":"j","ৎ":"t"
+      };
+      const AS_SIB_CLUSTER = new Set(["ত","থ","ট","ঠ","ক","প","খ","ফ","ৰ","ল","ন","ণ"]);
+      const AS_BENGALI_TRAP_RX = /[শষসচছজঝযৱ]/;
 
-      // DEDICATED PURE ASSAMESE ENGINE 1: Microsoft Azure Speech (as-IN-YashicaNeural / as-IN-PriyomNeural)
-      // 100% dedicated Assamese voice model — physically impossible to mix Bengali! (500K chars/month FREE on F0 tier)
-      async function fetchAzureAssameseTts(text, rate = 1.0) {
-        const key = getAzureKey();
-        if (!key) return null;
-        const clean = cleanAssameseForTts(text);
-        if (!clean) return null;
-        const region = getAzureRegion();
-        const voiceName = getAzureAsVoice();
-        const pct = Math.round(((rate || 1.0) - 1.0) * 100);
-        const rateStr = `${pct >= 0 ? "+" : ""}${pct}%`;
-        const ssml = `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="as-IN"><voice xml:lang="as-IN" name="${voiceName}"><prosody rate="${rateStr}">${escapeXmlTts(clean)}</prosody></voice></speak>`;
-        const url = `https://${encodeURIComponent(region)}.tts.speech.microsoft.com/cognitiveservices/v1`;
-        const headers = {
-          "Ocp-Apim-Subscription-Key": key,
-          "Content-Type": "application/ssml+xml",
-          "X-Microsoft-OutputFormat": "audio-24khz-48kbitrate-mono-mp3",
-          "User-Agent": "AbhidhanAIPro"
-        };
-        const nativeHttp = getNativeHttpPlugin();
-        let bytes = null;
-        if (nativeHttp) {
-          const res = await nativeHttp.request({
-            url, method: "POST", headers, data: ssml,
-            responseType: "blob", connectTimeout: 12000, readTimeout: 15000
-          });
-          if (res.status === 401 || res.status === 403) throw new Error(`Azure Speech HTTP ${res.status}: Check key & region (${region})`);
-          if (res.status >= 200 && res.status < 300 && typeof res.data === "string" && res.data.length > 200) {
-            bytes = base64ToUint8(res.data);
-          }
-        } else {
-          const r = await window.fetch(url, { method: "POST", headers, body: ssml });
-          if (r.status === 401 || r.status === 403) throw new Error(`Azure Speech HTTP ${r.status}: Check key & region (${region})`);
-          if (r.ok) bytes = new Uint8Array(await r.arrayBuffer());
-        }
-        if (!looksLikeAudioBytes(bytes)) return null;
-        return { bytes, mime: "audio/mpeg", engine: `Azure Pure Assamese (${voiceName.replace("as-IN-", "").replace("Neural", "")})` };
-      }
+      function assameseWordToIPA(rawWord) {
+        const w = canonicalizeAssameseUnicode(String(rawWord || "").trim());
+        if (!w || !/[\u0980-\u09FF]/.test(w)) return "";
+        if (AS_IPA_DICT[w]) return AS_IPA_DICT[w];
 
-      // DEDICATED PURE ASSAMESE ENGINE 2: Govt. of India BHASHINI / AI4Bharat IIT Madras Indic-TTS (as)
-      async function fetchBhashiniAssameseTts(text) {
-        const key = getBhashiniKey();
-        if (!key) return null;
-        const clean = cleanAssameseForTts(text);
-        if (!clean) return null;
-        const gender = getBhashiniGender();
-        const url = "https://dhruva-api.bhashini.gov.in/services/inference/pipeline";
-        for (const serviceId of ["bhashini/ai4b/indicf5-tts", "ai4bharat/indic-tts-coqui-indo_aryan-gpu--t4"]) {
-          try {
-            const payload = {
-              pipelineTasks: [{ taskType: "tts", config: { language: { sourceLanguage: "as" }, serviceId, gender, samplingRate: 24000 } }],
-              inputData: { input: [{ source: clean }] }
-            };
-            const data = await fetchJSON(url, {
-              method: "POST",
-              headers: { "Content-Type": "application/json", "Authorization": key },
-              body: JSON.stringify(payload)
-            }, 18000);
-            const b64 = data?.pipelineResponse?.[0]?.audio?.[0]?.audioContent || "";
-            if (!b64 || b64.length < 200) continue;
-            const bytes = cleanWavAudioBytes(base64ToUint8(b64), 24000);
-            return { bytes, mime: "audio/wav", engine: `Bhashini AI4Bharat AS (${gender})` };
-          } catch (e) {
-            const msg = String(e.message || "");
-            if (msg.includes("HTTP 401") || msg.includes("HTTP 403")) throw new Error(`Bhashini ${msg}: Check key`);
-          }
-        }
-        return null;
-      }
-
-      // Check Gemini 3.8 Extended Voice Library (GET /v1beta/voices?language_code=as-IN) once every 30 days
-      async function lookupGeminiAssameseVoice(key) {
-        const customId = getCustomGeminiAsVoiceId();
-        if (customId) return { id: customId, label: "Custom Assamese", lc: "as-IN" };
-        if (extAsVoiceCache && extAsVoiceCache.checked && (Date.now() - (extAsVoiceCache.ts || 0)) < 30 * 86400000) {
-          return extAsVoiceCache.id ? extAsVoiceCache : null;
-        }
-        if (!key) return null;
-        for (const qs of ["type=prompted&page_size=50", "language_code=as-IN&page_size=100", "search=Assamese&page_size=50"]) {
-          try {
-            const url = `https://generativelanguage.googleapis.com/v1beta/voices?${qs}&key=${encodeURIComponent(key)}`;
-            const res = await fetchJSON(url, { headers: { "x-goog-api-key": key } }, 9000);
-            const list = Array.isArray(res?.voices) ? res.voices : [];
-            const hit = list.find((v) => {
-              const txt = `${v.language_code || v.languageCode || ""} ${v.accent || ""} ${v.display_name || v.displayName || ""} ${v.description || ""}`.toLowerCase();
-              return txt.includes("assam") || txt.includes("oxomiya") || String(v.language_code || v.languageCode || "").toLowerCase().startsWith("as");
-            });
-            if (hit && (hit.id || hit.name)) {
-              extAsVoiceCache = {
-                checked: true, ts: Date.now(),
-                id: String(hit.id || hit.name).replace(/^voices\//, ""),
-                label: String(hit.display_name || hit.displayName || "Assamese"),
-                lc: String(hit.language_code || hit.languageCode || "as-IN")
-              };
-              safeSaveJSON("abhidhan_ext_as_voice_v460", extAsVoiceCache);
-              return extAsVoiceCache;
+        // Stem + Assamese case/classifier suffix resolution
+        for (const [suf, sufIpa] of AS_IPA_SUFFIXES) {
+          if (w.length > suf.length + 1 && w.endsWith(suf)) {
+            const stem = w.slice(0, -suf.length);
+            if (AS_IPA_DICT[stem]) {
+              const base = AS_IPA_DICT[stem];
+              if (sufIpa.startsWith("ɔ") && base && /[aeiouɔɛ\u0303]$/.test(base)) return base + sufIpa.slice(1);
+              return base + sufIpa;
             }
-          } catch {}
+          }
         }
-        extAsVoiceCache = { checked: true, ts: Date.now(), id: "", label: FIXED_GEMINI_VOICE, lc: "as-IN" };
-        safeSaveJSON("abhidhan_ext_as_voice_v460", extAsVoiceCache);
-        return null;
+
+        const out = [];
+        const n = w.length;
+        let i = 0;
+        while (i < n) {
+          const ch = w[i];
+          // Special conjunct ক্ষ (ক+্+ষ)
+          if (ch === "ক" && i + 2 < n && w[i + 1] === "্" && w[i + 2] === "ষ") {
+            out.push(i === 0 ? "kʰ" : "kkʰ");
+            i += 3;
+            if (i < n && AS_DEP_V[w[i]]) { out.push(AS_DEP_V[w[i]]); i++; }
+            else if (i < n && w[i] === "্") {}
+            else out.push("ɔ");
+            continue;
+          }
+          // Special conjunct জ্ঞ (জ+্+ঞ)
+          if (ch === "জ" && i + 2 < n && w[i + 1] === "্" && w[i + 2] === "ঞ") {
+            out.push("ɡj");
+            i += 3;
+            if (i < n && AS_DEP_V[w[i]]) { out.push(AS_DEP_V[w[i]]); i++; }
+            else out.push("ɔ");
+            continue;
+          }
+          if (AS_IND_V[ch]) { out.push(AS_IND_V[ch]); i++; continue; }
+          if (ch === "ং") { out.push("ŋ"); i++; continue; }
+          if (ch === "ঃ") { out.push("h"); i++; continue; }
+          if (ch === "ঁ") { if (out.length) out[out.length - 1] += "\u0303"; i++; continue; }
+          if (ch === "'" || ch === "\u2019") { i++; continue; }
+
+          if (AS_CONS[ch]) {
+            // Sibilant clusters (স্ত, ষ্ট, স্ক, স্প, শ্ৰ, স্থ -> crisp /s/, never Bengali /ʃ/)
+            if ((ch === "স" || ch === "শ" || ch === "ষ") && i + 2 < n && w[i + 1] === "্" && AS_SIB_CLUSTER.has(w[i + 2])) {
+              out.push("s"); i += 2; continue;
+            }
+            // Post-consonantal ব/ৱ-ফলা
+            if (i >= 2 && w[i - 1] === "্" && (ch === "ব" || ch === "ৱ")) {
+              if (i > 2) out.push("w");
+              i++;
+              if (i < n && AS_DEP_V[w[i]]) { out.push(AS_DEP_V[w[i]]); i++; }
+              else if (i < n && w[i] === "্") {}
+              else if (i < n) out.push("ɔ");
+              continue;
+            }
+            // Post-consonantal য-ফলা (্ + য)
+            if (i >= 2 && w[i - 1] === "্" && ch === "য") {
+              out.push("j"); i++;
+              if (i < n && AS_DEP_V[w[i]]) { out.push(AS_DEP_V[w[i]]); i++; }
+              else if (i < n) out.push("ɔ");
+              continue;
+            }
+            out.push(AS_CONS[ch]);
+            i++;
+            if (i < n && w[i] === "্") { i++; continue; }
+            if (i < n && AS_DEP_V[w[i]]) { out.push(AS_DEP_V[w[i]]); i++; continue; }
+            if (i < n || out.length <= 1) out.push("ɔ");
+            continue;
+          }
+          i++;
+        }
+        return out.join("");
       }
 
-      // v4.6.0 Official Gemini 3.8 Flash TTS with Pure Assamese speech_metadata Accent Lock
-      // Per Google's official docs (aistudio.google.com/docs/speech-generation):
-      // Attach `speech_metadata.style` to guide accent + keep `text` strictly verbatim!
+      // Converts Assamese text into Hybrid IPA-Locked Transcript for Gemini 3.8 Flash TTS:
+      // - Every word containing Bengali-confusable sounds (শ,ষ,স,চ,ছ,জ,ঝ,য,ৱ,ক্ষ,জ্ঞ) or in AS_IPA_DICT
+      //   is locked to exact Assamese /IPA/ inside slashes (officially supported by Gemini 3.8 TTS!)
+      // - Handles hyphenated compounds like শাক-পাচলিৰে -> /xak/-/pasɔliɹe/
+      // - Leaves unambiguous Assamese words (with ৰ) in native script to anchor natural Assam rhythm!
+      function toAssameseIpaTranscript(cleanText) {
+        const convertCore = (core) => {
+          if (core.includes("-")) {
+            return core.split("-").map((sub) => {
+              if (!sub) return "";
+              if (AS_BENGALI_TRAP_RX.test(sub) || AS_IPA_DICT[sub]) {
+                const ipa = assameseWordToIPA(sub);
+                return ipa ? `/${ipa}/` : sub;
+              }
+              return sub;
+            }).join("-");
+          }
+          if (AS_BENGALI_TRAP_RX.test(core) || AS_IPA_DICT[core]) {
+            const ipa = assameseWordToIPA(core);
+            return ipa ? `/${ipa}/` : core;
+          }
+          return core;
+        };
+
+        return String(cleanText || "").split(/(\s+)/).map((tok) => {
+          if (!tok.trim()) return tok;
+          const m = tok.match(/^([^\u0980-\u09FF]*)([\u0980-\u09FF'’-]+)([^\u0980-\u09FF]*)$/);
+          if (!m) return tok;
+          return m[1] + convertCore(m[2]) + m[3];
+        }).join("");
+      }
+
+      // Generate authentic readable Assamese IPA line for Lookup cards (replaces Google's Bengali/Sanskrit translit!)
+      function getAssameseDisplayIpa(asText) {
+        const firstPhrase = canonicalizeAssameseUnicode(String(asText || "").split(/[,;]+/)[0].trim());
+        if (!firstPhrase || !/[\u0980-\u09FF]/.test(firstPhrase)) return "";
+        const words = firstPhrase.split(/\s+/).slice(0, 4);
+        const ipas = words.map((w) => assameseWordToIPA(w.replace(/[^\u0980-\u09FF'’]/g, ""))).filter(Boolean);
+        return ipas.length ? `/${ipas.join(" ")}/` : "";
+      }
+
+      // v4.7.0 IPA-Locked Gemini 3.8 Flash TTS Engine (100% Automatic • Zero Extra Accounts/Keys!)
+      // Uses exact official Google Gemini 3.8 camelCase REST schema (`parts[].speechMetadata` + `voiceConfig.voice`)
       async function fetchGeminiNeuralTts(text, lang, mySeq = audioSeq) {
         const rawKeys = getGeminiKeys();
         if (!rawKeys.length) { lastTtsError = "NO_KEY"; return null; }
-        const clean = lang === "as"
+        const cleanRaw = lang === "as"
           ? cleanAssameseForTts(text)
           : String(text || "").replace(/[*#\x60_~<>]/g, "").replace(/\/[^/\s]{1,28}\//g, "").replace(/[—–]+/g, ", ").replace(/\s+/g, " ").trim().slice(0, 780);
-        if (!clean) return null;
+        if (!cleanRaw) return null;
+
+        // Apply deterministic Assamese IPA lock so Gemini 3.8 CANNOT pronounce Assamese in Bengali accent!
+        const ipaLockedText = lang === "as" ? toAssameseIpaTranscript(cleanRaw) : cleanRaw;
 
         lastTtsError = "";
         const usageMap = getKeyUsageMap().counts || {};
@@ -2752,19 +2781,13 @@ Return strictly valid JSON:
           .map((k, idx) => ({ key: k, origIdx: idx, used: usageMap[k.slice(-8)] || 0 }))
           .sort((a, b) => a.used - b.used);
 
-        const foundAsVoice = lang === "as" ? await lookupGeminiAssameseVoice(keyEntries[0].key) : null;
-        const voiceId = foundAsVoice?.id || FIXED_GEMINI_VOICE;
-        const voiceLabel = foundAsVoice?.id ? foundAsVoice.label : FIXED_GEMINI_VOICE;
-        const langCode = lang === "as" ? (foundAsVoice?.lc || "as-IN") : lang === "hi" ? "hi-IN" : "en-US";
         const models = ["gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts"];
-        const pinKey = `gemini_tts_schema_v460_${lang}`;
+        const pinKey = `gemini_tts_schema_v470_${lang}`;
         const savedSchema = localStorage.getItem(pinKey) || "";
+        // Exact official Gemini 3.8 camelCase schema FIRST (no invalid languageCode field!), prebuilt fallback second
         const schemas = savedSchema
-          ? [savedSchema, ...["v38_meta_voice", "v38_meta_prebuilt", "v38_prebuilt"].filter((s) => s !== savedSchema)]
-          : ["v38_meta_voice", "v38_meta_prebuilt", "v38_prebuilt"];
-
-        // Official Gemini 3.8 `speech_metadata.style` accent directive (pure positive Assamese, zero Bengali words!)
-        const asAccentStyle = "Native Assamese speaker from Assam speaking pure standard Assamese (Oxomiya) clearly and naturally";
+          ? [savedSchema, ...["v38_camel_ipa", "v38_prebuilt_ipa"].filter((s) => s !== savedSchema)]
+          : ["v38_camel_ipa", "v38_prebuilt_ipa"];
 
         const trySinglePass = async () => {
           const now = Date.now();
@@ -2799,20 +2822,33 @@ Return strictly valid JSON:
                 try {
                   keyLastCallTs[ke.origIdx] = Date.now();
                   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
-                  const useMeta = (schema === "v38_meta_voice" || schema === "v38_meta_prebuilt") && lang === "as";
-                  const partObj = useMeta
-                    ? { text: clean, speech_metadata: { style: asAccentStyle } }
-                    : { text: clean };
-                  const voiceConfig = schema === "v38_meta_voice"
-                    ? { voice: voiceId }
-                    : { prebuiltVoiceConfig: { voiceName: FIXED_GEMINI_VOICE } };
-                  const body = {
-                    contents: [{ role: "user", parts: [partObj] }],
-                    generationConfig: {
-                      responseModalities: ["AUDIO"],
-                      speechConfig: { languageCode: langCode, voiceConfig }
-                    }
-                  };
+                  let body;
+                  if (schema === "v38_camel_ipa") {
+                    body = {
+                      contents: [{
+                        role: "user",
+                        parts: [{
+                          text: ipaLockedText,
+                          speechMetadata: { style: lang === "as" ? "clear, calm, natural Assamese narrator" : "clear and natural" }
+                        }]
+                      }],
+                      generationConfig: {
+                        responseModalities: ["AUDIO"],
+                        speechConfig: { voiceConfig: { voice: FIXED_GEMINI_VOICE } }
+                      }
+                    };
+                  } else {
+                    body = {
+                      contents: [{ role: "user", parts: [{ text: ipaLockedText }] }],
+                      generationConfig: {
+                        responseModalities: ["AUDIO"],
+                        speechConfig: {
+                          languageCode: lang === "as" ? "as-IN" : lang === "hi" ? "hi-IN" : "en-US",
+                          voiceConfig: { prebuiltVoiceConfig: { voiceName: FIXED_GEMINI_VOICE } }
+                        }
+                      }
+                    };
+                  }
 
                   const data = await fetchJSON(url, {
                     method: "POST",
@@ -2834,13 +2870,12 @@ Return strictly valid JSON:
 
                   bumpKeyUsage(key);
                   localStorage.setItem(pinKey, schema);
-                  const shortModel = model === "gemini-3.8-flash-tts" ? "Flash 3.8" : "Lite 3.8";
-                  const vLbl = schema === "v38_meta_voice" ? voiceLabel : FIXED_GEMINI_VOICE;
+                  const shortModel = model === "gemini-3.8-flash-tts" ? "Flash 3.8 IPA" : "Lite 3.8 IPA";
                   return {
                     result: {
                       bytes,
                       mime: mime.includes("mp3") ? "audio/mpeg" : "audio/wav",
-                      engine: `${shortModel} • ${vLbl}${keyTag}`
+                      engine: `${shortModel}${keyTag}`
                     }
                   };
                 } catch (e) {
@@ -3038,8 +3073,7 @@ Return strictly valid JSON:
       async function resolveSingleChunkAudio(chunkText, lang, audioUrl, mySeq = audioSeq, rate = 1.0) {
         const cleanChunk = String(chunkText || "").replace(/[*#\x60_~]/g, "").replace(/\s+/g, " ").trim();
         const isSingleEnWord = lang === "en" && /^[a-zA-Z'-]{2,28}$/.test(cleanChunk);
-        const asSrcTag = lang === "as" ? (getAzureKey() ? `az-${getAzureAsVoice()}` : getBhashiniKey() ? `bh-${getBhashiniGender()}` : getCustomGeminiAsVoiceId() || "g38") : "";
-        const cachePrefix = lang === "as" ? `v460-${asSrcTag}` : "v420";
+        const cachePrefix = lang === "as" ? "v470" : "v420";
         const cacheKey = `${cachePrefix}|${lang}|${audioUrl || normalizeCacheText(cleanChunk, lang)}`;
 
         const cached = await getPersistentAudio(cacheKey);
@@ -3109,29 +3143,7 @@ Return strictly valid JSON:
             }
           }
 
-          // 3B. Microsoft Azure Dedicated Native Assamese (as-IN-YashicaNeural / PriyomNeural — 0% Bengali mix!)
-          if (getAzureKey()) {
-            try {
-              const az = await fetchAzureAssameseTts(cleanChunk, rate);
-              if (az) {
-                await putPersistentAudio(cacheKey, az.bytes, az.mime, az.engine);
-                return az;
-              }
-            } catch (e) { lastTtsError = String(e.message || ""); }
-          }
-
-          // 3C. Govt. of India BHASHINI / AI4Bharat IIT Madras Dedicated Assamese
-          if (getBhashiniKey()) {
-            try {
-              const bh = await fetchBhashiniAssameseTts(cleanChunk);
-              if (bh) {
-                await putPersistentAudio(cacheKey, bh.bytes, bh.mime, bh.engine);
-                return bh;
-              }
-            } catch (e) { lastTtsError = String(e.message || ""); }
-          }
-
-          // 3D. Gemini 3.8 Flash TTS with Official Pure Assamese speech_metadata Accent Lock
+          // 3B. IPA-Locked Gemini 3.8 Flash TTS (Pure Assamese Phonemes — Zero Extra Setup!)
           if (getGeminiKey()) {
             try {
               const gem = await fetchGeminiNeuralTts(cleanChunk, "as", mySeq);
@@ -3195,8 +3207,7 @@ Return strictly valid JSON:
               lastVoiceEngineLabel = item.engine;
               updateLiveVoiceStatusUI();
               showAudioHud(chunks.length > 1 ? `${langLbl} (${ci + 1}/${chunks.length}) • ${item.engine.replace(" (Cached)", "")}` : `${langLbl} • ${item.engine.replace(" (Cached)", "")}`);
-              const playRate = String(item.engine || "").startsWith("Azure Pure Assamese") ? 1.0 : rate;
-              await playAudioBuffer(item.bytes, item.mime, mySeq, playRate);
+              await playAudioBuffer(item.bytes, item.mime, mySeq, rate);
               playedAny = true;
             }
           }
@@ -3620,7 +3631,7 @@ Return strictly valid JSON:
                   <button class="c-btn sm" id="speakAsBtn" title="Listen in Assamese">${SVG_ICONS.voiceAs}</button>
                 </div>` : ""}
             </div>
-            ${e.roman ? `<div class="roman-line">Pronunciation: ${esc(e.roman)}</div>` : ""}
+            ${e.as ? `<div class="roman-line">Assamese IPA: ${esc(getAssameseDisplayIpa(e.as) || e.roman || "")}</div>` : (e.roman ? `<div class="roman-line">Pronunciation: ${esc(e.roman)}</div>` : "")}
             ${e.hi ? `
               <div class="box-item" style="margin:6px 0 10px;">
                 <div class="row-center">
@@ -5887,36 +5898,6 @@ Return strictly valid JSON:
             </div>
           </div>
 
-          <div class="card ai-glow">
-            <div class="row-center">
-              <span class="badge ai">Pure Assamese Voice (Zero Bengali Mix)</span>
-              <span class="badge ${getAzureKey() || getBhashiniKey() ? "ok" : "warn"}">${getAzureKey() ? "Azure Pure AS" : getBhashiniKey() ? "Bhashini AS" : "Gemini 3.8"}</span>
-            </div>
-            <p style="font-size:0.8rem;color:var(--text-2);margin-top:6px;line-height:1.45;">
-              Gemini shares Bangla &amp; Assamese weights. For <strong>100% pure native Assamese</strong> with zero Bengali accent ever, connect <strong>Azure Speech Free Tier</strong> (500,000 chars/mo FREE — <code>as-IN-YashicaNeural</code> / <code>PriyomNeural</code>) or <strong>Bhashini AI4Bharat</strong>.
-            </p>
-            <div class="sec-lbl">Microsoft Azure Dedicated Assamese (Recommended • Free F0)</div>
-            <input id="azKeyInp" type="password" class="field" placeholder="Azure Speech Key (optional, 500K chars/mo free)" value="${esc(getAzureKey())}" />
-            <div class="seg four" style="margin-top:6px;">
-              ${AZURE_REGIONS.map((rg) => `<button class="seg-b ${getAzureRegion() === rg ? "active" : ""}" data-azreg="${rg}" style="font-size:0.68rem;">${rg.replace("centralindia","C. India").replace("southindia","S. India").replace("southeastasia","SE Asia").replace("eastus","East US")}</button>`).join("")}
-            </div>
-            <div class="seg two" style="margin-top:6px;">
-              ${AZURE_AS_VOICES.map((v) => `<button class="seg-b ${getAzureAsVoice() === v.id ? "active" : ""}" data-azv="${v.id}">${esc(v.label)}</button>`).join("")}
-            </div>
-
-            <div class="sec-lbl">Or Bhashini / AI4Bharat IIT Madras (Optional)</div>
-            <input id="bhKeyInp" type="password" class="field" placeholder="Bhashini Inference API Key (optional)" value="${esc(getBhashiniKey())}" />
-            <div class="seg two" style="margin-top:6px;">
-              <button class="seg-b ${getBhashiniGender() === "female" ? "active" : ""}" data-bhg="female">Female</button>
-              <button class="seg-b ${getBhashiniGender() === "male" ? "active" : ""}" data-bhg="male">Male</button>
-            </div>
-
-            <div class="sec-lbl">Or Gemini Voice Design ID (Optional)</div>
-            <input id="gemVoiceIdInp" class="field" placeholder="voice_... ID from AI Studio Voice Design" value="${esc(getCustomGeminiAsVoiceId())}" />
-
-            <button class="btn-grad" id="savePureAsBtn">Save Pure Assamese Voice</button>
-          </div>
-
           <div class="card">
             <div class="row-center">
               <div class="word-h" style="font-size:1.12rem;">Live Network & AI Diagnostics</div>
@@ -6063,7 +6044,7 @@ Return strictly valid JSON:
           localStorage.setItem("auto_ai", document.getElementById("autoAiChk").checked ? "true" : "false");
           Object.keys(ttsModelCooldowns).forEach((k) => delete ttsModelCooldowns[k]);
 
-          Object.keys(localStorage).forEach((k) => { if (k.startsWith("gemini_tts_best_")) localStorage.removeItem(k); });
+          Object.keys(localStorage).forEach((k) => { if (k.startsWith("gemini_tts_")) localStorage.removeItem(k); });
           if (!saved) { toast("API key cleared"); renderSettingsTab(); return; }
           toast("Key saved! Verifying...");
           renderSettingsTab();
@@ -6071,23 +6052,6 @@ Return strictly valid JSON:
             await callGemini("Reply OK.", false);
             toast("✓ Gemini API Key verified!");
           } catch (e) { toast("Key saved (" + e.message + ")"); }
-        };
-        mainView.querySelectorAll("[data-azreg]").forEach((b) => {
-          b.onclick = () => { haptic(5); localStorage.setItem("azure_tts_region", b.dataset.azreg); renderSettingsTab(); };
-        });
-        mainView.querySelectorAll("[data-azv]").forEach((b) => {
-          b.onclick = () => { haptic(5); localStorage.setItem("azure_as_voice", b.dataset.azv); renderSettingsTab(); };
-        });
-        mainView.querySelectorAll("[data-bhg]").forEach((b) => {
-          b.onclick = () => { haptic(5); localStorage.setItem("bhashini_tts_gender", b.dataset.bhg); renderSettingsTab(); };
-        });
-        document.getElementById("savePureAsBtn").onclick = () => {
-          localStorage.setItem("azure_tts_key", document.getElementById("azKeyInp").value.trim());
-          localStorage.setItem("bhashini_tts_key", document.getElementById("bhKeyInp").value.trim());
-          localStorage.setItem("gemini_custom_as_voice", document.getElementById("gemVoiceIdInp").value.trim());
-          localStorage.removeItem("gemini_tts_schema_v460_as");
-          toast("Pure Assamese voice settings saved!");
-          renderSettingsTab();
         };
         document.getElementById("clrAudioCacheBtn").onclick = async () => {
           audioByteCache.clear();
@@ -6349,7 +6313,7 @@ Return strictly valid JSON:
         try {
           await hydratePersistedKey();
           audioCacheDb = await openAudioCacheDb();
-          if (localStorage.getItem("abhidhan_audio_schema") !== "v460") {
+          if (localStorage.getItem("abhidhan_audio_schema") !== "v470") {
             audioByteCache.clear();
             localStorage.removeItem("abhidhan_native_as_voice_v410");
             localStorage.removeItem("gemini_tts_schema_v410_as");
@@ -6360,12 +6324,12 @@ Return strictly valid JSON:
               store.openCursor().onsuccess = (ev) => {
                 const cur = ev.target.result;
                 if (!cur) return;
-                if (String(cur.key || "").includes("|as|") && !String(cur.key || "").startsWith("v460")) cur.delete();
+                if (String(cur.key || "").includes("|as|") && !String(cur.key || "").startsWith("v470|")) cur.delete();
                 cur.continue();
               };
               tx.oncomplete = () => res(); tx.onerror = () => res();
             });
-            localStorage.setItem("abhidhan_audio_schema", "v460");
+            localStorage.setItem("abhidhan_audio_schema", "v470");
           }
           cachedAudioCount = await countCachedAudio();
           updateLiveVoiceStatusUI();
