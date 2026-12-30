@@ -769,7 +769,7 @@
           <div class="app-emblem" id="appEmblem"><span>অ</span><i>✦</i></div>
           <div class="brand">
             <h1>অভিধান AI Pro</h1>
-            <small id="verBadge">v3.2.0 • Authentic Assamese Voice</small>
+            <small id="verBadge">v3.3.0 • Trilingual Neural Voice</small>
           </div>
         </div>
         <div class="hdr-actions">
@@ -858,7 +858,7 @@
     (function () {
       localStorage.removeItem("abhidhan_ota_boot_guard");
 
-      const APP_VERSION = "3.2.0";
+      const APP_VERSION = "3.3.0";
       const BOOT_INFO = window.__ABHIDHAN_BOOT__ || { apkVersion: APP_VERSION, defaultRepo: "__GITHUB_REPO__", source: "bundled", activeVersion: APP_VERSION };
       const EFFECTIVE_VERSION = BOOT_INFO.activeVersion || APP_VERSION;
 
@@ -903,18 +903,18 @@
       ];
 
       const WOTD_POOL = [
-        { en: "Resilience", as: "স্থিতিস্থাপকতা, সহনশীলতা", ipa: "/rɪˈzɪl.jəns/", def: "The capacity to recover quickly from difficulties." },
-        { en: "Serendipity", as: "সৌভাগ্যজনক আকস্মিক প্ৰাপ্তি", ipa: "/ˌser.ənˈdɪp.ə.ti/", def: "The occurrence of finding valuable things unexpectedly." },
-        { en: "Eloquence", as: "বাগ্মিতা, সুবক্তৃত্ব", ipa: "/ˈel.ə.kwəns/", def: "Fluent or persuasive speaking or writing." },
-        { en: "Altruism", as: "পৰোপকাৰিতা, নিঃস্বাৰ্থ সেৱা", ipa: "/ˈæl.tru.ɪ.zəm/", def: "Disinterested and selfless concern for the well-being of others." },
-        { en: "Equanimity", as: "সমতা, মানসিক স্থিৰতা", ipa: "/ˌek.wəˈnɪm.ə.ti/", def: "Mental calmness and composure, especially in difficult situations." },
-        { en: "Ubiquitous", as: "সৰ্বব্যাপী", ipa: "/juːˈbɪk.wɪ.təs/", def: "Present, appearing, or found everywhere." },
-        { en: "Perseverance", as: "অধ্যৱসায়, নিৰন্তৰ প্ৰচেষ্টা", ipa: "/ˌpɜː.sɪˈvɪə.rəns/", def: "Persistence in doing something despite difficulty or delay." },
-        { en: "Perspicacious", as: "তীক্ষ্ণদৃষ্টিসম্পন্ন, বিচক্ষণ", ipa: "/ˌpɜː.spɪˈkeɪ.ʃəs/", def: "Having a ready insight into and understanding of things." },
-        { en: "Mellifluous", as: "মধুৰ, শ্ৰুতিমধুৰ", ipa: "/məˈlɪf.lu.əs/", def: "Sweet or musical; pleasant to hear." },
-        { en: "Sagacious", as: "বিচক্ষণ, প্ৰজ্ঞাৱান", ipa: "/səˈɡeɪ.ʃəs/", def: "Having or showing keen mental discernment and good judgment." },
-        { en: "Ephemeral", as: "ক্ষণস্থায়ী, অস্থায়ী", ipa: "/ɪˈfem.ər.əl/", def: "Lasting for a very short time." },
-        { en: "Pragmatic", as: "ব্যৱহাৰিক, বাস্তৱবাদী", ipa: "/præɡˈmæt.ɪk/", def: "Dealing with things sensibly and realistically." }
+        { en: "Resilience", as: "স্থিতিস্থাপকতা, সহনশীলতা", hi: "लचीलापन, सहनशीलता", ipa: "/rɪˈzɪl.jəns/", def: "The capacity to recover quickly from difficulties." },
+        { en: "Serendipity", as: "সৌভাগ্যজনক আকস্মিক প্ৰাপ্তি", hi: "सुखद संयोग, सौभाग्यपूर्ण खोज", ipa: "/ˌser.ənˈdɪp.ə.ti/", def: "The occurrence of finding valuable things unexpectedly." },
+        { en: "Eloquence", as: "বাগ্মিতা, সুবক্তৃত্ব", hi: "वाक्पटुता, प्रभावशाली भाषण", ipa: "/ˈel.ə.kwəns/", def: "Fluent or persuasive speaking or writing." },
+        { en: "Altruism", as: "পৰোপকাৰিতা, নিঃস্বাৰ্থ সেৱা", hi: "परोपकारिता, निःस्वार्थ सेवा", ipa: "/ˈæl.tru.ɪ.zəm/", def: "Disinterested and selfless concern for the well-being of others." },
+        { en: "Equanimity", as: "সমতা, মানসিক স্থিৰতা", hi: "समभाव, मानसिक स्थिरता", ipa: "/ˌek.wəˈnɪm.ə.ti/", def: "Mental calmness and composure, especially in difficult situations." },
+        { en: "Ubiquitous", as: "সৰ্বব্যাপী", hi: "सर्वव्यापी, हर जगह मौजूद", ipa: "/juːˈbɪk.wɪ.təs/", def: "Present, appearing, or found everywhere." },
+        { en: "Perseverance", as: "অধ্যৱসায়, নিৰন্তৰ প্ৰচেষ্টা", hi: "दृढ़ता, निरंतर प्रयास", ipa: "/ˌpɜː.sɪˈvɪə.rəns/", def: "Persistence in doing something despite difficulty or delay." },
+        { en: "Perspicacious", as: "তীক্ষ্ণদৃষ্টিসম্পন্ন, বিচক্ষণ", hi: "तीक्ष्णबुद्धि, सूक्ष्मदर्शी", ipa: "/ˌpɜː.spɪˈkeɪ.ʃəs/", def: "Having a ready insight into and understanding of things." },
+        { en: "Mellifluous", as: "মধুৰ, শ্ৰুতিমধুৰ", hi: "मधुर, कर्णप्रिय", ipa: "/məˈlɪf.lu.əs/", def: "Sweet or musical; pleasant to hear." },
+        { en: "Sagacious", as: "বিচক্ষণ, প্ৰজ্ঞাৱান", hi: "बुद्धिमान, विवेकशील", ipa: "/səˈɡeɪ.ʃəs/", def: "Having or showing keen mental discernment and good judgment." },
+        { en: "Ephemeral", as: "ক্ষণস্থায়ী, অস্থায়ী", hi: "क्षणभंगुर, अल्पकालिक", ipa: "/ɪˈfem.ər.əl/", def: "Lasting for a very short time." },
+        { en: "Pragmatic", as: "ব্যৱহাৰিক, বাস্তৱবাদী", hi: "व्यावहारिक, यथार्थवादी", ipa: "/præɡˈmæt.ɪk/", def: "Dealing with things sensibly and realistically." }
       ];
 
       const PROVERBS_POOL = [
@@ -1029,7 +1029,7 @@
       let coreWordCount = 0;
       let generatedCardBlob = null;
       let generatedCardTitle = "abhidhan-word-card.png";
-      const GRAMMAR_CURRICULUM = {"en": [{"id": "en_pos", "level": "Core", "title": "Parts of Speech (8 Pillars)", "summary": "Master the 8 building blocks of every English sentence with Assamese & Hindi parallels.", "rules": ["Noun (বিশেষ্য / संज्ञा): Names a person, place, thing, or idea (river, courage, Assam).", "Pronoun (সৰ্বনাম / सर्वनाम): Replaces a noun to avoid repetition (he, she, they, which).", "Verb (ক্ৰিয়া / क्रिया): Shows action or state of being (speak, learn, is, become).", "Adjective (বিশেষণ / विशेषण): Describes a noun (serene morning, bright idea).", "Adverb (ক্ৰিয়া-বিশেষণ / क्रिया-विशेषण): Modifies a verb/adjective (speak fluently, very clear).", "Preposition & Conjunction: Connect words and ideas (in, on, at, because, although)."], "examples": [{"t": "She speaks fluently in every meeting.", "as": "তাই প্ৰতিখন সভাত সলসলীয়াকৈ কথা কয়।", "hi": "वह हर बैठक में धाराप्रवाह बोलती है।"}, {"t": "A calm mind solves hard problems quickly.", "as": "শান্ত মনে কঠিন সমস্যা সোনকালে সমাধান কৰে।", "hi": "शांत मन कठिन समस्याओं को जल्दी हल करता है।"}], "quiz": {"q": "In 'She speaks fluently', what part of speech is 'fluently'?", "opts": ["Adjective", "Adverb", "Preposition", "Noun"], "ans": 1, "exp": "'Fluently' describes HOW she speaks (modifies the verb 'speaks'), so it is an Adverb."}}, {"id": "en_tenses", "level": "Essential", "title": "12 Tenses Master Matrix", "summary": "Speak effortlessly about past, present, and future without tense confusion.", "rules": ["Present Simple (V1 / V1+s): Daily habits & facts — 'I read every morning.'", "Present Continuous (am/is/are + V-ing): Happening right now — 'I am reading now.'", "Present Perfect (has/have + V3): Past action connected to now — 'I have finished my work.'", "Past Simple (V2): Completed past event with time — 'I went to Guwahati yesterday.'", "Past Continuous (was/were + V-ing): Ongoing past action — 'It was raining at 7 PM.'", "Future (will + V1 / going to): Decisions & plans — 'I will call you tomorrow.'"], "examples": [{"t": "I have lived in Assam for ten years.", "as": "মই দহ বছৰ ধৰি অসমত বাস কৰি আছোঁ।", "hi": "मैं दस साल से असम में रह रहा हूँ।"}, {"t": "She had finished the report before noon.", "as": "তাই দুপৰীয়াৰ আগতেই প্ৰতিবেদনটো শেষ কৰিছিল।", "hi": "उसने दोपहर से पहले रिपोर्ट पूरी कर ली थी।"}], "quiz": {"q": "Choose the correct sentence:", "opts": ["I am knowing him since 2020.", "I have known him since 2020.", "I know him since 2020.", "I knew him since 2020."], "ans": 1, "exp": "State verbs like 'know' do not take -ing, and 'since 2020' connects past to present -> Present Perfect ('have known')."}}, {"id": "en_articles", "level": "Core", "title": "Articles (a, an, the) & Zero Article", "summary": "Use a/an by SOUND (not spelling) and know exactly when to skip 'the'.", "rules": ["Use 'an' before VOWEL SOUNDS (an hour, an honest person, an MBA) — not just vowel letters.", "Use 'a' before CONSONANT SOUNDS (a university, a European city, a one-day trip).", "Use 'the' for specific/unique things (the Brahmaputra, the sun, the book you gave me).", "Zero Article: Do NOT use 'the' before general plurals, languages, or meals ('I speak Assamese', 'Dinner is ready')."], "examples": [{"t": "He is an honest officer at a university.", "as": "তেওঁ এখন বিশ্ববিদ্যালয়ৰ এজন সৎ বিষয়া।", "hi": "वे एक विश्वविद्यालय में एक ईमानदार अधिकारी हैं।"}, {"t": "The Brahmaputra flows through Assam.", "as": "ব্ৰহ্মপুত্ৰ অসমৰ মাজেৰে বৈ গৈছে।", "hi": "ब्रह्मपुत्र असम से होकर बहती है।"}], "quiz": {"q": "Fill in the blank: She completed ___ MBA degree in ___ hour.", "opts": ["a / a", "an / an", "a / an", "the / a"], "ans": 1, "exp": "'MBA' starts with an 'em' vowel sound and 'hour' has a silent 'h' -> both take 'an'."}}, {"id": "en_prep", "level": "Intermediate", "title": "Prepositions (in, on, at, since, for)", "summary": "Eliminate the most common preposition errors in spoken & written English.", "rules": ["AT = exact time / specific point (at 6:30 AM, at the station, at night).", "ON = days & surfaces (on Monday, on July 29, on the table).", "IN = months, years, seasons, enclosed spaces (in December, in 2026, in Assam).", "SINCE = starting point (since morning, since 2018); FOR = duration (for two hours, for five days)."], "examples": [{"t": "The train arrives at 8 AM on Monday.", "as": "ৰেলখন সোমবাৰে পুৱা ৮ বজাত আহি পাব।", "hi": "ट्रेन सोमवार को सुबह 8 बजे पहुँचेगी।"}, {"t": "He has been working here since 2022.", "as": "তেওঁ ২০২২ চনৰ পৰা ইয়াত কাম কৰি আছে।", "hi": "वे 2022 से यहाँ काम कर रहे हैं।"}], "quiz": {"q": "We have been waiting ___ three hours ___ 9 AM.", "opts": ["since / for", "for / since", "from / at", "by / since"], "ans": 1, "exp": "Use 'for' with duration (three hours) and 'since' with a starting point (9 AM)."}}, {"id": "en_voice", "level": "Intermediate", "title": "Active & Passive Voice", "summary": "Write crisp formal reports and natural everyday speech by choosing the right voice.", "rules": ["Active Focuses on DOER: Subject + Verb + Object ('The doctor prescribed the medicine.').", "Passive Focuses on ACTION/RESULT: Object + be (tense) + V3 + by Subject ('The medicine was prescribed by the doctor.').", "Present Continuous Passive: is/are + being + V3 ('The report is being prepared.').", "Use Active for direct, energetic speaking; use Passive for official notices and medical/science reports."], "examples": [{"t": "The medicine was distributed to every patient.", "as": "প্ৰতিজন ৰোগীক ঔষধ বিতৰণ কৰা হৈছিল।", "hi": "हर रोगी को दवा वितरित की गई थी।"}, {"t": "The new bridge is being built rapidly.", "as": "নতুন দলংখন দ্ৰুতগতিত নিৰ্মাণ কৰা হৈ আছে।", "hi": "नया पुल तेज़ी से बनाया जा रहा है।"}], "quiz": {"q": "Convert to Passive: 'They are checking the stock.'", "opts": ["The stock is checked.", "The stock was being checked.", "The stock is being checked.", "The stock has been checked."], "ans": 2, "exp": "Present Continuous Active ('are checking') becomes 'is/are + being + V3' ('is being checked')."}}, {"id": "en_modals", "level": "Advanced", "title": "Modals & Polite Fluency", "summary": "Sound natural and polite using could, would, should, might, and must.", "rules": ["Polite Requests: 'Could you please send the file?' or 'Would you mind waiting?' (warmer than 'Send me').", "Advice vs Obligation: 'should' = advice ('You should rest'); 'must / have to' = necessity.", "Possibility: 'may / might / could' ('It might rain this evening').", "Conditionals: Type 1 (real): 'If you practice daily, you will speak fluently.' Type 2 (imaginary): 'If I had time, I would travel.'"], "examples": [{"t": "Could you please explain this rule again?", "as": "অনুগ্ৰহ কৰি এই নিয়মটো আকৌ এবাৰ বুজাই দিবনে?", "hi": "क्या आप कृपया यह नियम फिर से समझा सकते हैं?"}, {"t": "If you practice daily, your fluency will grow.", "as": "যদি আপুনি দৈনিক অনুশীলন কৰে, আপোনাৰ সাৱলীলতা বাঢ়িব।", "hi": "यदि आप रोज़ अभ्यास करेंगे, तो आपकी धाराप्रवाहता बढ़ेगी।"}], "quiz": {"q": "Which is the most polite way to ask a colleague for help?", "opts": ["Give me that report now.", "You must help me.", "Could you please share the report when free?", "Help me fast."], "ans": 2, "exp": "'Could you please...' softens a request and sounds professional and courteous."}}], "as": [{"id": "as_phonology", "level": "উচ্চাৰণ (Phonology)", "title": "শুদ্ধ অসমীয়া উচ্চাৰণ (Authentic Assamese Sounds)", "summary": "অসমীয়াৰ নিজস্ব ধ্বনি — শ/ষ/স (/x/), চ/ছ (/s/), জ/য (/z/), ৱ (/w/) আৰু ৰ (/ɹ/) শুদ্ধকৈ শিকক।", "rules": ["শ, ষ, স → /x/ (খ-সদৃশ কোমল কণ্ঠ্য ধ্বনি 'x', বঙালী 'শ/sh' নহয়): অসম (Oxom /ɔxɔm/), সময় (Xomoy), সাহস (Xahox), শান্তি (Xanti)।", "চ, ছ → /s/ (ইংৰাজী 's'ৰ দৰে, 'ch' নহয়): চাহ (Sah /sah/), চৰাই (Sorai), ছাত্ৰ (Satro), চহৰ (Xohor/Sohor)।", "জ, ঝ, য → /z/ (ইংৰাজী 'z'ৰ দৰে, 'j' নহয়): জোন (Zun /zun/), জীৱন (Zibon/Ziwon), যাত্ৰা (Zatra), জ্বৰ (Zor)।", "ৱ → /w/ (ইংৰাজী 'w'ৰ দৰে, 'b' নহয়): খোৱা (Khuwa /kʰuwa/), যোৱা (Zuwa), হোৱা (Huwa), সেৱা (Xewa)।", "ৰ → /ɹ/ (অসমীয়া জিভাৰ আগৰ কোমল 'r'): মৰম (Morom), বৰষুণ (Boroxun), প্ৰকৃতি (Prokriti)।", "ঙ / ং → /ŋ/ ('ng') আৰু ক্ষ → /kʰ/: ৰঙালী (Rongali), বঙাইগাঁও (Bongaigaon), ক্ষমা (Khoma)।"], "examples": [{"t": "অসমৰ চাহ আৰু বৰষুণ মোৰ বৰ মৰমৰ।", "as": "Oxomor sah aru boroxun mur bor moromor. (/ɔxɔmɔɹ sah aɹu bɔɹɔxun/)", "hi": "असम की चाय और बारिश मुझे बहुत प्यारी हैं।"}, {"t": "সময়মতে খোৱা-বোৱা কৰি শান্তিৰে জীৱন কটাওক।", "as": "Xomoymote khuwa-buwa kori xantire ziwon kotaok.", "hi": "समय पर खान-पान करके शांति से जीवन बिताइए।"}, {"t": "সাহস আৰু সেৱাই মানুহক মহান কৰে।", "as": "Xahox aru xewai manuhok mohan kore.", "hi": "साहस और सेवा मनुष्य को महान बनाते हैं।"}], "quiz": {"q": "শুদ্ধ অসমীয়া উচ্চাৰণত 'অসম' আৰু 'চাহ' কেনেকৈ উচ্চাৰণ কৰা হয়?", "opts": ["Oshom / Chah", "Oxom (/ɔxɔm/) / Sah (/sah/)", "Asam / Chaah", "Okom / Zah"], "ans": 1, "exp": "অসমীয়াত স/শ/ষ-ৰ ধ্বনি /x/ ('Oxom') আৰু চ/ছ-ৰ ধ্বনি /s/ ('Sah') হয় — এইটোৱেই অসমীয়া উচ্চাৰণৰ মূল বৈশিষ্ট্য।"}}, {"id": "as_pod", "level": "মূল (Core)", "title": "অসমীয়া পদ (Parts of Speech)", "summary": "অসমীয়া ব্যাকৰণৰ ৫ প্ৰকাৰৰ পদ — বিশেষ্য, বিশেষণ, সৰ্বনাম, অব্যয় আৰু ক্ৰিয়া।", "rules": ["বাক্যত ব্যৱহাৰ হোৱা অৰ্থযুক্ত প্ৰতিটো শব্দকে 'পদ' বোলে। পদ মূলতঃ ৫ প্ৰকাৰৰ।", "১. বিশেষ্য (Noun): নাম বুজোৱা পদ — যেনে: অসম, ব্ৰহ্মপুত্ৰ, কিতাপ, সততা।", "২. বিশেষণ (Adjective): গুণ, দোষ, অৱস্থা বা সংখ্যা বুজোৱা পদ — যেনে: সেউজীয়া বাগিচা, শান্ত মন।", "৩. সৰ্বনাম (Pronoun): বিশেষ্যৰ সলনি ব্যৱহাৰ হোৱা পদ — যেনে: মই, তুমি, আপুনি, তেওঁ, সিহঁত।", "৪. অব্যয় (Indeclinable): যাৰ কোনো ৰূপ সলনি নহয় — যেনে: আৰু, কিন্তু, অথবা, হে, বাঃ।", "৫. ক্ৰিয়া (Verb): কোনো কাম কৰা বা হোৱা বুজোৱা পদ — যেনে: পঢ়িছে, গৈছিল, খাব।"], "examples": [{"t": "ব্ৰহ্মপুত্ৰ এখন বিশাল নদী।", "as": "ব্ৰহ্মপুত্ৰ (বিশেষ্য), বিশাল (বিশেষণ)।", "hi": "ब्रह्मपुत्र एक विशाल नदी है।"}, {"t": "তেওঁ সদায় সঁচা কথা কয়।", "as": "তেওঁ (সৰ্বনাম), সঁচা (বিশেষণ), কয় (ক্ৰিয়া)।", "hi": "वे हमेशा सच बोलते हैं।"}], "quiz": {"q": "'সেউজীয়া চাহ বাগিচা' — ইয়াত 'সেউজীয়া' কোনবিধ পদ?", "opts": ["বিশেষ্য", "বিশেষণ", "সৰ্বনাম", "অব্যয়"], "ans": 1, "exp": "'সেউজীয়া' শব্দই বাগিচাখনৰ ৰং বা গুণ বুজাইছে, গতিকে ই বিশেষণ পদ।"}}, {"id": "as_bibhakti", "level": "অত্যাৱশ্যকীয়", "title": "বিভক্তি আৰু কাৰক (Case Endings)", "summary": "শুদ্ধ অসমীয়া বাক্য গঠনৰ বাবে সাতোটা বিভক্তিৰ সঠিক প্ৰয়োগ শিকক।", "rules": ["প্ৰথমা (-এ, -ই): কৰ্তা কাৰকত — 'ল'ৰাজনে কিতাপ পঢ়িছে।' ('নে' নহয়, '-এ' যোগ হয়)।", "দ্বিতীয়া (-ক): কৰ্ম কাৰকত — 'ৰোগীজনক ঔষধ দিয়ক।'", "তৃতীয়া (-ৰে, -এৰে, দ্বাৰা): কৰণ কাৰকত — 'কলমেৰে লিখা হৈছে।'", "চতুৰ্থী (-লৈ): নিমিত্ত বা গন্তব্য বুজাবলৈ — 'মই বজাৰলৈ যাম।'", "পঞ্চমী (-ৰ পৰা): অপাদান কাৰকত — 'গছৰ পৰা পাত সৰিছে।'", "ষষ্ঠী (-ৰ): সম্বন্ধ বুজাবলৈ — 'অসমৰ সংস্কৃতি অতি সমৃদ্ধ।'", "সপ্তমী (-ত): স্থান বা সময় বুজাবলৈ — 'পুৱাত বতাহ শীতল থাকে।'"], "examples": [{"t": "মই কাইলৈ তেজপুৰলৈ যাম।", "as": "'তেজপুৰ + লৈ' — চতুৰ্থী বিভক্তি।", "hi": "मैं कल तेज़पुर जाऊँगा।"}, {"t": "গছৰ পৰা আমটো সৰি পৰিল।", "as": "'গছ + ৰ পৰা' — পঞ্চমী বিভক্তি।", "hi": "पेड़ से आम गिर गया।"}], "quiz": {"q": "'মই বিদ্যালয়___ যাওঁ।' — খালী ঠাইত শুদ্ধ বিভক্তি কি হ'ব?", "opts": ["ৰ", "ত", "লৈ", "ক"], "ans": 2, "exp": "কোনো ঠাইলৈ যোৱা (direction/destination) বুজাবলৈ চতুৰ্থী বিভক্তি '-লৈ' ব্যৱহাৰ হয় ('বিদ্যালয়লৈ')।"}}, {"id": "as_classifiers", "level": "সাৱলীলতা (Fluency)", "title": "নিৰ্দিষ্টতা বাচক প্ৰত্যয় (Classifiers)", "summary": "অসমীয়া ভাষাৰ অনন্য সৌন্দৰ্য — -টো, -জন, -খন, -ডাল, -গছ সঠিকভাৱে ব্যৱহাৰ কৰক।", "rules": ["-জন / -জনী / -গৰাকী: মানুহৰ ক্ষেত্ৰত — এজন শিক্ষক (পুং), এগৰাকী চিকিৎসক (সন্মানীয়/উভয়)।", "-খন: বহল বা চেপেটা বস্তুৰ ক্ষেত্ৰত — কিতাপখন, নদীখন, বাগিচাখন, চহৰখন।", "-ডাল / -গছ: দীঘল বা লাহী বস্তুৰ ক্ষেত্ৰত — কলমডাল, ৰাস্তাডাল, চুলিগছ, মালাগছ।", "-টো: সৰু বস্তু, জীৱ-জন্তু বা সংখ্যাৰ ক্ষেত্ৰত — চৰাইটো, ফলটো, দিনটো।", "-যোৰ: যোৰা বস্তুৰ ক্ষেত্ৰত — জোতাযোৰ, চশমাযোৰ।"], "examples": [{"t": "কিতাপখন মেজৰ ওপৰত থৈ দিয়ক।", "as": "কিতাপৰ লগত '-খন' প্ৰত্যয় ব্যৱহাৰ হয়।", "hi": "किताब को मेज़ पर रख दीजिए।"}, {"t": "এগৰাকী ভাল শিক্ষকে সমাজ গঢ়ে।", "as": "সন্মানীয় ব্যক্তিৰ ক্ষেত্ৰত '-গৰাকী' উত্তম।", "hi": "एक अच्छे शिक्षक समाज का निर्माण करते हैं।"}], "quiz": {"q": "'নদী' শব্দৰ লগত কোনটো নিৰ্দিষ্টতা বাচক প্ৰত্যয় শুদ্ধ?", "opts": ["নদীটো", "নদীডাল", "নদীখন", "নদীজন"], "ans": 2, "exp": "বিস্তৃত বা বহল বস্তু/নদী/কিতাপ/বাগিচাৰ ক্ষেত্ৰত '-খন' ('নদীখন') ব্যৱহাৰ হয়।"}}, {"id": "as_tenses", "level": "অত্যাৱশ্যকীয়", "title": "কাল আৰু ক্ৰিয়াৰ ৰূপ (Assamese Tenses)", "summary": "মই, তুমি, আপুনি আৰু তেওঁৰ লগত বৰ্তমান, অতীত আৰু ভৱিষ্যত কালৰ শুদ্ধ ক্ৰিয়া।", "rules": ["বৰ্তমান (Present): মই কৰোঁ • তুমি কৰা • আপুনি কৰে • তেওঁ কৰে।", "ঘটমান বৰ্তমান (Continuous): মই কৰি আছোঁ • তুমি কৰি আছা • আপুনি কৰি আছে।", "অতীত (Past): মই কৰিলোঁ • তুমি কৰিলা • আপুনি কৰিলে • তেওঁ কৰিলে।", "ভৱিষ্যত (Future): মই কৰিম • তুমি কৰিবা • আপুনি কৰিব • তেওঁ কৰিব।", "সন্মানসূচক অনুজ্ঞা (Polite Request): 'আপুনি বহক', 'অনুগ্ৰহ কৰি চাওক', 'ভালদৰে থাকিব'।"], "examples": [{"t": "মই দৈনিক ইংৰাজী আৰু অসমীয়া পঢ়োঁ।", "as": "নিত্য বৰ্তমান কাল (Daily habit)।", "hi": "मैं रोज़ अंग्रेज़ी और असमिया पढ़ता हूँ।"}, {"t": "আপুনি অনুগ্ৰহ কৰি ইয়াত বহক।", "as": "সন্মানসূচক বৰ্তমান অনুজ্ঞা।", "hi": "कृपया आप यहाँ बैठिए।"}], "quiz": {"q": "'আপুনি কাইলৈ আহি___।' — ভৱিষ্যত কালৰ শুদ্ধ ৰূপ কোনটো?", "opts": ["আহিম", "আহিবা", "আহিব", "আহিলে"], "ans": 2, "exp": "'আপুনি' সৰ্বনামৰ লগত ভৱিষ্যত কালত '-ব' প্ৰত্যয় যোগ হয় ('আহিব')।"}}, {"id": "as_spelling", "level": "শুদ্ধতা (Accuracy)", "title": "শুদ্ধ অসমীয়া বানান (ৰ, ৱ, শ/ষ/স)", "summary": "অসমীয়া লিপিত ৰ আৰু ৱ-ৰ সঠিক ব্যৱহাৰ আৰু সচৰাচৰ হোৱা বানান ভুল।", "rules": ["অসমীয়া ভাষাত সদায় 'ৰ' (পেটকটা ৰ) ব্যৱহাৰ হয় — যেনে: মৰম, ঘৰ, অসমীয়া, প্ৰকৃতি।", "অন্তঃস্থ 'ৱ' (অসমীয়া ৱ) ব্যৱহাৰ হয় — যেনে: ৱেব, ধন্যবাদ নহয় কিন্তু খোৱা, যোৱা, হোৱা, সেৱা, দেৱতা।", "ক্ৰিয়াৰ পাছত 'ৱা' ৰূপ: খা → খোৱা, যা → যোৱা, হ → হোৱা, পা → পোৱা।", "চন্দ্ৰবিন্দু (ঁ) অৰ্থ সলনি কৰে: 'কৰো' নহয় 'কৰোঁ' (মই কৰোঁ), 'আছো' নহয় 'আছোঁ' (মই আছোঁ)।"], "examples": [{"t": "মই অসমীয়া ভাষা ভালপাওঁ।", "as": "'মই'ৰ ক্ৰিয়াত চন্দ্ৰবিন্দু (ঁ) অপৰিহাৰ্য।", "hi": "मुझे असमिया भाषा पसंद है।"}, {"t": "সমাজৰ সেৱা কৰাটো আমাৰ কৰ্তব্য।", "as": "'সেৱা'ত শুদ্ধ অসমীয়া 'ৱ' ব্যৱহাৰ হৈছে।", "hi": "समाज की सेवा करना हमारा कर्तव्य है।"}], "quiz": {"q": "'মই কিতাপ পঢ়ি ___।' — শুদ্ধ বানান কোনটো?", "opts": ["আছো", "আছোঁ", "আছা", "আছে"], "ans": 1, "exp": "উত্তম পুৰুষ ('মই')ৰ ক্ৰিয়াৰ শেষত চন্দ্ৰবিন্দু (ঁ) বহে — 'আছোঁ'।"}}, {"id": "as_sandhi", "level": "উচ্চতৰ (Advanced)", "title": "সন্ধি, সমাস আৰু জতুৱা ঠাঁচ", "summary": "শব্দ গঠনৰ সন্ধি-সমাস আৰু কথন শৈলী সমৃদ্ধ কৰা জতুৱা ঠাঁচ শিকক।", "rules": ["স্বৰসন্ধি: বিদ্যা + আলয় = বিদ্যালয় • সূৰ্য + উদয় = সূৰ্যোদয় • মহা + উৎসৱ = মহোৎসৱ।", "দ্বন্দ্ব সমাস: মা আৰু দেউতা = মা-দেউতা • দিন আৰু ৰাতি = দিন-ৰাতি।", "তৎপুৰুষ সমাস: চাহৰ বাগিচা = চাহ বাগিচা • দেশৰ ভক্তি = দেশভক্তি।", "জতুৱা ঠাঁচ (Idioms): 'কঁকালত টঙালি বন্ধা' (সাজু হোৱা), 'চকু চৰহা' (ঈৰ্ষাপৰায়ণ), 'আকাশ-পাতাল' (বহুত পাৰ্থক্য)।"], "examples": [{"t": "পৰীক্ষাৰ বাবে তেওঁ কঁকালত টঙালি বান্ধিছে।", "as": "অৰ্থ: সম্পূৰ্ণভাৱে সাজু হৈছে।", "hi": "परीक्षा के लिए उन्होंने कमर कस ली है।"}, {"t": "মহা + উৎসৱ = মহোৎসৱ।", "as": "আ + উ = ও (গুণ সন্ধি)।", "hi": "महा + उत्सव = महोत्सव।"}], "quiz": {"q": "'সূৰ্য + উদয়' — সন্ধি ভাঙিলে বা লগ লগালে শুদ্ধ ৰূপ কি হ'ব?", "opts": ["সূৰ্যদয়", "সূৰ্যোদয়", "সূৰ্যউদয়", "সূৰ্যাদয়"], "ans": 1, "exp": "অ + উ = ও হয়, গতিকে সূৰ্য + উদয় = সূৰ্যোদয়।"}}], "hi": [{"id": "hi_pos", "level": "मूल (Core)", "title": "शब्द भेद (Hindi Parts of Speech)", "summary": "हिन्दी वाक्य के मुख्य अंग — संज्ञा, सर्वनाम, विशेषण, क्रिया और अव्यय को उदाहरण सहित समझें।", "rules": ["संज्ञा (Noun): व्यक्ति, स्थान, वस्तु या भाव का नाम — भारत, असम, किताब, ईमानदारी।", "सर्वनाम (Pronoun): संज्ञा के स्थान पर — मैं, तुम, आप, वह, हम, वे।", "विशेषण (Adjective): संज्ञा/सर्वनाम की विशेषता — सुंदर सुबह, मीठी चाय, शांत मन।", "क्रिया (Verb): काम का होना या करना — पढ़ना, बोलना, चलना, समझना।", "अव्यय (Indeclinable): जिनका रूप नहीं बदलता — और, लेकिन, क्योंकि, धीरे-धीरे, आज।"], "examples": [{"t": "वह रोज़ सुबह शांत मन से पढ़ता है।", "as": "তেওঁ সদায় পুৱা শান্ত মনেৰে পঢ়ে।", "hi": "वह (सर्वनाम), शांत (विशेषण), पढ़ता है (क्रिया)।"}, {"t": "परिश्रम और धैर्य से सफलता मिलती है।", "as": "পৰিশ্ৰম আৰু ধৈৰ্যৰ দ্বাৰা সফলতা পোৱা যায়।", "hi": "'और' समुच्चयबोधक अव्यय है।"}], "quiz": {"q": "'ठंडा पानी पियो' — इस वाक्य में 'ठंडा' क्या है?", "opts": ["संज्ञा", "सर्वनाम", "विशेषण", "क्रिया"], "ans": 2, "exp": "'ठंडा' शब्द 'पानी' (संज्ञा) की विशेषता बताता है, इसलिए यह विशेषण है।"}}, {"id": "hi_ling", "level": "अत्यंत आवश्यक", "title": "लिंग और वचन (का / की / के नियम)", "summary": "हिन्दी बोलने में सबसे आम गलती (पुल्लिंग/स्त्रीलिंग और का-की-के) को जड़ से ठीक करें।", "rules": ["हिन्दी में दो लिंग हैं: पुल्लिंग (Masculine: घर, दिन, पानी, समय) और स्त्रीलिंग (Feminine: किताब, नदी, चाय, सुबह, भाषा)।", "का = पुल्लिंग एकवचन ('मेरा भाई', 'असम का मौसम')।", "की = स्त्रीलिंग एकवचन/बहुवचन ('मेरी किताब', 'असम की चाय', 'हिंदी की भाषा')।", "के = पुल्लिंग बहुवचन या आदरसूचक ('मेरे दोस्त', 'आपके पिताजी')।", "क्रिया भी लिंग के अनुसार बदलती है: 'लड़का जाता है' • 'लड़की जाती है' • 'वे जाते हैं'।"], "examples": [{"t": "असम की चाय पूरी दुनिया में प्रसिद्ध है।", "as": "অসমৰ চাহ সমগ্ৰ বিশ্বতে বিখ্যাত।", "hi": "'चाय' स्त्रीलिंग है, इसलिए 'की' लगा।"}, {"t": "मेरी किताब मेज़ पर रखी है।", "as": "মোৰ কিতাপখন মেজৰ ওপৰত থোৱা আছে।", "hi": "'किताब' स्त्रीलिंग है -> मेरी / रखी है।"}], "quiz": {"q": "सही वाक्य चुनिए:", "opts": ["असम का चाय बहुत अच्छा है।", "असम की चाय बहुत अच्छी है।", "असम के चाय बहुत अच्छा है।", "असम की चाय बहुत अच्छा है।"], "ans": 1, "exp": "'चाय' स्त्रीलिंग संज्ञा है, इसलिए 'की' और 'अच्छी है' सही होगा।"}}, {"id": "hi_karak", "level": "महत्वपूर्ण", "title": "कारक और विभक्ति (ने, को, से, में, पर)", "summary": "हिन्दी में 'ने' का सही प्रयोग और सभी 8 कारकों को आसानी से सीखें।", "rules": ["कर्ता (ने): भूतकाल में सकर्मक क्रिया (Transitive Verb) के साथ — 'मैंने किताब पढ़ी', 'उसने दवा ली'। (अकर्मक जैसे 'गया/आया/सोया' में 'ने' नहीं लगता: 'मैं गया', 'मैंने गया' गलत है!)।", "कर्म (को): 'रोगी को पानी दीजिए।'", "करण (से / के द्वारा): साधन — 'कलम से लिखो।' • अपादान (से): अलग होना — 'पेड़ से पत्ता गिरा।'", "संप्रदान (के लिए): 'स्वास्थ्य के लिए व्यायाम ज़रूरी है।'", "अधिकरण (में / पर): स्थान — 'घर में', 'मेज़ पर'।"], "examples": [{"t": "मैंने आज एक नया शब्द सीखा।", "as": "মই আজি এটা নতুন শব্দ শিকিলোঁ।", "hi": "सकर्मक भूतकाल -> 'मैंने' + 'सीखा'।"}, {"t": "मैं कल बाज़ार गया था।", "as": "মই কালি বজাৰলৈ গৈছিলোঁ।", "hi": "'जाना' अकर्मक है, इसलिए 'ने' नहीं लगता।"}], "quiz": {"q": "निम्नलिखित में से कौन-सा वाक्य शुद्ध है?", "opts": ["मैंने कल दिल्ली गया।", "मैं कल दिल्ली गया।", "मैंने कल दिल्ली गई।", "मुझको कल दिल्ली गया।"], "ans": 1, "exp": "'जाना' अकर्मक क्रिया है, इसलिए कर्ता के साथ 'ने' का प्रयोग नहीं होता -> 'मैं कल दिल्ली गया।'"}}, {"id": "hi_kaal", "level": "अत्यंत आवश्यक", "title": "काल (वर्तमान, भूत और भविष्यत्)", "summary": "तीनों कालों में धाराप्रवाह हिन्दी बोलने के सरल सूत्र।", "rules": ["सामान्य वर्तमान (ता है / ती है / ते हैं): आदत — 'मैं रोज़ अभ्यास करता हूँ।' / 'वह पढ़ती है।'", "अपूर्ण वर्तमान (रहा है / रही है / रहे हैं): अभी चल रहा है — 'बारिश हो रही है।'", "सामान्य भूत (आ / ई / ए): 'उसने उत्तर दिया।' • पूर्ण भूत (था / थी / थे): 'हम मिल चुके थे।'", "सामान्य भविष्यत् (ऊँगा / एगा / एगी / एँगे): 'मैं कल ज़रूर आऊँगा।' • 'आप कब आएँगे?'"], "examples": [{"t": "हम कल सुबह आठ बजे मिलेंगे।", "as": "আমি কাইলৈ পুৱা আঠ বজাত লগ পাম।", "hi": "सामान्य भविष्यत् काल।"}, {"t": "बाहर हल्की बारिश हो रही है।", "as": "বাহিৰত লাহে লাহে বৰষুণ দি আছে।", "hi": "अपूर्ण वर्तमान काल (Continuous)।"}], "quiz": {"q": "'तुम कल क्या ___?' — भविष्यत् काल के लिए सही क्रिया:", "opts": ["करते हो", "कर रहे हो", "करोगे", "किया"], "ans": 2, "exp": "'तुम' के साथ भविष्यत् काल में 'करोगे' का प्रयोग होता है।"}}, {"id": "hi_sandhi", "level": "उन्नत (Advanced)", "title": "संधि और समास (Word Formation)", "summary": "हिन्दी और असमिया दोनों में काम आने वाले संधि-समास के मूल नियम।", "rules": ["दीर्घ संधि: विद्या + आलय = विद्यालय • धर्म + अर्थ = धर्मार्थ।", "गुण संधि: सूर्य + उदय = सूर्योदय • महा + उत्सव = महोत्सव।", "द्वंद्व समास: माता और पिता = माता-पिता • सुख और दुःख = सुख-दुःख।", "तत्पुरुष समास: देश का भक्त = देशभक्त • रसोई के लिए घर = रसोईघर।", "बहुव्रीहि समास: नीला है कंठ जिसका = नीलकंठ (शिव)।"], "examples": [{"t": "विद्या + आलय = विद्यालय।", "as": "বিদ্যা + আলয় = বিদ্যালয়।", "hi": "आ + आ = आ (दीर्घ स्वर संधि)।"}, {"t": "देशभक्ति सबसे बड़ा कर्तव्य है।", "as": "দেশভক্তি আটাইতকৈ ডাঙৰ কৰ্তব্য।", "hi": "तत्पुरुष समास (देश के लिए भक्ति)।"}], "quiz": {"q": "'हिम + आलय' की सही संधि क्या होगी?", "opts": ["हिमल्य", "हिमालय", "हेमालय", "हिमआलय"], "ans": 1, "exp": "अ + आ = आ (दीर्घ संधि), अतः हिम + आलय = हिमालय।"}}, {"id": "hi_muhavare", "level": "धाराप्रवाह (Fluency)", "title": "शुद्ध वर्तनी और लोकप्रिय मुहावरे", "summary": "रोज़मर्रा की बातचीत को प्रभावशाली बनाने वाले मुहावरे और विनम्र वाक्य।", "rules": ["विनम्र निवेदन (Polite Hindi): 'कृपया बैठिए', 'क्या आप मेरी मदद कर सकते हैं?', 'क्षमा कीजिए'।", "नौ दो ग्यारह होना = भाग जाना • आँखों का तारा = बहुत प्यारा।", "कमर कसना = पूरी तरह तैयार होना • चार चाँद लगाना = शोभा बढ़ाना।", "शुद्ध वर्तनी ध्यान दें: 'आशीर्वाद' (आशिर्वाद नहीं), 'कवयित्री' (कवियत्री नहीं), 'उज्ज्वल' (दोनों ज आधे)।"], "examples": [{"t": "आपकी मुस्कान ने महफ़िल में चार चाँद लगा दिए।", "as": "আপোনাৰ হাঁহিয়ে সভাখনৰ সৌন্দৰ্য দুগুণে বঢ়ালে।", "hi": "मुहावरा: चार चाँद लगाना (शोभा बढ़ाना)।"}, {"t": "कृपया अपनी सेहत का ध्यान रखिए।", "as": "অনুগ্ৰহ কৰি নিজৰ স্বাস্থ্যৰ যত্ন লওক।", "hi": "विनम्र और स्वाभाविक हिन्दी अभिव्यक्ति।"}], "quiz": {"q": "'आँखों का तारा' मुहावरे का सही अर्थ क्या है?", "opts": ["बहुत दूर होना", "बहुत प्यारा होना", "गुस्सा होना", "नींद आना"], "ans": 1, "exp": "'आँखों का तारा' का अर्थ है 'अत्यंत प्रिय या बहुत प्यारा होना'।"}}]};
+      const GRAMMAR_CURRICULUM = {"en": [{"id": "en_phonology", "level": "Pronunciation", "title": "Clear English Pronunciation & Stress", "summary": "Master vowel length, word stress, silent letters, and natural -ed endings for crisp spoken English.", "rules": ["Vowel Length Matters: Short /ɪ/ vs long /iː/ changes meaning — 'ship' (/ʃɪp/) vs 'sheep' (/ʃiːp/), 'live' vs 'leave'.", "Silent Letters: Never pronounce silent consonants — 'honest' (/ˈɒn.ɪst/), 'hour' (/aʊər/), 'know' (/nəʊ/), 'debt' (/det/), 'subtle' (/ˈsʌt.əl/).", "Three '-ed' Endings: /t/ after voiceless sounds ('worked', 'helped'), /d/ after voiced sounds ('played', 'called'), /ɪd/ only after t/d ('wanted', 'needed').", "Word Stress Shifts Meaning: NOUN has first-syllable stress ('RE-cord', 'PRE-sent'), VERB has second-syllable stress ('re-CORD', 'pre-SENT').", "Clear 'v' vs 'w': For 'v' (very, voice), upper teeth gently touch the lower lip; for 'w' (water, warm), round both lips without teeth."], "examples": [{"t": "Please leave the ship before six o'clock.", "as": "অনুগ্ৰহ কৰি ছয় বজাৰ আগতে জাহাজখন এৰি যাব।", "hi": "कृपया छह बजे से पहले जहाज़ से उतर जाएँ।"}, {"t": "She worked hard and presented a clear record.", "as": "তাই কঠোৰ পৰিশ্ৰম কৰিলে আৰু এটা স্পষ্ট নথি দাখিল কৰিলে।", "hi": "उसने कड़ी मेहनत की और एक स्पष्ट रिकॉर्ड प्रस्तुत किया।"}, {"t": "An honest voice brings warm confidence.", "as": "এটা সৎ কণ্ঠস্বৰে উমাল আত্মবিশ্বাস কঢ়িয়াই আনে।", "hi": "एक ईमानदार आवाज़ गहरा आत्मविश्वास लाती है।"}], "quiz": {"q": "How is the '-ed' ending pronounced in 'worked' and 'helped'?", "opts": ["/ɪd/ (work-id)", "/t/ (workt / helpt)", "/d/ (work-d)", "Silent"], "ans": 1, "exp": "After voiceless consonants like /k/ and /p/, '-ed' is pronounced as a crisp /t/ ('workt', 'helpt'), never 'work-id'."}}, {"id": "en_pos", "level": "Core", "title": "Parts of Speech (8 Pillars)", "summary": "Master the 8 building blocks of every English sentence with Assamese & Hindi parallels.", "rules": ["Noun (বিশেষ্য / संज्ञा): Names a person, place, thing, or idea (river, courage, Assam).", "Pronoun (সৰ্বনাম / सर्वनाम): Replaces a noun to avoid repetition (he, she, they, which).", "Verb (ক্ৰিয়া / क्रिया): Shows action or state of being (speak, learn, is, become).", "Adjective (বিশেষণ / विशेषण): Describes a noun (serene morning, bright idea).", "Adverb (ক্ৰিয়া-বিশেষণ / क्रिया-विशेषण): Modifies a verb/adjective (speak fluently, very clear).", "Preposition & Conjunction: Connect words and ideas (in, on, at, because, although)."], "examples": [{"t": "She speaks fluently in every meeting.", "as": "তাই প্ৰতিখন সভাত সলসলীয়াকৈ কথা কয়।", "hi": "वह हर बैठक में धाराप्रवाह बोलती है।"}, {"t": "A calm mind solves hard problems quickly.", "as": "শান্ত মনে কঠিন সমস্যা সোনকালে সমাধান কৰে।", "hi": "शांत मन कठिन समस्याओं को जल्दी हल करता है।"}], "quiz": {"q": "In 'She speaks fluently', what part of speech is 'fluently'?", "opts": ["Adjective", "Adverb", "Preposition", "Noun"], "ans": 1, "exp": "'Fluently' describes HOW she speaks (modifies the verb 'speaks'), so it is an Adverb."}}, {"id": "en_tenses", "level": "Essential", "title": "12 Tenses Master Matrix", "summary": "Speak effortlessly about past, present, and future without tense confusion.", "rules": ["Present Simple (V1 / V1+s): Daily habits & facts — 'I read every morning.'", "Present Continuous (am/is/are + V-ing): Happening right now — 'I am reading now.'", "Present Perfect (has/have + V3): Past action connected to now — 'I have finished my work.'", "Past Simple (V2): Completed past event with time — 'I went to Guwahati yesterday.'", "Past Continuous (was/were + V-ing): Ongoing past action — 'It was raining at 7 PM.'", "Future (will + V1 / going to): Decisions & plans — 'I will call you tomorrow.'"], "examples": [{"t": "I have lived in Assam for ten years.", "as": "মই দহ বছৰ ধৰি অসমত বাস কৰি আছোঁ।", "hi": "मैं दस साल से असम में रह रहा हूँ।"}, {"t": "She had finished the report before noon.", "as": "তাই দুপৰীয়াৰ আগতেই প্ৰতিবেদনটো শেষ কৰিছিল।", "hi": "उसने दोपहर से पहले रिपोर्ट पूरी कर ली थी।"}], "quiz": {"q": "Choose the correct sentence:", "opts": ["I am knowing him since 2020.", "I have known him since 2020.", "I know him since 2020.", "I knew him since 2020."], "ans": 1, "exp": "State verbs like 'know' do not take -ing, and 'since 2020' connects past to present -> Present Perfect ('have known')."}}, {"id": "en_articles", "level": "Core", "title": "Articles (a, an, the) & Zero Article", "summary": "Use a/an by SOUND (not spelling) and know exactly when to skip 'the'.", "rules": ["Use 'an' before VOWEL SOUNDS (an hour, an honest person, an MBA) — not just vowel letters.", "Use 'a' before CONSONANT SOUNDS (a university, a European city, a one-day trip).", "Use 'the' for specific/unique things (the Brahmaputra, the sun, the book you gave me).", "Zero Article: Do NOT use 'the' before general plurals, languages, or meals ('I speak Assamese', 'Dinner is ready')."], "examples": [{"t": "He is an honest officer at a university.", "as": "তেওঁ এখন বিশ্ববিদ্যালয়ৰ এজন সৎ বিষয়া।", "hi": "वे एक विश्वविद्यालय में एक ईमानदार अधिकारी हैं।"}, {"t": "The Brahmaputra flows through Assam.", "as": "ব্ৰহ্মপুত্ৰ অসমৰ মাজেৰে বৈ গৈছে।", "hi": "ब्रह्मपुत्र असम से होकर बहती है।"}], "quiz": {"q": "Fill in the blank: She completed ___ MBA degree in ___ hour.", "opts": ["a / a", "an / an", "a / an", "the / a"], "ans": 1, "exp": "'MBA' starts with an 'em' vowel sound and 'hour' has a silent 'h' -> both take 'an'."}}, {"id": "en_prep", "level": "Intermediate", "title": "Prepositions (in, on, at, since, for)", "summary": "Eliminate the most common preposition errors in spoken & written English.", "rules": ["AT = exact time / specific point (at 6:30 AM, at the station, at night).", "ON = days & surfaces (on Monday, on July 29, on the table).", "IN = months, years, seasons, enclosed spaces (in December, in 2026, in Assam).", "SINCE = starting point (since morning, since 2018); FOR = duration (for two hours, for five days)."], "examples": [{"t": "The train arrives at 8 AM on Monday.", "as": "ৰেলখন সোমবাৰে পুৱা ৮ বজাত আহি পাব।", "hi": "ट्रेन सोमवार को सुबह 8 बजे पहुँचेगी।"}, {"t": "He has been working here since 2022.", "as": "তেওঁ ২০২২ চনৰ পৰা ইয়াত কাম কৰি আছে।", "hi": "वे 2022 से यहाँ काम कर रहे हैं।"}], "quiz": {"q": "We have been waiting ___ three hours ___ 9 AM.", "opts": ["since / for", "for / since", "from / at", "by / since"], "ans": 1, "exp": "Use 'for' with duration (three hours) and 'since' with a starting point (9 AM)."}}, {"id": "en_voice", "level": "Intermediate", "title": "Active & Passive Voice", "summary": "Write crisp formal reports and natural everyday speech by choosing the right voice.", "rules": ["Active Focuses on DOER: Subject + Verb + Object ('The doctor prescribed the medicine.').", "Passive Focuses on ACTION/RESULT: Object + be (tense) + V3 + by Subject ('The medicine was prescribed by the doctor.').", "Present Continuous Passive: is/are + being + V3 ('The report is being prepared.').", "Use Active for direct, energetic speaking; use Passive for official notices and medical/science reports."], "examples": [{"t": "The medicine was distributed to every patient.", "as": "প্ৰতিজন ৰোগীক ঔষধ বিতৰণ কৰা হৈছিল।", "hi": "हर रोगी को दवा वितरित की गई थी।"}, {"t": "The new bridge is being built rapidly.", "as": "নতুন দলংখন দ্ৰুতগতিত নিৰ্মাণ কৰা হৈ আছে।", "hi": "नया पुल तेज़ी से बनाया जा रहा है।"}], "quiz": {"q": "Convert to Passive: 'They are checking the stock.'", "opts": ["The stock is checked.", "The stock was being checked.", "The stock is being checked.", "The stock has been checked."], "ans": 2, "exp": "Present Continuous Active ('are checking') becomes 'is/are + being + V3' ('is being checked')."}}, {"id": "en_modals", "level": "Advanced", "title": "Modals & Polite Fluency", "summary": "Sound natural and polite using could, would, should, might, and must.", "rules": ["Polite Requests: 'Could you please send the file?' or 'Would you mind waiting?' (warmer than 'Send me').", "Advice vs Obligation: 'should' = advice ('You should rest'); 'must / have to' = necessity.", "Possibility: 'may / might / could' ('It might rain this evening').", "Conditionals: Type 1 (real): 'If you practice daily, you will speak fluently.' Type 2 (imaginary): 'If I had time, I would travel.'"], "examples": [{"t": "Could you please explain this rule again?", "as": "অনুগ্ৰহ কৰি এই নিয়মটো আকৌ এবাৰ বুজাই দিবনে?", "hi": "क्या आप कृपया यह नियम फिर से समझा सकते हैं?"}, {"t": "If you practice daily, your fluency will grow.", "as": "যদি আপুনি দৈনিক অনুশীলন কৰে, আপোনাৰ সাৱলীলতা বাঢ়িব।", "hi": "यदि आप रोज़ अभ्यास करेंगे, तो आपकी धाराप्रवाहता बढ़ेगी।"}], "quiz": {"q": "Which is the most polite way to ask a colleague for help?", "opts": ["Give me that report now.", "You must help me.", "Could you please share the report when free?", "Help me fast."], "ans": 2, "exp": "'Could you please...' softens a request and sounds professional and courteous."}}], "as": [{"id": "as_phonology", "level": "উচ্চাৰণ (Phonology)", "title": "শুদ্ধ অসমীয়া উচ্চাৰণ (Authentic Assamese Sounds)", "summary": "অসমীয়াৰ নিজস্ব ধ্বনি — শ/ষ/স (/x/), চ/ছ (/s/), জ/য (/z/), ৱ (/w/) আৰু ৰ (/ɹ/) শুদ্ধকৈ শিকক।", "rules": ["শ, ষ, স → /x/ (খ-সদৃশ কোমল কণ্ঠ্য ধ্বনি 'x', বঙালী 'শ/sh' নহয়): অসম (Oxom /ɔxɔm/), সময় (Xomoy), সাহস (Xahox), শান্তি (Xanti)।", "চ, ছ → /s/ (ইংৰাজী 's'ৰ দৰে, 'ch' নহয়): চাহ (Sah /sah/), চৰাই (Sorai), ছাত্ৰ (Satro), চহৰ (Xohor/Sohor)।", "জ, ঝ, য → /z/ (ইংৰাজী 'z'ৰ দৰে, 'j' নহয়): জোন (Zun /zun/), জীৱন (Zibon/Ziwon), যাত্ৰা (Zatra), জ্বৰ (Zor)।", "ৱ → /w/ (ইংৰাজী 'w'ৰ দৰে, 'b' নহয়): খোৱা (Khuwa /kʰuwa/), যোৱা (Zuwa), হোৱা (Huwa), সেৱা (Xewa)।", "ৰ → /ɹ/ (অসমীয়া জিভাৰ আগৰ কোমল 'r'): মৰম (Morom), বৰষুণ (Boroxun), প্ৰকৃতি (Prokriti)।", "ঙ / ং → /ŋ/ ('ng') আৰু ক্ষ → /kʰ/: ৰঙালী (Rongali), বঙাইগাঁও (Bongaigaon), ক্ষমা (Khoma)।"], "examples": [{"t": "অসমৰ চাহ আৰু বৰষুণ মোৰ বৰ মৰমৰ।", "as": "Oxomor sah aru boroxun mur bor moromor. (/ɔxɔmɔɹ sah aɹu bɔɹɔxun/)", "hi": "असम की चाय और बारिश मुझे बहुत प्यारी हैं।"}, {"t": "সময়মতে খোৱা-বোৱা কৰি শান্তিৰে জীৱন কটাওক।", "as": "Xomoymote khuwa-buwa kori xantire ziwon kotaok.", "hi": "समय पर खान-पान करके शांति से जीवन बिताइए।"}, {"t": "সাহস আৰু সেৱাই মানুহক মহান কৰে।", "as": "Xahox aru xewai manuhok mohan kore.", "hi": "साहस और सेवा मनुष्य को महान बनाते हैं।"}], "quiz": {"q": "শুদ্ধ অসমীয়া উচ্চাৰণত 'অসম' আৰু 'চাহ' কেনেকৈ উচ্চাৰণ কৰা হয়?", "opts": ["Oshom / Chah", "Oxom (/ɔxɔm/) / Sah (/sah/)", "Asam / Chaah", "Okom / Zah"], "ans": 1, "exp": "অসমীয়াত স/শ/ষ-ৰ ধ্বনি /x/ ('Oxom') আৰু চ/ছ-ৰ ধ্বনি /s/ ('Sah') হয় — এইটোৱেই অসমীয়া উচ্চাৰণৰ মূল বৈশিষ্ট্য।"}}, {"id": "as_pod", "level": "মূল (Core)", "title": "অসমীয়া পদ (Parts of Speech)", "summary": "অসমীয়া ব্যাকৰণৰ ৫ প্ৰকাৰৰ পদ — বিশেষ্য, বিশেষণ, সৰ্বনাম, অব্যয় আৰু ক্ৰিয়া।", "rules": ["বাক্যত ব্যৱহাৰ হোৱা অৰ্থযুক্ত প্ৰতিটো শব্দকে 'পদ' বোলে। পদ মূলতঃ ৫ প্ৰকাৰৰ।", "১. বিশেষ্য (Noun): নাম বুজোৱা পদ — যেনে: অসম, ব্ৰহ্মপুত্ৰ, কিতাপ, সততা।", "২. বিশেষণ (Adjective): গুণ, দোষ, অৱস্থা বা সংখ্যা বুজোৱা পদ — যেনে: সেউজীয়া বাগিচা, শান্ত মন।", "৩. সৰ্বনাম (Pronoun): বিশেষ্যৰ সলনি ব্যৱহাৰ হোৱা পদ — যেনে: মই, তুমি, আপুনি, তেওঁ, সিহঁত।", "৪. অব্যয় (Indeclinable): যাৰ কোনো ৰূপ সলনি নহয় — যেনে: আৰু, কিন্তু, অথবা, হে, বাঃ।", "৫. ক্ৰিয়া (Verb): কোনো কাম কৰা বা হোৱা বুজোৱা পদ — যেনে: পঢ়িছে, গৈছিল, খাব।"], "examples": [{"t": "ব্ৰহ্মপুত্ৰ এখন বিশাল নদী।", "as": "ব্ৰহ্মপুত্ৰ (বিশেষ্য), বিশাল (বিশেষণ)।", "hi": "ब्रह्मपुत्र एक विशाल नदी है।"}, {"t": "তেওঁ সদায় সঁচা কথা কয়।", "as": "তেওঁ (সৰ্বনাম), সঁচা (বিশেষণ), কয় (ক্ৰিয়া)।", "hi": "वे हमेशा सच बोलते हैं।"}], "quiz": {"q": "'সেউজীয়া চাহ বাগিচা' — ইয়াত 'সেউজীয়া' কোনবিধ পদ?", "opts": ["বিশেষ্য", "বিশেষণ", "সৰ্বনাম", "অব্যয়"], "ans": 1, "exp": "'সেউজীয়া' শব্দই বাগিচাখনৰ ৰং বা গুণ বুজাইছে, গতিকে ই বিশেষণ পদ।"}}, {"id": "as_bibhakti", "level": "অত্যাৱশ্যকীয়", "title": "বিভক্তি আৰু কাৰক (Case Endings)", "summary": "শুদ্ধ অসমীয়া বাক্য গঠনৰ বাবে সাতোটা বিভক্তিৰ সঠিক প্ৰয়োগ শিকক।", "rules": ["প্ৰথমা (-এ, -ই): কৰ্তা কাৰকত — 'ল'ৰাজনে কিতাপ পঢ়িছে।' ('নে' নহয়, '-এ' যোগ হয়)।", "দ্বিতীয়া (-ক): কৰ্ম কাৰকত — 'ৰোগীজনক ঔষধ দিয়ক।'", "তৃতীয়া (-ৰে, -এৰে, দ্বাৰা): কৰণ কাৰকত — 'কলমেৰে লিখা হৈছে।'", "চতুৰ্থী (-লৈ): নিমিত্ত বা গন্তব্য বুজাবলৈ — 'মই বজাৰলৈ যাম।'", "পঞ্চমী (-ৰ পৰা): অপাদান কাৰকত — 'গছৰ পৰা পাত সৰিছে।'", "ষষ্ঠী (-ৰ): সম্বন্ধ বুজাবলৈ — 'অসমৰ সংস্কৃতি অতি সমৃদ্ধ।'", "সপ্তমী (-ত): স্থান বা সময় বুজাবলৈ — 'পুৱাত বতাহ শীতল থাকে।'"], "examples": [{"t": "মই কাইলৈ তেজপুৰলৈ যাম।", "as": "'তেজপুৰ + লৈ' — চতুৰ্থী বিভক্তি।", "hi": "मैं कल तेज़पुर जाऊँगा।"}, {"t": "গছৰ পৰা আমটো সৰি পৰিল।", "as": "'গছ + ৰ পৰা' — পঞ্চমী বিভক্তি।", "hi": "पेड़ से आम गिर गया।"}], "quiz": {"q": "'মই বিদ্যালয়___ যাওঁ।' — খালী ঠাইত শুদ্ধ বিভক্তি কি হ'ব?", "opts": ["ৰ", "ত", "লৈ", "ক"], "ans": 2, "exp": "কোনো ঠাইলৈ যোৱা (direction/destination) বুজাবলৈ চতুৰ্থী বিভক্তি '-লৈ' ব্যৱহাৰ হয় ('বিদ্যালয়লৈ')।"}}, {"id": "as_classifiers", "level": "সাৱলীলতা (Fluency)", "title": "নিৰ্দিষ্টতা বাচক প্ৰত্যয় (Classifiers)", "summary": "অসমীয়া ভাষাৰ অনন্য সৌন্দৰ্য — -টো, -জন, -খন, -ডাল, -গছ সঠিকভাৱে ব্যৱহাৰ কৰক।", "rules": ["-জন / -জনী / -গৰাকী: মানুহৰ ক্ষেত্ৰত — এজন শিক্ষক (পুং), এগৰাকী চিকিৎসক (সন্মানীয়/উভয়)।", "-খন: বহল বা চেপেটা বস্তুৰ ক্ষেত্ৰত — কিতাপখন, নদীখন, বাগিচাখন, চহৰখন।", "-ডাল / -গছ: দীঘল বা লাহী বস্তুৰ ক্ষেত্ৰত — কলমডাল, ৰাস্তাডাল, চুলিগছ, মালাগছ।", "-টো: সৰু বস্তু, জীৱ-জন্তু বা সংখ্যাৰ ক্ষেত্ৰত — চৰাইটো, ফলটো, দিনটো।", "-যোৰ: যোৰা বস্তুৰ ক্ষেত্ৰত — জোতাযোৰ, চশমাযোৰ।"], "examples": [{"t": "কিতাপখন মেজৰ ওপৰত থৈ দিয়ক।", "as": "কিতাপৰ লগত '-খন' প্ৰত্যয় ব্যৱহাৰ হয়।", "hi": "किताब को मेज़ पर रख दीजिए।"}, {"t": "এগৰাকী ভাল শিক্ষকে সমাজ গঢ়ে।", "as": "সন্মানীয় ব্যক্তিৰ ক্ষেত্ৰত '-গৰাকী' উত্তম।", "hi": "एक अच्छे शिक्षक समाज का निर्माण करते हैं।"}], "quiz": {"q": "'নদী' শব্দৰ লগত কোনটো নিৰ্দিষ্টতা বাচক প্ৰত্যয় শুদ্ধ?", "opts": ["নদীটো", "নদীডাল", "নদীখন", "নদীজন"], "ans": 2, "exp": "বিস্তৃত বা বহল বস্তু/নদী/কিতাপ/বাগিচাৰ ক্ষেত্ৰত '-খন' ('নদীখন') ব্যৱহাৰ হয়।"}}, {"id": "as_tenses", "level": "অত্যাৱশ্যকীয়", "title": "কাল আৰু ক্ৰিয়াৰ ৰূপ (Assamese Tenses)", "summary": "মই, তুমি, আপুনি আৰু তেওঁৰ লগত বৰ্তমান, অতীত আৰু ভৱিষ্যত কালৰ শুদ্ধ ক্ৰিয়া।", "rules": ["বৰ্তমান (Present): মই কৰোঁ • তুমি কৰা • আপুনি কৰে • তেওঁ কৰে।", "ঘটমান বৰ্তমান (Continuous): মই কৰি আছোঁ • তুমি কৰি আছা • আপুনি কৰি আছে।", "অতীত (Past): মই কৰিলোঁ • তুমি কৰিলা • আপুনি কৰিলে • তেওঁ কৰিলে।", "ভৱিষ্যত (Future): মই কৰিম • তুমি কৰিবা • আপুনি কৰিব • তেওঁ কৰিব।", "সন্মানসূচক অনুজ্ঞা (Polite Request): 'আপুনি বহক', 'অনুগ্ৰহ কৰি চাওক', 'ভালদৰে থাকিব'।"], "examples": [{"t": "মই দৈনিক ইংৰাজী আৰু অসমীয়া পঢ়োঁ।", "as": "নিত্য বৰ্তমান কাল (Daily habit)।", "hi": "मैं रोज़ अंग्रेज़ी और असमिया पढ़ता हूँ।"}, {"t": "আপুনি অনুগ্ৰহ কৰি ইয়াত বহক।", "as": "সন্মানসূচক বৰ্তমান অনুজ্ঞা।", "hi": "कृपया आप यहाँ बैठिए।"}], "quiz": {"q": "'আপুনি কাইলৈ আহি___।' — ভৱিষ্যত কালৰ শুদ্ধ ৰূপ কোনটো?", "opts": ["আহিম", "আহিবা", "আহিব", "আহিলে"], "ans": 2, "exp": "'আপুনি' সৰ্বনামৰ লগত ভৱিষ্যত কালত '-ব' প্ৰত্যয় যোগ হয় ('আহিব')।"}}, {"id": "as_spelling", "level": "শুদ্ধতা (Accuracy)", "title": "শুদ্ধ অসমীয়া বানান (ৰ, ৱ, শ/ষ/স)", "summary": "অসমীয়া লিপিত ৰ আৰু ৱ-ৰ সঠিক ব্যৱহাৰ আৰু সচৰাচৰ হোৱা বানান ভুল।", "rules": ["অসমীয়া ভাষাত সদায় 'ৰ' (পেটকটা ৰ) ব্যৱহাৰ হয় — যেনে: মৰম, ঘৰ, অসমীয়া, প্ৰকৃতি।", "অন্তঃস্থ 'ৱ' (অসমীয়া ৱ) ব্যৱহাৰ হয় — যেনে: ৱেব, ধন্যবাদ নহয় কিন্তু খোৱা, যোৱা, হোৱা, সেৱা, দেৱতা।", "ক্ৰিয়াৰ পাছত 'ৱা' ৰূপ: খা → খোৱা, যা → যোৱা, হ → হোৱা, পা → পোৱা।", "চন্দ্ৰবিন্দু (ঁ) অৰ্থ সলনি কৰে: 'কৰো' নহয় 'কৰোঁ' (মই কৰোঁ), 'আছো' নহয় 'আছোঁ' (মই আছোঁ)।"], "examples": [{"t": "মই অসমীয়া ভাষা ভালপাওঁ।", "as": "'মই'ৰ ক্ৰিয়াত চন্দ্ৰবিন্দু (ঁ) অপৰিহাৰ্য।", "hi": "मुझे असमिया भाषा पसंद है।"}, {"t": "সমাজৰ সেৱা কৰাটো আমাৰ কৰ্তব্য।", "as": "'সেৱা'ত শুদ্ধ অসমীয়া 'ৱ' ব্যৱহাৰ হৈছে।", "hi": "समाज की सेवा करना हमारा कर्तव्य है।"}], "quiz": {"q": "'মই কিতাপ পঢ়ি ___।' — শুদ্ধ বানান কোনটো?", "opts": ["আছো", "আছোঁ", "আছা", "আছে"], "ans": 1, "exp": "উত্তম পুৰুষ ('মই')ৰ ক্ৰিয়াৰ শেষত চন্দ্ৰবিন্দু (ঁ) বহে — 'আছোঁ'।"}}, {"id": "as_sandhi", "level": "উচ্চতৰ (Advanced)", "title": "সন্ধি, সমাস আৰু জতুৱা ঠাঁচ", "summary": "শব্দ গঠনৰ সন্ধি-সমাস আৰু কথন শৈলী সমৃদ্ধ কৰা জতুৱা ঠাঁচ শিকক।", "rules": ["স্বৰসন্ধি: বিদ্যা + আলয় = বিদ্যালয় • সূৰ্য + উদয় = সূৰ্যোদয় • মহা + উৎসৱ = মহোৎসৱ।", "দ্বন্দ্ব সমাস: মা আৰু দেউতা = মা-দেউতা • দিন আৰু ৰাতি = দিন-ৰাতি।", "তৎপুৰুষ সমাস: চাহৰ বাগিচা = চাহ বাগিচা • দেশৰ ভক্তি = দেশভক্তি।", "জতুৱা ঠাঁচ (Idioms): 'কঁকালত টঙালি বন্ধা' (সাজু হোৱা), 'চকু চৰহা' (ঈৰ্ষাপৰায়ণ), 'আকাশ-পাতাল' (বহুত পাৰ্থক্য)।"], "examples": [{"t": "পৰীক্ষাৰ বাবে তেওঁ কঁকালত টঙালি বান্ধিছে।", "as": "অৰ্থ: সম্পূৰ্ণভাৱে সাজু হৈছে।", "hi": "परीक्षा के लिए उन्होंने कमर कस ली है।"}, {"t": "মহা + উৎসৱ = মহোৎসৱ।", "as": "আ + উ = ও (গুণ সন্ধি)।", "hi": "महा + उत्सव = महोत्सव।"}], "quiz": {"q": "'সূৰ্য + উদয়' — সন্ধি ভাঙিলে বা লগ লগালে শুদ্ধ ৰূপ কি হ'ব?", "opts": ["সূৰ্যদয়", "সূৰ্যোদয়", "সূৰ্যউদয়", "সূৰ্যাদয়"], "ans": 1, "exp": "অ + উ = ও হয়, গতিকে সূৰ্য + উদয় = সূৰ্যোদয়।"}}], "hi": [{"id": "hi_phonology", "level": "उच्चारण (Phonology)", "title": "शुद्ध हिन्दी उच्चारण (Authentic Hindi Sounds)", "summary": "अल्पप्राण-महाप्राण, नुक्ता (क़/ज़/फ़), श-ष-स भेद और अनुस्वार-चंद्रबिंदु को स्पष्ट बोलना सीखें।", "rules": ["अल्पप्राण (Unaspirated) बनाम महाप्राण (Aspirated): क/ख, ग/घ, प/फ, ब/भ में हवा के झोंके का अंतर रखें — 'पल' (moment) बनाम 'फल' (fruit)।", "श (/ʃ/) और स (/s/) का स्पष्ट अंतर: 'शांति' (Shanti) और 'साहस' (Sahas) को अलग उच्चारित करें; 'ष' हल्का मूर्धन्य 'श' है (वर्षा, भाषा)।", "नुक्ता ध्वनियाँ (ज़ /z/, फ़ /f/): 'ज़रूरी' (zaroori), 'फ़र्क़' (farq), 'साफ़' (saaf) — इन्हें 'ज' या 'फ' से अलग रखें।", "अनुस्वार (ं) बनाम चंद्रबिंदु (ँ): 'हंस' (swan, nasal consonant) बनाम 'हँस' (laugh, nasalized vowel); 'आँख', 'चाँद', 'गाँव'।", "ड़ (/ɽ/) और ढ़ (/ɽʱ/): जीभ को तालु से हल्का झटका दें — 'बड़ा', 'सड़क', 'पढ़ाई', 'चढ़ना' ('ड/ढ' से भिन्न)।"], "examples": [{"t": "साफ़ पानी पीना और रोज़ पढ़ाई करना बहुत ज़रूरी है।", "as": "পৰিষ্কাৰ পানী খোৱা আৰু দৈনিক পঢ়া-শুনা কৰা অতি জৰুৰী।", "hi": "नुक्ता (साफ़, रोज़, ज़रूरी) और 'ढ़' (पढ़ाई) का अभ्यास।"}, {"t": "शांति और साहस से हर मुश्किल हल होती है।", "as": "শান্তি আৰু সাহসেৰে প্ৰতিটো জটিলতা সমাধান হয়।", "hi": "'श' (शांति, मुश्किल) और 'स' (साहस) का स्पष्ट भेद।"}, {"t": "गाँव की सड़क पर ठंडी हवा चल रही है।", "as": "গাঁৱৰ ৰাস্তাত শীতল বতাহ বলি আছে।", "hi": "चंद्रबिंदु (गाँव) और 'ड़' (सड़क) का शुद्ध उच्चारण।"}], "quiz": {"q": "'हंस' और 'हँस' के उच्चारण और अर्थ में क्या अंतर है?", "opts": ["दोनों एक ही हैं", "'हंस' = पक्षी (swan), 'हँस' = हँसना (laugh)", "'हंस' = हँसना, 'हँस' = पक्षी", "दोनों का अर्थ पानी है"], "ans": 1, "exp": "अनुस्वार ('हंस') पक्षी को दर्शाता है जबकि चंद्रबिंदु ('हँस') अनुनासिक स्वर है जिसका अर्थ हँसना होता है।"}}, {"id": "hi_pos", "level": "मूल (Core)", "title": "शब्द भेद (Hindi Parts of Speech)", "summary": "हिन्दी वाक्य के मुख्य अंग — संज्ञा, सर्वनाम, विशेषण, क्रिया और अव्यय को उदाहरण सहित समझें।", "rules": ["संज्ञा (Noun): व्यक्ति, स्थान, वस्तु या भाव का नाम — भारत, असम, किताब, ईमानदारी।", "सर्वनाम (Pronoun): संज्ञा के स्थान पर — मैं, तुम, आप, वह, हम, वे।", "विशेषण (Adjective): संज्ञा/सर्वनाम की विशेषता — सुंदर सुबह, मीठी चाय, शांत मन।", "क्रिया (Verb): काम का होना या करना — पढ़ना, बोलना, चलना, समझना।", "अव्यय (Indeclinable): जिनका रूप नहीं बदलता — और, लेकिन, क्योंकि, धीरे-धीरे, आज।"], "examples": [{"t": "वह रोज़ सुबह शांत मन से पढ़ता है।", "as": "তেওঁ সদায় পুৱা শান্ত মনেৰে পঢ়ে।", "hi": "वह (सर्वनाम), शांत (विशेषण), पढ़ता है (क्रिया)।"}, {"t": "परिश्रम और धैर्य से सफलता मिलती है।", "as": "পৰিশ্ৰম আৰু ধৈৰ্যৰ দ্বাৰা সফলতা পোৱা যায়।", "hi": "'और' समुच्चयबोधक अव्यय है।"}], "quiz": {"q": "'ठंडा पानी पियो' — इस वाक्य में 'ठंडा' क्या है?", "opts": ["संज्ञा", "सर्वनाम", "विशेषण", "क्रिया"], "ans": 2, "exp": "'ठंडा' शब्द 'पानी' (संज्ञा) की विशेषता बताता है, इसलिए यह विशेषण है।"}}, {"id": "hi_ling", "level": "अत्यंत आवश्यक", "title": "लिंग और वचन (का / की / के नियम)", "summary": "हिन्दी बोलने में सबसे आम गलती (पुल्लिंग/स्त्रीलिंग और का-की-के) को जड़ से ठीक करें।", "rules": ["हिन्दी में दो लिंग हैं: पुल्लिंग (Masculine: घर, दिन, पानी, समय) और स्त्रीलिंग (Feminine: किताब, नदी, चाय, सुबह, भाषा)।", "का = पुल्लिंग एकवचन ('मेरा भाई', 'असम का मौसम')।", "की = स्त्रीलिंग एकवचन/बहुवचन ('मेरी किताब', 'असम की चाय', 'हिंदी की भाषा')।", "के = पुल्लिंग बहुवचन या आदरसूचक ('मेरे दोस्त', 'आपके पिताजी')।", "क्रिया भी लिंग के अनुसार बदलती है: 'लड़का जाता है' • 'लड़की जाती है' • 'वे जाते हैं'।"], "examples": [{"t": "असम की चाय पूरी दुनिया में प्रसिद्ध है।", "as": "অসমৰ চাহ সমগ্ৰ বিশ্বতে বিখ্যাত।", "hi": "'चाय' स्त्रीलिंग है, इसलिए 'की' लगा।"}, {"t": "मेरी किताब मेज़ पर रखी है।", "as": "মোৰ কিতাপখন মেজৰ ওপৰত থোৱা আছে।", "hi": "'किताब' स्त्रीलिंग है -> मेरी / रखी है।"}], "quiz": {"q": "सही वाक्य चुनिए:", "opts": ["असम का चाय बहुत अच्छा है।", "असम की चाय बहुत अच्छी है।", "असम के चाय बहुत अच्छा है।", "असम की चाय बहुत अच्छा है।"], "ans": 1, "exp": "'चाय' स्त्रीलिंग संज्ञा है, इसलिए 'की' और 'अच्छी है' सही होगा।"}}, {"id": "hi_karak", "level": "महत्वपूर्ण", "title": "कारक और विभक्ति (ने, को, से, में, पर)", "summary": "हिन्दी में 'ने' का सही प्रयोग और सभी 8 कारकों को आसानी से सीखें।", "rules": ["कर्ता (ने): भूतकाल में सकर्मक क्रिया (Transitive Verb) के साथ — 'मैंने किताब पढ़ी', 'उसने दवा ली'। (अकर्मक जैसे 'गया/आया/सोया' में 'ने' नहीं लगता: 'मैं गया', 'मैंने गया' गलत है!)।", "कर्म (को): 'रोगी को पानी दीजिए।'", "करण (से / के द्वारा): साधन — 'कलम से लिखो।' • अपादान (से): अलग होना — 'पेड़ से पत्ता गिरा।'", "संप्रदान (के लिए): 'स्वास्थ्य के लिए व्यायाम ज़रूरी है।'", "अधिकरण (में / पर): स्थान — 'घर में', 'मेज़ पर'।"], "examples": [{"t": "मैंने आज एक नया शब्द सीखा।", "as": "মই আজি এটা নতুন শব্দ শিকিলোঁ।", "hi": "सकर्मक भूतकाल -> 'मैंने' + 'सीखा'।"}, {"t": "मैं कल बाज़ार गया था।", "as": "মই কালি বজাৰলৈ গৈছিলোঁ।", "hi": "'जाना' अकर्मक है, इसलिए 'ने' नहीं लगता।"}], "quiz": {"q": "निम्नलिखित में से कौन-सा वाक्य शुद्ध है?", "opts": ["मैंने कल दिल्ली गया।", "मैं कल दिल्ली गया।", "मैंने कल दिल्ली गई।", "मुझको कल दिल्ली गया।"], "ans": 1, "exp": "'जाना' अकर्मक क्रिया है, इसलिए कर्ता के साथ 'ने' का प्रयोग नहीं होता -> 'मैं कल दिल्ली गया।'"}}, {"id": "hi_kaal", "level": "अत्यंत आवश्यक", "title": "काल (वर्तमान, भूत और भविष्यत्)", "summary": "तीनों कालों में धाराप्रवाह हिन्दी बोलने के सरल सूत्र।", "rules": ["सामान्य वर्तमान (ता है / ती है / ते हैं): आदत — 'मैं रोज़ अभ्यास करता हूँ।' / 'वह पढ़ती है।'", "अपूर्ण वर्तमान (रहा है / रही है / रहे हैं): अभी चल रहा है — 'बारिश हो रही है।'", "सामान्य भूत (आ / ई / ए): 'उसने उत्तर दिया।' • पूर्ण भूत (था / थी / थे): 'हम मिल चुके थे।'", "सामान्य भविष्यत् (ऊँगा / एगा / एगी / एँगे): 'मैं कल ज़रूर आऊँगा।' • 'आप कब आएँगे?'"], "examples": [{"t": "हम कल सुबह आठ बजे मिलेंगे।", "as": "আমি কাইলৈ পুৱা আঠ বজাত লগ পাম।", "hi": "सामान्य भविष्यत् काल।"}, {"t": "बाहर हल्की बारिश हो रही है।", "as": "বাহিৰত লাহে লাহে বৰষুণ দি আছে।", "hi": "अपूर्ण वर्तमान काल (Continuous)।"}], "quiz": {"q": "'तुम कल क्या ___?' — भविष्यत् काल के लिए सही क्रिया:", "opts": ["करते हो", "कर रहे हो", "करोगे", "किया"], "ans": 2, "exp": "'तुम' के साथ भविष्यत् काल में 'करोगे' का प्रयोग होता है।"}}, {"id": "hi_sandhi", "level": "उन्नत (Advanced)", "title": "संधि और समास (Word Formation)", "summary": "हिन्दी और असमिया दोनों में काम आने वाले संधि-समास के मूल नियम।", "rules": ["दीर्घ संधि: विद्या + आलय = विद्यालय • धर्म + अर्थ = धर्मार्थ।", "गुण संधि: सूर्य + उदय = सूर्योदय • महा + उत्सव = महोत्सव।", "द्वंद्व समास: माता और पिता = माता-पिता • सुख और दुःख = सुख-दुःख।", "तत्पुरुष समास: देश का भक्त = देशभक्त • रसोई के लिए घर = रसोईघर।", "बहुव्रीहि समास: नीला है कंठ जिसका = नीलकंठ (शिव)।"], "examples": [{"t": "विद्या + आलय = विद्यालय।", "as": "বিদ্যা + আলয় = বিদ্যালয়।", "hi": "आ + आ = आ (दीर्घ स्वर संधि)।"}, {"t": "देशभक्ति सबसे बड़ा कर्तव्य है।", "as": "দেশভক্তি আটাইতকৈ ডাঙৰ কৰ্তব্য।", "hi": "तत्पुरुष समास (देश के लिए भक्ति)।"}], "quiz": {"q": "'हिम + आलय' की सही संधि क्या होगी?", "opts": ["हिमल्य", "हिमालय", "हेमालय", "हिमआलय"], "ans": 1, "exp": "अ + आ = आ (दीर्घ संधि), अतः हिम + आलय = हिमालय।"}}, {"id": "hi_muhavare", "level": "धाराप्रवाह (Fluency)", "title": "शुद्ध वर्तनी और लोकप्रिय मुहावरे", "summary": "रोज़मर्रा की बातचीत को प्रभावशाली बनाने वाले मुहावरे और विनम्र वाक्य।", "rules": ["विनम्र निवेदन (Polite Hindi): 'कृपया बैठिए', 'क्या आप मेरी मदद कर सकते हैं?', 'क्षमा कीजिए'।", "नौ दो ग्यारह होना = भाग जाना • आँखों का तारा = बहुत प्यारा।", "कमर कसना = पूरी तरह तैयार होना • चार चाँद लगाना = शोभा बढ़ाना।", "शुद्ध वर्तनी ध्यान दें: 'आशीर्वाद' (आशिर्वाद नहीं), 'कवयित्री' (कवियत्री नहीं), 'उज्ज्वल' (दोनों ज आधे)।"], "examples": [{"t": "आपकी मुस्कान ने महफ़िल में चार चाँद लगा दिए।", "as": "আপোনাৰ হাঁহিয়ে সভাখনৰ সৌন্দৰ্য দুগুণে বঢ়ালে।", "hi": "मुहावरा: चार चाँद लगाना (शोभा बढ़ाना)।"}, {"t": "कृपया अपनी सेहत का ध्यान रखिए।", "as": "অনুগ্ৰহ কৰি নিজৰ স্বাস্থ্যৰ যত্ন লওক।", "hi": "विनम्र और स्वाभाविक हिन्दी अभिव्यक्ति।"}], "quiz": {"q": "'आँखों का तारा' मुहावरे का सही अर्थ क्या है?", "opts": ["बहुत दूर होना", "बहुत प्यारा होना", "गुस्सा होना", "नींद आना"], "ans": 1, "exp": "'आँखों का तारा' का अर्थ है 'अत्यंत प्रिय या बहुत प्यारा होना'।"}}]};
       const READING_PASSAGES = {"en": [{"level": "Beginner", "title": "Morning in a Tea Garden", "text": "The early morning mist floats gently over the green tea garden. Birds sing from tall shade trees while workers begin their peaceful day with warm smiles. Fresh air and golden sunlight fill the valley with quiet energy.", "as": "পুৱাৰ কোমল কুঁৱলী সেউজীয়া চাহ বাগিচাৰ ওপৰেৰে লাহে লাহে ভাহি ফুৰে। ওখ ছাঁ দিয়া গছবোৰৰ পৰা চৰাইবোৰে গান গায় আৰু শ্ৰমিকসকলে উমাল হাঁহিৰে তেওঁলোকৰ শান্ত দিনটো আৰম্ভ কৰে। সতেজ বতাহ আৰু সোণালী ৰ'দে উপত্যকাটোক নিৰৱ শক্তিৰে ভৰাই তোলে।", "hi": "सुबह की हल्की धुंध हरे चाय बागान के ऊपर धीरे-धीरे तैरती है। ऊँचे छायादार पेड़ों से पक्षी गीत गाते हैं जबकि मज़दूर मुस्कान के साथ अपने शांत दिन की शुरुआत करते हैं। ताज़ी हवा और सुनहरी धूप घाटी को शांत ऊर्जा से भर देती है।"}, {"level": "Intermediate", "title": "The Power of Daily Habits", "text": "True fluency does not arrive overnight. When you read one short paragraph, learn five useful words, and speak aloud for ten minutes every day, your confidence grows steadily. Consistency turns small efforts into lasting mastery.", "as": "প্ৰকৃত সাৱলীলতা ৰাতিটোৰ ভিতৰতে নাহে। যেতিয়া আপুনি দৈনিক এটা চমু অনুচ্ছেদ পঢ়ে, পাঁচটা উপযোগী শব্দ শিকে, আৰু দহ মিনিট উচ্চস্বৰে কথা কয়, তেতিয়া আপোনাৰ আত্মবিশ্বাস লাহে লাহে বাঢ়ে। ধাৰাবাহিকতাই সৰু প্ৰচেষ্টাক স্থায়ী দক্ষতালৈ ৰূপান্তৰ কৰে।", "hi": "सच्ची धाराप्रवाहता रातों-रात नहीं आती। जब आप रोज़ एक छोटा अनुच्छेद पढ़ते हैं, पाँच उपयोगी शब्द सीखते हैं और दस मिनट ज़ोर से बोलने का अभ्यास करते हैं, तो आपका आत्मविश्वास लगातार बढ़ता है। निरंतरता छोटे प्रयासों को स्थायी निपुणता में बदल देती है।"}], "as": [{"level": "আৰম্ভণি (Beginner)", "title": "ব্ৰহ্মপুত্ৰৰ পাৰত সন্ধিয়া", "text": "সন্ধিয়া সময়ত ব্ৰহ্মপুত্ৰ নদীৰ পাৰত বতাহ অতি শীতল হয়। সূৰ্যৰ ৰঙা পোহৰ পানীৰ ওপৰত জিলিকি উঠে। মানুহবোৰে শান্ত মনেৰে নদীৰ সৌন্দৰ্য উপভোগ কৰে আৰু পৰিয়ালৰ লগত আনন্দৰে সময় কটায়।", "en": "In the evening, the breeze along the banks of the Brahmaputra river becomes very cool. The red glow of the sun sparkles on the water. People enjoy the beauty of the river with calm minds and spend happy moments with family.", "hi": "शाम के समय ब्रह्मपुत्र नदी के किनारे हवा बहुत ठंडी हो जाती है। सूर्य की लाल किरणें पानी पर चमक उठती हैं। लोग शांत मन से नदी की सुंदरता का आनंद लेते हैं और परिवार के साथ खुशी से समय बिताते हैं।"}, {"level": "মধ্যম (Intermediate)", "title": "স্বাস্থ্য আৰু সজাগতা", "text": "সুস্থ শৰীৰেই মানুহৰ আটাইতকৈ ডাঙৰ সম্পদ। দৈনিক পৰিষ্কাৰ পানী খোৱা, সময়মতে পুষ্টিকৰ আহাৰ গ্ৰহণ কৰা আৰু নিয়মীয়া ব্যায়ামে আমাক বহুতো ৰোগৰ পৰা সুৰক্ষিত ৰাখে। সৰু সৰু ভাল অভ্যাসে জীৱনটো সুখী কৰি তোলে।", "en": "A healthy body is a person's greatest wealth. Drinking clean water daily, eating nutritious meals on time, and exercising regularly protect us from many diseases. Small good habits make life truly happy.", "hi": "स्वस्थ शरीर ही मनुष्य की सबसे बड़ी संपत्ति है। रोज़ स्वच्छ पानी पीना, समय पर पौष्टिक भोजन करना और नियमित व्यायाम हमें कई रोगों से सुरक्षित रखते हैं। छोटी-छोटी अच्छी आदतें जीवन को सुखी बनाती हैं।"}], "hi": [{"level": "प्रारंभिक (Beginner)", "title": "सुबह की सैर", "text": "सुबह जल्दी उठकर टहलना सेहत के लिए बहुत लाभदायक होता है। ताज़ी हवा मन को शांत करती है और शरीर को नई ऊर्जा देती है। पेड़ों की हरियाली और चिड़ियों की चहचहाहट दिन की शुरुआत को सुंदर बनाती है।", "en": "Waking up early and going for a morning walk is very beneficial for health. Fresh air calms the mind and gives new energy to the body. The greenery of trees and chirping of birds make the start of the day beautiful.", "as": "পুৱা সোনকালে উঠি খোজ কঢ়াটো স্বাস্থ্যৰ বাবে অতি উপকাৰী। সতেজ বতাহে মন শান্ত কৰে আৰু শৰীৰক নতুন শক্তি দিয়ে। গছৰ সেউজীয়া আৰু চৰাইৰ কিচিৰ-মিচিৰে দিনটোৰ আৰম্ভণি ধুনীয়া কৰি তোলে।"}, {"level": "मध्यम (Intermediate)", "title": "भाषा सीखने की कला", "text": "नई भाषा सीखना केवल व्याकरण याद करना नहीं है, बल्कि उसे रोज़मर्रा के जीवन में बोलना और सुनना है। यदि हम बिना झिझक छोटे-छोटे वाक्यों का अभ्यास करें, तो कुछ ही महीनों में स्वाभाविक धाराप्रवाहता आ जाती है।", "en": "Learning a new language is not just memorizing grammar, but speaking and listening to it in daily life. If we practice short sentences without hesitation, natural fluency arrives within just a few months.", "as": "নতুন ভাষা শিকাটো কেৱল ব্যাকৰণ মুখস্থ কৰা নহয়, বৰঞ্চ দৈনন্দিন জীৱনত কোৱা আৰু শুনা। যদি আমি সংকোচ নকৰাকৈ সৰু সৰু বাক্য অনুশীলন কৰোঁ, তেন্তে কেইমাহমানৰ ভিতৰতে স্বাভাৱিক সাৱলীলতা আহে।"}]};
       const SPEAKING_DRILLS = {"en": [{"cat": "Daily Intro", "line": "Good morning! It is wonderful to meet you today. How has your week been going?", "phon": "Gud MOR-ning! It iz WUN-der-ful tu meet yu tu-DAY.", "as": "সুপ্ৰভাত! আজি আপোনাক লগ পাই বৰ ভাল লাগিল। আপোনাৰ সপ্তাহটো কেনে গৈছে?", "hi": "सुप्रभात! आज आपसे मिलकर बहुत अच्छा लगा। आपका सप्ताह कैसा रहा?"}, {"cat": "Healthcare", "line": "Please take one tablet after dinner and drink plenty of warm water.", "phon": "Pleez tayk wun TAB-let AF-ter DIN-er...", "as": "অনুগ্ৰহ কৰি ৰাতিৰ আহাৰৰ পাছত এটা বড়ি খাব আৰু পৰ্যাপ্ত কুহুমীয়া পানী খাব।", "hi": "कृपया रात के खाने के बाद एक गोली लें और पर्याप्त गुनगुना पानी पिएँ।"}, {"cat": "Polite Work", "line": "Could you please share the updated register before five o'clock?", "phon": "Kud yu pleez shair the up-DAY-ted REJ-is-ter...", "as": "অনুগ্ৰহ কৰি পাঁচ বজাৰ আগতে শেহতীয়া পঞ্জীখন পঠিয়াব পাৰিবনে?", "hi": "क्या आप कृपया पाँच बजे से पहले नया रजिस्टर साझा कर सकते हैं?"}], "as": [{"cat": "আদৰণি (Greeting)", "line": "নমস্কাৰ, আপোনাৰ খবৰ কেনে? আহক, বহক আৰু একাপ চাহ খাওক।", "phon": "No-mox-KAR, a-po-nar kho-bor ke-ne? A-hok, bo-hok a-ru e-kap sah kha-ok. (স=/x/, চ=/s/)", "en": "Hello, how are you? Please come in, sit down, and have a cup of tea.", "hi": "नमस्कार, आपका क्या हाल है? आइए, बैठिए और एक कप चाय पीजिए।"}, {"cat": "স্বাস্থ্য (Health)", "line": "আপোনাৰ কেইদিনমানৰ পৰা জ্বৰ হৈছে নেকি? সময়মতে ঔষধ খাই জিৰণি ল'ব।", "phon": "A-po-nar kei-din-ma-nor po-ra zor hoi-se ne-ki? Xo-moy-mo-te au-xodh khai zi-ro-ni lo-bo. (জ=/z/, স/ষ=/x/)", "en": "Have you had a fever for a few days? Take medicine on time and get rest.", "hi": "क्या आपको कुछ दिनों से बुखार है? समय पर दवा लें और आराम करें।"}, {"cat": "কৰ্মক্ষেত্ৰ (Polite)", "line": "অনুগ্ৰহ কৰি আজিৰ হিচাপটো ভালদৰে মিলাই চাই মোক জনাব।", "phon": "O-nu-groh ko-ri a-zir hi-sap-to bhal-do-re mi-lai sai mok zo-na-bo. (জ=/z/, চ=/s/)", "en": "Please double-check today's accounts carefully and let me know.", "hi": "कृपया आज का हिसाब अच्छे से मिलाकर मुझे बताइएगा।"}, {"cat": "শুদ্ধ ধ্বনি (Sound Drill)", "line": "অসমৰ সেউজীয়া বাগিচাত খোৱা-বোৱা আৰু যোৱা-অহা বৰ শান্তিদায়ক।", "phon": "O-xo-mor xe-u-zi-ya ba-gi-sat khu-wa-bu-wa a-ru zu-wa-o-ha bor xan-ti-da-yok. (স=/x/, ৱ=/w/, য=/z/)", "en": "Living and moving around Assam's green gardens is deeply peaceful.", "hi": "असम के हरे बागानों में रहना और आना-जाना बहुत शांतिदायक है।"}], "hi": [{"cat": "अभिवादन (Greeting)", "line": "नमस्ते, आप कैसे हैं? आपसे बात करके बहुत अच्छा लगा।", "phon": "Na-mas-TE, aap kai-se hain? Aap-se baat kar-ke ba-hut ach-chha la-ga.", "en": "Hello, how are you? It was very nice speaking with you.", "as": "নমস্কাৰ, আপুনি কেনে আছে? আপোনাৰ লগত কথা পাতি বৰ ভাল লাগিল।"}, {"cat": "स्वास्थ्य (Health)", "line": "यह दवा खाना खाने के बाद दिन में दो बार लीजिए और आराम कीजिए।", "phon": "Yeh da-va kha-na kha-ne ke baad din mein do baar lee-ji-ye.", "en": "Take this medicine twice a day after meals and take rest.", "as": "এই ঔষধটো ভাত খোৱাৰ পাছত দিনত দুবাৰ খাব আৰু জিৰণি ল'ব।"}, {"cat": "कार्यालय (Formal)", "line": "क्या आप कृपया कल सुबह तक यह विवरण भेज सकते हैं?", "phon": "Kya aap kri-pa-ya kal su-bah tak yeh vi-va-ran bhej sak-te hain?", "en": "Could you please send these details by tomorrow morning?", "as": "অনুগ্ৰহ কৰি কাইলৈ পুৱাৰ ভিতৰত এই বিৱৰণটো পঠিয়াব পাৰিবনে?"}]};
 
@@ -1838,6 +1838,7 @@ Return strictly valid JSON:
       let activeSource = null;
       let audioSeq = 0;
       const audioByteCache = new Map();
+      const inFlightAudio = new Map();
       let audioCacheDb = null;
       let cachedAudioCount = 0;
       let lastVoiceEngineLabel = "";
@@ -1854,9 +1855,24 @@ Return strictly valid JSON:
         { id: "Puck", label: "Puck (Bright)" },
         { id: "Fenrir", label: "Fenrir (Deep)" }
       ];
+      const EN_ACCENTS = [
+        { id: "en-IN", label: "Indian (IN)" },
+        { id: "en-US", label: "US" },
+        { id: "en-GB", label: "British (UK)" }
+      ];
 
       function getGeminiVoice() { return localStorage.getItem("gemini_tts_voice") || "Kore"; }
-      function useGeminiForAllLangs() { return localStorage.getItem("gemini_tts_all") === "true"; }
+      function getEnAccent() { return localStorage.getItem("en_voice_accent") || "en-IN"; }
+      // Studio Gemini Neural Voice is now ON by default for English, Hindi & Assamese!
+      function useGeminiForAllLangs() { return localStorage.getItem("gemini_tts_all") !== "false"; }
+      function useVoiceClarityEq() { return localStorage.getItem("voice_clarity_eq") !== "false"; }
+
+      function updateLiveVoiceStatusUI() {
+        const engEl = document.getElementById("liveVoiceEngineVal");
+        if (engEl && lastVoiceEngineLabel) engEl.textContent = lastVoiceEngineLabel;
+        const cntEl = document.getElementById("liveAudioCountVal");
+        if (cntEl) cntEl.textContent = `${cachedAudioCount} / 250 clips`;
+      }
 
       function openAudioCacheDb() {
         return new Promise((resolve, reject) => {
@@ -1905,7 +1921,7 @@ Return strictly valid JSON:
 
       async function putPersistentAudio(key, bytes, mime, engine) {
         const item = { bytes, mime, engine };
-        if (audioByteCache.size > 35) audioByteCache.delete(audioByteCache.keys().next().value);
+        if (audioByteCache.size > 45) audioByteCache.delete(audioByteCache.keys().next().value);
         audioByteCache.set(key, item);
         if (!audioCacheDb) return;
         try {
@@ -1916,16 +1932,17 @@ Return strictly valid JSON:
             tx.onerror = () => resolve();
           });
           cachedAudioCount = await countCachedAudio();
-          // Keep cache tidy under 150 clips
-          if (cachedAudioCount > 150) {
+          if (cachedAudioCount > 250) {
             const tx = audioCacheDb.transaction("clips", "readwrite");
             const idx = tx.objectStore("clips").index("ts");
-            let toDrop = cachedAudioCount - 130;
+            let toDrop = cachedAudioCount - 220;
             idx.openCursor().onsuccess = (ev) => {
               const cur = ev.target.result;
               if (cur && toDrop > 0) { cur.delete(); toDrop--; cur.continue(); }
             };
+            cachedAudioCount = 220;
           }
+          updateLiveVoiceStatusUI();
         } catch {}
       }
 
@@ -1940,7 +1957,7 @@ Return strictly valid JSON:
       }
 
       function clearSpeakingHighlight() {
-        document.querySelectorAll(".c-btn.speaking").forEach((b) => b.classList.remove("speaking"));
+        document.querySelectorAll(".speaking").forEach((b) => b.classList.remove("speaking"));
       }
 
       function stopAudio() {
@@ -1971,7 +1988,6 @@ Return strictly valid JSON:
       }
 
       function wrapPcmAsWav(pcmBytes, sampleRate = 24000, channels = 1, bitsPerSample = 16) {
-        // Already has RIFF header? Return as-is
         if (pcmBytes.length > 44 && pcmBytes[0] === 0x52 && pcmBytes[1] === 0x49 && pcmBytes[2] === 0x46 && pcmBytes[3] === 0x46) {
           return pcmBytes;
         }
@@ -2026,77 +2042,93 @@ Return strictly valid JSON:
         return bytes;
       }
 
-      // --- Tier 1 for Single Assamese Words: Real Human Native Recordings (Wikimedia Commons / Lingua Libre) ---
-      async function fetchWikimediaAssameseAudio(word) {
+      // --- Tier 1 for Single Assamese / Hindi Words: Real Native Human Audio (Wikimedia / Lingua Libre) ---
+      async function fetchWikimediaNativeAudio(word, lang) {
         const clean = String(word || "").trim().replace(/[.,!?;:।"'()]/g, "");
-        if (!clean || !/[\u0980-\u09FF]/.test(clean) || clean.split(/\s+/).length > 2) return null;
+        if (!clean || clean.split(/\s+/).length > 2) return null;
+        if (lang === "as" && !/[\u0980-\u09FF]/.test(clean)) return null;
+        if (lang === "hi" && !/[\u0900-\u097F]/.test(clean)) return null;
+        const prefix = lang === "as" ? "As" : "Hi";
+        const iso3 = lang === "as" ? "asm" : "hin";
         try {
-          const titles = `File:As-${clean}.ogg|File:As-${clean}.wav`;
+          const titles = `File:${prefix}-${clean}.ogg|File:${prefix}-${clean}.wav`;
           const url = `https://commons.wikimedia.org/w/api.php?action=query&titles=${encodeURIComponent(titles)}&prop=imageinfo&iiprop=url&format=json&origin=*`;
-          const res = await fetchJSON(url, {}, 3800);
-          const pages = Object.values(res?.query?.pages || {});
-          for (const p of pages) {
+          const res = await fetchJSON(url, {}, 3400);
+          for (const p of Object.values(res?.query?.pages || {})) {
             const audioUrl = p?.imageinfo?.[0]?.url;
             if (audioUrl) {
               const bytes = await fetchBinaryAudio(audioUrl);
-              return { bytes, mime: audioUrl.endsWith(".wav") ? "audio/wav" : "audio/ogg", engine: "Human Native (Wikimedia)" };
+              return { bytes, mime: audioUrl.endsWith(".wav") ? "audio/wav" : "audio/ogg", engine: `Human Native ${lang.toUpperCase()} (Wikimedia)` };
             }
           }
-          // Secondary check: Lingua Libre Assamese recordings (Q29401 / asm)
-          const srUrl = `https://commons.wikimedia.org/w/api.php?action=query&list=search&srnamespace=6&srlimit=3&srsearch=${encodeURIComponent(`"asm" "${clean}"`)}&format=json&origin=*`;
-          const sr = await fetchJSON(srUrl, {}, 3800);
+          const srUrl = `https://commons.wikimedia.org/w/api.php?action=query&list=search&srnamespace=6&srlimit=3&srsearch=${encodeURIComponent(`"${iso3}" "${clean}"`)}&format=json&origin=*`;
+          const sr = await fetchJSON(srUrl, {}, 3400);
           const hit = (sr?.query?.search || []).find((x) => /\.(ogg|wav|mp3)$/i.test(x.title) && x.title.includes(clean));
           if (hit) {
-            const infoRes = await fetchJSON(`https://commons.wikimedia.org/w/api.php?action=query&titles=${encodeURIComponent(hit.title)}&prop=imageinfo&iiprop=url&format=json&origin=*`, {}, 3800);
+            const infoRes = await fetchJSON(`https://commons.wikimedia.org/w/api.php?action=query&titles=${encodeURIComponent(hit.title)}&prop=imageinfo&iiprop=url&format=json&origin=*`, {}, 3400);
             const infoPage = Object.values(infoRes?.query?.pages || {})[0];
             const audioUrl = infoPage?.imageinfo?.[0]?.url;
             if (audioUrl) {
               const bytes = await fetchBinaryAudio(audioUrl);
-              return { bytes, mime: audioUrl.endsWith(".wav") ? "audio/wav" : "audio/ogg", engine: "Human Native (Lingua Libre)" };
+              return { bytes, mime: audioUrl.endsWith(".wav") ? "audio/wav" : "audio/ogg", engine: `Human Native ${lang.toUpperCase()} (Lingua Libre)` };
             }
           }
         } catch {}
         return null;
       }
 
-      // --- Tier 2: Authentic Neural Assamese / English / Hindi Voice via Google Gemini 3.8 TTS ---
+      // --- Tier 2: Studio Trilingual Neural Voice via Gemini 3.8 TTS (with Winning-Config Pinning!) ---
       async function fetchGeminiNeuralTts(text, lang) {
         const key = getGeminiKey();
         if (!key) return null;
         const clean = String(text || "").replace(/[*#\x60_~]/g, "").replace(/\s+/g, " ").trim().slice(0, 650);
         if (!clean) return null;
         const voiceName = getGeminiVoice();
-        const langCode = lang === "as" ? "as-IN" : lang === "hi" ? "hi-IN" : "en-US";
+        const langCode = lang === "as" ? "as-IN" : lang === "hi" ? "hi-IN" : getEnAccent();
 
-        for (const model of GEMINI_TTS_MODELS) {
-          for (const includeLangCode of [true, false]) {
-            try {
-              const speechConfig = { voiceConfig: { prebuiltVoiceConfig: { voiceName } } };
-              if (includeLangCode) speechConfig.languageCode = langCode;
-              const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
-              const body = {
-                contents: [{ role: "user", parts: [{ text: clean }] }],
-                generationConfig: { responseModalities: ["AUDIO"], speechConfig }
-              };
-              const data = await fetchJSON(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }, 20000);
-              const parts = data?.candidates?.[0]?.content?.parts || [];
-              const audioPart = parts.find((p) => p?.inlineData?.data);
-              if (!audioPart) continue;
-              const mime = String(audioPart.inlineData.mimeType || "audio/wav");
-              let bytes = base64ToUint8(audioPart.inlineData.data);
-              if (!bytes || bytes.length < 200) continue;
-              // Wrap raw linear PCM (audio/L16 or audio/pcm) into standard WAV header if needed
-              if (!mime.includes("mpeg") && !mime.includes("mp3") && !mime.includes("ogg")) {
-                const rateMatch = mime.match(/rate=(\d+)/i);
-                const sr = rateMatch ? Number(rateMatch[1]) : 24000;
-                bytes = wrapPcmAsWav(bytes, sr, 1, 16);
-              }
-              return { bytes, mime: mime.includes("mp3") ? "audio/mpeg" : "audio/wav", engine: `Gemini Native (${model.replace("gemini-", "")})` };
-            } catch (e) {
-              const msg = String(e.message || "");
-              if (msg.includes("HTTP 401") || msg.includes("HTTP 403") || msg.includes("API_KEY_INVALID")) throw e;
-              if (!msg.includes("HTTP 400") && includeLangCode) break; // move to next model unless 400 on languageCode
+        // Build prioritized attempts starting with pinned fastest working model+flag
+        const attempts = [];
+        try {
+          const pinned = JSON.parse(localStorage.getItem("gemini_tts_best_cfg") || "null");
+          if (pinned && pinned.model) attempts.push([pinned.model, Boolean(pinned.includeLangCode)]);
+        } catch {}
+        for (const m of GEMINI_TTS_MODELS) {
+          for (const inc of [true, false]) {
+            if (!attempts.some(([pm, pi]) => pm === m && pi === inc)) attempts.push([m, inc]);
+          }
+        }
+
+        for (const [model, includeLangCode] of attempts) {
+          try {
+            const speechConfig = { voiceConfig: { prebuiltVoiceConfig: { voiceName } } };
+            if (includeLangCode) speechConfig.languageCode = langCode;
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+            const body = {
+              contents: [{ role: "user", parts: [{ text: clean }] }],
+              generationConfig: { responseModalities: ["AUDIO"], speechConfig }
+            };
+            const data = await fetchJSON(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }, 20000);
+            const parts = data?.candidates?.[0]?.content?.parts || [];
+            const audioPart = parts.find((p) => p?.inlineData?.data);
+            if (!audioPart) continue;
+            const mime = String(audioPart.inlineData.mimeType || "audio/wav");
+            let bytes = base64ToUint8(audioPart.inlineData.data);
+            if (!bytes || bytes.length < 200) continue;
+            if (!mime.includes("mpeg") && !mime.includes("mp3") && !mime.includes("ogg")) {
+              const rateMatch = mime.match(/rate=(\d+)/i);
+              const sr = rateMatch ? Number(rateMatch[1]) : 24000;
+              bytes = wrapPcmAsWav(bytes, sr, 1, 16);
             }
+            // Pin fastest working config so next playback hits on attempt #1
+            localStorage.setItem("gemini_tts_best_cfg", JSON.stringify({ model, includeLangCode }));
+            return {
+              bytes,
+              mime: mime.includes("mp3") ? "audio/mpeg" : "audio/wav",
+              engine: `Gemini ${langCode} (${model.replace("gemini-", "")})`
+            };
+          } catch (e) {
+            const msg = String(e.message || "");
+            if (msg.includes("HTTP 401") || msg.includes("HTTP 403") || msg.includes("API_KEY_INVALID")) throw e;
           }
         }
         return null;
@@ -2112,7 +2144,23 @@ Return strictly valid JSON:
           const src = ctx.createBufferSource();
           src.buffer = decoded;
           src.playbackRate.value = speechRate;
-          src.connect(ctx.destination);
+
+          // Subtle crisp-treble, restrained-bass vocal clarity chain (distortion-free)
+          if (useVoiceClarityEq() && typeof ctx.createBiquadFilter === "function") {
+            const hpf = ctx.createBiquadFilter();
+            hpf.type = "highpass";
+            hpf.frequency.value = 110;
+            const shelf = ctx.createBiquadFilter();
+            shelf.type = "highshelf";
+            shelf.frequency.value = 3200;
+            shelf.gain.value = 2.8;
+            src.connect(hpf);
+            hpf.connect(shelf);
+            shelf.connect(ctx.destination);
+          } else {
+            src.connect(ctx.destination);
+          }
+
           activeSource = src;
           src.onended = () => { if (activeSource === src) activeSource = null; resolve(true); };
           src.start(0);
@@ -2145,14 +2193,14 @@ Return strictly valid JSON:
         const clean = String(chunk || "").replace(/[*#\x60_~]/g, "").replace(/\s+/g, " ").trim();
         if (!clean) return urls;
         if (lang === "as") {
-          // ONLY true Assamese endpoints — never silently substitute Bengali!
           urls.push(`https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=as&q=${encodeURIComponent(clean)}`);
           urls.push(`https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=as&q=${encodeURIComponent(clean)}`);
         } else if (lang === "hi") {
           urls.push(`https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=hi&q=${encodeURIComponent(clean)}`);
           urls.push(`https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=hi&q=${encodeURIComponent(clean)}`);
         } else {
-          urls.push(`https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en&q=${encodeURIComponent(clean)}`);
+          const tl = getEnAccent();
+          urls.push(`https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${encodeURIComponent(tl)}&q=${encodeURIComponent(clean)}`);
           urls.push(`https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=en&q=${encodeURIComponent(clean)}`);
           if (clean.split(" ").length <= 3) urls.push(`https://dict.youdao.com/dictvoice?audio=${encodeURIComponent(clean)}&type=2`);
         }
@@ -2188,75 +2236,81 @@ Return strictly valid JSON:
         const mySeq = audioSeq;
         if (triggerBtn) triggerBtn.classList.add("speaking");
 
-        const voiceTag = lang === "as" || useGeminiForAllLangs() ? getGeminiVoice() : "std";
-        const cacheKey = `${lang}|${voiceTag}|${audioUrl || cleanText.toLowerCase().slice(0, 220)}`;
+        const neuralOn = (lang === "as" || useGeminiForAllLangs()) && Boolean(getGeminiKey());
+        const accentKey = lang === "en" ? getEnAccent() : lang;
+        const voiceTag = neuralOn ? getGeminiVoice() : "std";
+        const cacheKey = `${accentKey}|${voiceTag}|${(!neuralOn && audioUrl) ? audioUrl : cleanText.toLowerCase().slice(0, 220)}`;
 
         try {
-          // 0. Instant 0ms IndexedDB Cache Hit (works offline too!)
+          // 0. Instant 0ms Persistent IndexedDB / Memory Cache Hit
           const cached = await getPersistentAudio(cacheKey);
           if (cached && mySeq === audioSeq) {
             lastVoiceEngineLabel = cached.engine + " (Cached)";
+            updateLiveVoiceStatusUI();
             await playAudioBuffer(cached.bytes, cached.mime, mySeq);
             return;
           }
 
-          // 1. AUTHENTIC ASSAMESE PRIORITY PATH (Never uses Bengali!)
-          if (lang === "as") {
-            // 1A. Real Human Native Assamese Recording (Wikimedia Commons / Lingua Libre) for single words
-            const human = await fetchWikimediaAssameseAudio(cleanText);
+          // Deduplicate concurrent identical fetches
+          if (inFlightAudio.has(cacheKey)) {
+            const shared = await inFlightAudio.get(cacheKey);
+            if (shared && mySeq === audioSeq) {
+              lastVoiceEngineLabel = shared.engine;
+              updateLiveVoiceStatusUI();
+              await playAudioBuffer(shared.bytes, shared.mime, mySeq);
+              return;
+            }
+          }
+
+          // 1. REAL HUMAN NATIVE AUDIO (Single Assamese or Hindi words via Wikimedia / Lingua Libre)
+          if (lang === "as" || lang === "hi") {
+            const human = await fetchWikimediaNativeAudio(cleanText, lang);
             if (mySeq !== audioSeq) return;
             if (human) {
               lastVoiceEngineLabel = human.engine;
+              updateLiveVoiceStatusUI();
               await putPersistentAudio(cacheKey, human.bytes, human.mime, human.engine);
               await playAudioBuffer(human.bytes, human.mime, mySeq);
               return;
             }
-
-            // 1B. Native Neural Assamese Speech via Gemini 3.8 Flash TTS (genuine /x/, /s/, /z/, /w/ phonology!)
-            if (getGeminiKey()) {
-              setLoading(true);
-              try {
-                const gemAudio = await fetchGeminiNeuralTts(cleanText, "as");
-                if (mySeq !== audioSeq) return;
-                if (gemAudio) {
-                  lastVoiceEngineLabel = gemAudio.engine;
-                  await putPersistentAudio(cacheKey, gemAudio.bytes, gemAudio.mime, gemAudio.engine);
-                  await playAudioBuffer(gemAudio.bytes, gemAudio.mime, mySeq);
-                  return;
-                }
-              } finally { setLoading(false); }
-            }
           }
 
-          // 2. Optional Gemini Studio Neural Voice for English / Hindi (when user enables it)
-          if (lang !== "as" && !audioUrl && useGeminiForAllLangs() && getGeminiKey()) {
+          // 2. UNIFIED STUDIO NEURAL VOICE FOR ASSAMESE, ENGLISH & HINDI (Gemini 3.8 Flash TTS)
+          if (neuralOn) {
             setLoading(true);
+            const fetchPromise = fetchGeminiNeuralTts(cleanText, lang);
+            inFlightAudio.set(cacheKey, fetchPromise);
             try {
-              const gemAudio = await fetchGeminiNeuralTts(cleanText, lang);
+              const gemAudio = await fetchPromise;
               if (mySeq !== audioSeq) return;
               if (gemAudio) {
                 lastVoiceEngineLabel = gemAudio.engine;
+                updateLiveVoiceStatusUI();
                 await putPersistentAudio(cacheKey, gemAudio.bytes, gemAudio.mime, gemAudio.engine);
                 await playAudioBuffer(gemAudio.bytes, gemAudio.mime, mySeq);
                 return;
               }
-            } finally { setLoading(false); }
+            } finally {
+              inFlightAudio.delete(cacheKey);
+              setLoading(false);
+            }
           }
 
-          // 3. Native Android Offline TTS for English & Hindi (skipped for Assamese so it never falls back to Bengali!)
+          // 3. Fast Native Android Offline TTS for English & Hindi (never used for Assamese)
           if (lang !== "as" && !audioUrl && window.AbhidhanNative && typeof window.AbhidhanNative.speak === "function") {
             const nativeReady = typeof window.AbhidhanNative.hasTts === "function" ? window.AbhidhanNative.hasTts() : true;
             if (nativeReady) {
-              const spoken = window.AbhidhanNative.speak(cleanText.slice(0, 450), lang === "hi" ? "hi-IN" : "en-US", Number(speechRate) || 1.0);
+              const spoken = window.AbhidhanNative.speak(cleanText.slice(0, 450), lang === "hi" ? "hi-IN" : getEnAccent(), Number(speechRate) || 1.0);
               if (spoken) {
                 lastVoiceEngineLabel = "Android Native TTS";
+                updateLiveVoiceStatusUI();
                 setTimeout(() => { if (mySeq === audioSeq) clearSpeakingHighlight(); }, Math.min(6000, Math.max(1400, cleanText.length * 65)));
                 return;
               }
             }
           }
 
-          // 4. Direct HTTP Audio Stream (FreeDict MP3 / Google TTS)
+          // 4. Direct HTTP Audio Stream Fallback (FreeDict MP3 / Google TTS)
           const chunks = audioUrl ? [cleanText || "audio"] : splitSpeechChunks(cleanText, 155);
           let playedAny = false;
           for (let ci = 0; ci < chunks.length; ci++) {
@@ -2268,8 +2322,10 @@ Return strictly valid JSON:
               try {
                 const bytes = await fetchBinaryAudio(url);
                 if (mySeq !== audioSeq) return;
-                if (chunks.length === 1) await putPersistentAudio(cacheKey, bytes, "audio/mpeg", audioUrl ? "Dictionary Audio" : "Google TTS");
-                lastVoiceEngineLabel = audioUrl ? "Dictionary Audio" : "Google TTS";
+                const engLbl = audioUrl ? "Dictionary Audio" : `Google TTS (${lang.toUpperCase()})`;
+                if (chunks.length === 1) await putPersistentAudio(cacheKey, bytes, "audio/mpeg", engLbl);
+                lastVoiceEngineLabel = engLbl;
+                updateLiveVoiceStatusUI();
                 await playAudioBuffer(bytes, "audio/mpeg", mySeq);
                 ok = true; playedAny = true; break;
               } catch {}
@@ -2278,7 +2334,6 @@ Return strictly valid JSON:
           }
           if (playedAny) return;
 
-          // 5. Honest guidance if Assamese voice had no Gemini key
           if (lang === "as" && !getGeminiKey()) {
             toast("Add free Gemini API key in System for authentic Assamese voice");
             return;
@@ -2287,7 +2342,7 @@ Return strictly valid JSON:
           if (audioUrl) {
             try { const a = new Audio(audioUrl); a.playbackRate = speechRate; activeAudio = a; await a.play(); return; } catch {}
           }
-          speakTTS(cleanText, lang === "hi" ? "hi-IN" : lang === "as" ? "as-IN" : "en-US");
+          speakTTS(cleanText, lang === "hi" ? "hi-IN" : lang === "as" ? "as-IN" : getEnAccent());
         } finally {
           if (mySeq === audioSeq) clearSpeakingHighlight();
         }
@@ -2617,7 +2672,7 @@ Return strictly valid JSON:
           if (idx >= 0) {
             bookmarks.splice(idx, 1); btn.style.color = "var(--text)"; btn.innerHTML = SVG_ICONS.starOutline; toast("Removed from Vault");
           } else {
-            bookmarks.unshift({ en: e.en, as: e.as, ipa: e.ipa, def: e.meanings[0]?.defs[0]?.text || e.dictGroups?.[0]?.terms?.join(", ") || "" });
+            bookmarks.unshift({ en: e.en, as: e.as, hi: e.hi || "", ipa: e.ipa, def: e.meanings[0]?.defs[0]?.text || e.dictGroups?.[0]?.terms?.join(", ") || "" });
             btn.style.color = "#f59e0b"; btn.innerHTML = SVG_ICONS.starSolid; toast("Saved to Vault & Flashcards");
           }
           safeSaveJSON("abhidhan_saved", bookmarks);
@@ -2802,7 +2857,7 @@ Return ONLY valid JSON with these exact keys:
           <div class="card ai-glow">
             <div class="row-center">
               <span class="badge ai">✦ Trilingual Fluency Academy</span>
-              <span class="badge ok">${completedLessons.size} / 19 Lessons</span>
+              <span class="badge ok">${completedLessons.size} / 21 Lessons</span>
             </div>
             <p style="font-size:0.84rem;color:var(--text-2);margin-top:7px;line-height:1.45;">
               Learn <strong>English</strong>, <strong>অসমীয়া</strong> & <strong>हिन्दी</strong> reading, fluent speaking & complete grammar step-by-step.
@@ -3242,7 +3297,7 @@ Text: "${text}"`;
           document.getElementById("shSaveBtn").onclick = (ev) => {
             haptic();
             if (!bookmarks.some((b) => b.en.toLowerCase() === enW.toLowerCase())) {
-              bookmarks.unshift({ en: enW, as: asW || hiW, ipa, def: defText, folder: "Daily" });
+              bookmarks.unshift({ en: enW, as: asW || hiW, hi: hiW || "", ipa, def: defText, folder: "Daily" });
               safeSaveJSON("abhidhan_saved", bookmarks);
               ev.currentTarget.style.color = "#f59e0b";
               ev.currentTarget.innerHTML = SVG_ICONS.starSolid;
@@ -3734,9 +3789,9 @@ Return strictly valid JSON:
 
       function getStudyPool() {
         const pool = [
-          ...bookmarks.map((b) => ({ en: b.en, as: b.as, ipa: b.ipa || "", def: b.def || "" })),
-          ...Object.values(lookupCache).map((c) => ({ en: c.en, as: c.as, ipa: c.ipa || "", def: c.meanings?.[0]?.defs?.[0]?.text || "" })),
-          ...WOTD_POOL.map((w) => ({ en: w.en, as: w.as, ipa: w.ipa, def: w.def }))
+          ...bookmarks.map((b) => ({ en: b.en, as: b.as, hi: b.hi || "", ipa: b.ipa || "", def: b.def || "" })),
+          ...Object.values(lookupCache).map((c) => ({ en: c.en, as: c.as, hi: c.hi || "", ipa: c.ipa || "", def: c.meanings?.[0]?.defs?.[0]?.text || "" })),
+          ...WOTD_POOL.map((w) => ({ en: w.en, as: w.as, hi: w.hi || "", ipa: w.ipa, def: w.def }))
         ].filter((x) => x.en && x.as);
 
         const unique = [], seen = new Set();
@@ -3957,12 +4012,17 @@ Return strictly valid JSON:
 
                 <div class="fc-face fc-back">
                   <div class="row-center" style="width:100%;">
-                    <span class="badge">অসমীয়া Meaning</span>
-                    <button class="c-btn sm" id="fcSpeakBtn" title="Pronounce">${SVG_ICONS.speaker}</button>
+                    <span class="badge">অসমীয়া • हिन्दी</span>
+                    <div class="icon-row">
+                      <button class="c-btn sm" id="fcSpeakBtn" title="English">${SVG_ICONS.speaker}</button>
+                      <button class="c-btn sm" id="fcSpeakAsBtn" title="Assamese">${SVG_ICONS.voiceAs}</button>
+                      ${card.hi ? `<button class="c-btn sm" id="fcSpeakHiBtn" title="Hindi" style="font-size:0.72rem;font-weight:800;">हि</button>` : ""}
+                    </div>
                   </div>
-                  <div style="margin:14px 0;">
-                    <div class="as-hero" style="font-size:1.45rem;margin:0;">${esc(card.as)}</div>
-                    ${card.def ? `<div style="font-size:0.86rem;color:var(--text-2);margin-top:10px;line-height:1.45;">${esc(card.def)}</div>` : ""}
+                  <div style="margin:12px 0;">
+                    <div class="as-hero" style="font-size:1.38rem;margin:0;">${esc(card.as)}</div>
+                    ${card.hi ? `<div class="hi-line" style="font-size:1.05rem;margin-top:6px;">${esc(card.hi)}</div>` : ""}
+                    ${card.def ? `<div style="font-size:0.84rem;color:var(--text-2);margin-top:8px;line-height:1.42;">${esc(card.def)}</div>` : ""}
                   </div>
                   <div style="font-size:0.74rem;color:var(--text-2);font-weight:600;">Rate your recall below (SM-2)</div>
                 </div>
@@ -3981,11 +4041,14 @@ Return strictly valid JSON:
           `;
 
           document.getElementById("fcFlipBox").onclick = (ev) => {
-            if (ev.target.closest("#fcSpeakBtn")) return;
+            if (ev.target.closest(".c-btn")) return;
             haptic(8); fcFlipped = !fcFlipped;
             document.getElementById("fcFlipBox").classList.toggle("flipped", fcFlipped);
           };
           document.getElementById("fcSpeakBtn").onclick = (ev) => { ev.stopPropagation(); playPronunciation("", card.en, "en", ev.currentTarget); };
+          document.getElementById("fcSpeakAsBtn").onclick = (ev) => { ev.stopPropagation(); playPronunciation("", card.as, "as", ev.currentTarget); };
+          const fcHi = document.getElementById("fcSpeakHiBtn");
+          if (fcHi) fcHi.onclick = (ev) => { ev.stopPropagation(); playPronunciation("", card.hi, "hi", ev.currentTarget); };
           body.querySelectorAll("[data-sm2q]").forEach((btn) => {
             btn.onclick = () => {
               const q = Number(btn.dataset.sm2q);
@@ -4011,6 +4074,12 @@ Return strictly valid JSON:
             if (box2) box2.classList.add("flipped");
             await playPronunciation("", item.as, "as");
             if (!commutePlaying) return;
+            if (item.hi) {
+              await new Promise((r) => { commuteTimer = setTimeout(r, 750); });
+              if (!commutePlaying) return;
+              await playPronunciation("", item.hi, "hi");
+              if (!commutePlaying) return;
+            }
             commuteTimer = setTimeout(() => {
               if (!commutePlaying) return;
               fcIndex++; fcFlipped = false;
@@ -4226,18 +4295,28 @@ Return strictly valid JSON:
             <label style="display:flex;align-items:center;gap:9px;margin-top:10px;font-size:0.83rem;font-weight:600;">
               <input type="checkbox" id="autoAiChk" ${autoAI ? "checked" : ""} /> Auto-run AI Deep Analysis on every lookup
             </label>
-                        <div class="sec-lbl">Authentic Assamese Voice (Gemini 3.8 Neural TTS)</div>
+            <div class="sec-lbl">Trilingual Studio Voice (EN • অসমীয়া • हिन्दी)</div>
             <div class="folder-strip" style="margin-top:4px;">
               ${GEMINI_VOICES.map((v) => `<button class="folder-chip ${getGeminiVoice() === v.id ? "active" : ""}" data-gvoice="${v.id}">${esc(v.label)}</button>`).join("")}
             </div>
+            <div class="sec-lbl">English Accent Profile</div>
+            <div class="seg" style="margin-top:4px;">
+              ${EN_ACCENTS.map((a) => `<button class="seg-b ${getEnAccent() === a.id ? "active" : ""}" data-enacc="${a.id}">${esc(a.label)}</button>`).join("")}
+            </div>
             <label style="display:flex;align-items:center;gap:9px;margin-top:10px;font-size:0.83rem;font-weight:600;">
-              <input type="checkbox" id="gemAllTtsChk" ${useGeminiForAllLangs() ? "checked" : ""} /> Use Gemini Neural Voice for English & Hindi too
+              <input type="checkbox" id="gemAllTtsChk" ${useGeminiForAllLangs() ? "checked" : ""} /> Studio Gemini Neural Voice for English, Hindi & Assamese
+            </label>
+            <label style="display:flex;align-items:center;gap:9px;margin-top:8px;font-size:0.83rem;font-weight:600;">
+              <input type="checkbox" id="clarityEqChk" ${useVoiceClarityEq() ? "checked" : ""} /> Crisp Vocal Clarity EQ (Clear Treble, Zero Bass Mud)
             </label>
             <div class="diag-row" style="margin-top:10px;">
               <span>Saved Offline Voice Clips</span>
-              <strong>${cachedAudioCount} / 150 clips</strong>
+              <strong id="liveAudioCountVal">${cachedAudioCount} / 250 clips</strong>
             </div>
-            ${lastVoiceEngineLabel ? `<div class="diag-row"><span>Last Voice Engine Used</span><strong style="color:var(--ok);">${esc(lastVoiceEngineLabel)}</strong></div>` : ""}
+            <div class="diag-row">
+              <span>Active Voice Engine</span>
+              <strong id="liveVoiceEngineVal" style="color:var(--ok);">${esc(lastVoiceEngineLabel || "Ready (Gemini 3.8 Neural)")}</strong>
+            </div>
             <div style="display:flex;gap:8px;margin-top:10px;">
               <button class="btn-grad" id="saveAiBtn" style="margin-top:0;">Save AI & Voice</button>
               <button class="btn-soft" id="clrAudioCacheBtn" style="margin-top:0;width:auto;">Clear Audio</button>
@@ -4318,9 +4397,9 @@ Return strictly valid JSON:
         const rBtn = document.getElementById("resetOtaBtn");
         if (rBtn) rBtn.onclick = factoryResetOta;
 
-        document.getElementById("testEnAudioBtn").onclick = () => playPronunciation("", "Welcome to Abhidhan AI Pro.", "en");
+        document.getElementById("testEnAudioBtn").onclick = (ev) => playPronunciation("", "Welcome to Abhidhan AI Pro. Clear pronunciation makes fluency effortless.", "en", ev.currentTarget);
         document.getElementById("testAsAudioBtn").onclick = (ev) => playPronunciation("", "নমস্কাৰ, অসমৰ চাহ আৰু অসমীয়া ভাষা বৰ মৰমৰ।", "as", ev.currentTarget);
-        document.getElementById("testHiAudioBtn").onclick = () => playPronunciation("", "नमस्ते, अभिधान एआई प्रो में आपका स्वागत है।", "hi");
+        document.getElementById("testHiAudioBtn").onclick = (ev) => playPronunciation("", "नमस्ते, अभिधान एआई प्रो में आपका स्वागत है। शुद्ध उच्चारण भाषा को सुंदर बनाता है।", "hi", ev.currentTarget);
 
         document.getElementById("runDiagBtn").onclick = async () => {
           const box = document.getElementById("diagBox");
@@ -4354,13 +4433,18 @@ Return strictly valid JSON:
 
         mainView.querySelectorAll("[data-mod]").forEach((b) => { b.onclick = () => { localStorage.setItem("gemini_model", b.dataset.mod); renderSettingsTab(); }; });
         mainView.querySelectorAll("[data-gvoice]").forEach((b) => {
-          b.onclick = () => { haptic(6); localStorage.setItem("gemini_tts_voice", b.dataset.gvoice); toast(`Voice set to ${b.dataset.gvoice}`); renderSettingsTab(); };
+          b.onclick = () => { haptic(6); localStorage.setItem("gemini_tts_voice", b.dataset.gvoice); toast(`Studio voice: ${b.dataset.gvoice}`); renderSettingsTab(); };
+        });
+        mainView.querySelectorAll("[data-enacc]").forEach((b) => {
+          b.onclick = () => { haptic(6); localStorage.setItem("en_voice_accent", b.dataset.enacc); toast(`English accent: ${b.dataset.enacc}`); renderSettingsTab(); };
         });
         document.getElementById("saveAiBtn").onclick = () => {
           localStorage.setItem("gemini_api_key", document.getElementById("apiKeyInp").value.trim());
           localStorage.setItem("auto_ai", document.getElementById("autoAiChk").checked ? "true" : "false");
           localStorage.setItem("gemini_tts_all", document.getElementById("gemAllTtsChk").checked ? "true" : "false");
-          toast("AI & Assamese voice config saved");
+          localStorage.setItem("voice_clarity_eq", document.getElementById("clarityEqChk").checked ? "true" : "false");
+          localStorage.removeItem("gemini_tts_best_cfg");
+          toast("AI & Trilingual voice settings saved");
         };
         document.getElementById("clrAudioCacheBtn").onclick = async () => {
           audioByteCache.clear();
