@@ -1,12 +1,11 @@
 {
-  "version": "4.0.1",
+  "version": "4.0.2",
   "minApkVersion": "2.6.0",
   "releasedAt": "2026-12-30",
   "file": "app.html",
   "changelog": [
-    "Fixed 'Gemini API quota reached' blocking voice playback: added per-model 65s 429 cooldown rotation across gemini-3.8-flash-lite-tts, gemini-2.5-flash-lite-preview-tts, gemini-3.8-flash-tts, and gemini-2.5-flash-preview-tts (Flash-Lite first for ~25x higher free-tier quota)",
-    "Reserved 100% of Gemini TTS quota exclusively for Assamese while English & Hindi play unlimited free audio (Human Dictionary MP3 / Wikimedia Native / Google EN & HI Voice) — zero quota burned on EN/HI",
-    "Fixed critical offline audio cache boot bug where IndexedDB audio cache stayed closed on normal restarts; expanded cache to 500 offline clips so repeated words cost 0 API calls",
-    "Stopped burning TTS quota on failed schema probes (prebuiltVoiceConfig first, no retry doubling) and switched Save & Verify Key to lightweight text ping"
+    "Added Multi-Project Gemini API Key Pool: paste 1 or multiple comma-separated free keys from separate Google AI Studio projects in the same box to automatically rotate past Google's strict 20-calls/day per-project free TTS cap (2 projects = 40/day, 3 projects = 60/day)",
+    "Removed permanently shut-down Dec-18-2026 models (gemini-2.5-flash-preview-tts) so only live gemini-3.8-flash-lite-tts & gemini-3.8-flash-tts are called with zero wasted requests",
+    "Added exact live countdown until Google's 1:30 PM IST daily quota reset when all project keys are exhausted, while keeping English, Hindi, Wikimedia native words, and 500 cached clips 100% unlimited"
   ]
 }
