@@ -1,13 +1,11 @@
 {
-  "version": "3.4.0",
+  "version": "3.4.1",
   "minApkVersion": "2.6.0",
   "releasedAt": "2026-12-30",
   "file": "app.html",
   "changelog": [
-    "Fixed Assamese font rendering & conjunct clipping by loading Noto Sans Bengali / Hind Siliguri + Noto Sans Devanagari via OTA, removing negative letter-spacing, increasing Indic line-height, and auto-normalizing stray Bengali ra to authentic Assamese ৰ",
-    "Fixed voice stalling/freezing halfway with Zero-Stall Streaming Audio Engine v4: awaited AudioContext resume + recreate, 380ms stall watchdog -> instant HTML audio fallback, hard duration ceiling, cancelable resolver registry, sentence-chunked streaming with lookahead prefetch (up to 16 chunks), and floating Now-Playing Stop pill",
-    "Fixed 3D Flashcard text overflow using CSS Grid auto-sizing, hoisted Commute Mode loop, and fixed speed-override race condition in Speaking Drills",
-    "Added AI Roleplay Conversation Simulator (6 real-world scenarios in EN/AS/HI with Auto-Voice & inline tips), Interactive Assamese Alphabet & Conjuncts Sound Lab (অসমীয়া বৰ্ণমালা), and 4-mode Trilingual Vault Quiz",
-    "Massive offline & curriculum expansion: 630+ Offline Trilingual Core Lexicon words, 30 WOTD, 24 browsable Assamese Proverbs, 24 Grammar Lessons, 12 Graded Reading Passages, and 18 Speaking Drills"
+    "Fixed Bengali accent mixing in Assamese voice with Pure Assamese Lock: enforced languageCode='as-IN' + Gemini 3.8 speechMetadata.style phonology guide (and strict Assamese accent prompt on Gemini 2.5 backup) so shared script words never drift into Bengali",
+    "Removed Google Translate Assamese HTTP fallback (which silently served a Bengali voice) and restricted Wikimedia Commons native recordings strictly to Assamese File:As-* / Lingua Libre LL-Q29401 files",
+    "Added per-language TTS config pinning (so EN/HI never overwrite Assamese settings) and automatic one-time purge of old pre-v3.4.1 cached Assamese audio clips on first launch"
   ]
 }
