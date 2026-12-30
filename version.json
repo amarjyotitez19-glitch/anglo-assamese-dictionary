@@ -1,12 +1,13 @@
 {
-  "version": "4.8.0",
+  "version": "5.0.0",
   "minApkVersion": "2.6.0",
   "releasedAt": "2026-12-30",
   "file": "app.html",
   "changelog": [
-    "Fixed v4.7.0 IPA speech regression: removed inline /IPA/ slashes from TTS input (Gemini 3.8 TTS reads text strictly verbatim; visual Assamese IPA remains cleanly displayed on Lookup cards)",
-    "Migrated Assamese TTS to Google's official Gemini 3.8 Interactions API (POST /v1beta/interactions) with native Assamese speech_metadata annotation and automatic 1-time Native Assamese Designed Voice creation (POST /v1beta/voices using verified minimal payload, valid 1 year on your existing Gemini key)",
-    "Replaced English prebuilt voice Kore (which has documented voice-drift issues) with your auto-designed Native Assamese voice ID (or Extended Voice Library Assamese voice / Zephyr fallback), with zero extra keys or settings required",
-    "Auto-purged stale v4.7.0 Assamese clips on launch while keeping all English/Hindi audio clips and full Hyper-Vault storage intact"
+    "Assamese pronunciation engine kept 100% locked & byte-for-byte identical to v4.8.0 (zero changes to voice synthesis, personas, or cached Assamese clips)",
+    "Full Coral-Studio Liquid Glass UI redesign matching your Music app: deep OLED dark + warm ceramic light auto-adaptive themes, adaptive Coral-Studio ambient aura & default icon pack, luminous frosted cards, and refined floating pill dock",
+    "Spacious Glass Search Capsule + new 5-Pill Studio Action Strip (Scan, Voice, Phonetic A->অ, Assamese Keys, Reader) for clutter-free one-handed reach",
+    "Horizontal Swipe-Card Carousels with elastic drag physics & pagination dots on Word of the Day, Assamese Proverbs, and 3D SM-2 Flashcards (swipe right = Good, swipe left = Review Again)",
+    "Fixed 7 real UX/performance bugs: eliminated keyboard focus loss in Translation Vault & Idioms search, replaced blocking folder dialog with inline glass folder creator, preserved Translator input draft across swaps/tabs, removed duplicate font fetch, eliminated double-bounce scroll artifacts, and added Audio HUD / Scroll-to-Top collision guard"
   ]
 }

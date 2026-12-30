@@ -9,65 +9,75 @@
   <link rel="icon" type="image/png" href="./icon-512.png" />
   <title>অভিধান AI Pro • Anglo-Assamese Intelligence</title>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+Bengali:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap');
     :root {
-      --bg: #f1f4f9;
-      --mesh-1: rgba(37, 99, 235, 0.16);
-      --mesh-2: rgba(139, 92, 246, 0.15);
-      --mesh-3: rgba(14, 165, 233, 0.14);
-      --scrim-bg: rgba(241, 244, 249, 0.92);
-      --glass: rgba(255, 255, 255, 0.82);
-      --glass-strong: rgba(255, 255, 255, 0.93);
-      --card: rgba(255, 255, 255, 0.95);
-      --card-ai: linear-gradient(180deg, rgba(124, 58, 237, 0.085), rgba(255, 255, 255, 0.97));
-      --subtle: rgba(15, 23, 42, 0.052);
-      --text: #0a0f1c;
-      --text-2: #526178;
-      --border: rgba(15, 23, 42, 0.088);
+      --bg: #f6f4f7;
+      --mesh-1: rgba(255, 79, 109, 0.18);
+      --mesh-2: rgba(255, 138, 91, 0.15);
+      --mesh-3: rgba(139, 92, 246, 0.11);
+      --scrim-bg: rgba(246, 244, 247, 0.94);
+      --glass: rgba(255, 255, 255, 0.78);
+      --glass-strong: rgba(255, 255, 255, 0.92);
+      --card: rgba(255, 255, 255, 0.90);
+      --card-ai: linear-gradient(165deg, rgba(255, 79, 109, 0.095) 0%, rgba(255, 138, 91, 0.065) 45%, rgba(255, 255, 255, 0.95) 100%);
+      --subtle: rgba(18, 16, 28, 0.052);
+      --text: #111018;
+      --text-2: #5e5a6d;
+      --border: rgba(18, 16, 28, 0.088);
       --highlight: rgba(255, 255, 255, 0.96);
-      --accent: #007aff;
-      --accent-soft: rgba(0, 122, 255, 0.13);
-      --ai-grad: linear-gradient(135deg, #0ea5e9 0%, #2563eb 48%, #7c3aed 100%);
-      --brand-grad: linear-gradient(135deg, #0ea5e9 0%, #2563eb 48%, #7c3aed 100%);
+      --accent: #e11d48;
+      --accent-soft: rgba(225, 29, 72, 0.125);
+      --ai-grad: linear-gradient(135deg, #ff3b6b 0%, #ff6b4a 55%, #f59e0b 100%);
+      --brand-grad: linear-gradient(135deg, #ff3b6b 0%, #ff6b4a 55%, #fb923c 100%);
       --ok: #16a34a;
       --warn: #d97706;
       --err: #dc2626;
-      --toast-bg: rgba(15, 23, 42, 0.93);
+      --toast-bg: rgba(17, 16, 24, 0.93);
       --toast-fg: #ffffff;
-      --shadow-sm: 0 6px 18px -10px rgba(15, 23, 42, 0.13);
-      --radius-xl: 26px;
-      --radius-md: 15px;
+      --shadow-sm: 0 10px 26px -12px rgba(17, 16, 24, 0.14);
+      --radius-xl: 28px;
+      --radius-md: 16px;
       --safe-top: var(--native-safe-top, env(safe-area-inset-top, 26px));
       --safe-bottom: var(--native-safe-bottom, env(safe-area-inset-bottom, 16px));
       --spring: cubic-bezier(0.22, 1, 0.36, 1);
-      --spring-bounce: cubic-bezier(0.32, 1.32, 0.6, 1);
+      --spring-bounce: cubic-bezier(0.32, 1.28, 0.56, 1);
       --font-scale: 1;
-      --as-font: "Noto Sans Bengali", "Hind Siliguri", "Noto Sans Devanagari", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      --as-font: "Noto Serif Bengali", "Noto Sans Bengali", "Hind Siliguri", "Noto Sans Devanagari", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
     }
 
     [data-theme="dark"] {
-      --bg: #05070c;
-      --mesh-1: rgba(56, 189, 248, 0.15);
-      --mesh-2: rgba(168, 85, 247, 0.18);
-      --mesh-3: rgba(37, 99, 235, 0.14);
-      --scrim-bg: rgba(5, 7, 12, 0.94);
-      --glass: rgba(16, 20, 32, 0.84);
-      --glass-strong: rgba(20, 25, 40, 0.93);
-      --card: rgba(18, 23, 36, 0.95);
-      --card-ai: linear-gradient(180deg, rgba(124, 58, 237, 0.14), rgba(18, 23, 36, 0.97));
+      --bg: #050508;
+      --mesh-1: rgba(255, 79, 109, 0.21);
+      --mesh-2: rgba(255, 138, 91, 0.15);
+      --mesh-3: rgba(139, 92, 246, 0.13);
+      --scrim-bg: rgba(5, 5, 8, 0.95);
+      --glass: rgba(20, 18, 28, 0.78);
+      --glass-strong: rgba(24, 21, 34, 0.90);
+      --card: rgba(21, 19, 30, 0.88);
+      --card-ai: linear-gradient(165deg, rgba(255, 79, 109, 0.16) 0%, rgba(255, 138, 91, 0.09) 46%, rgba(21, 19, 30, 0.95) 100%);
       --subtle: rgba(255, 255, 255, 0.068);
-      --text: #f8fafc;
-      --text-2: #94a3b8;
+      --text: #faf9fc;
+      --text-2: #a39eb5;
       --border: rgba(255, 255, 255, 0.095);
-      --highlight: rgba(255, 255, 255, 0.11);
-      --accent: #38bdf8;
-      --accent-soft: rgba(56, 189, 248, 0.17);
+      --highlight: rgba(255, 255, 255, 0.13);
+      --accent: #ff5c7a;
+      --accent-soft: rgba(255, 92, 122, 0.18);
       --ok: #22c55e;
       --warn: #f59e0b;
-      --err: #f87171;
-      --toast-bg: rgba(15, 23, 42, 0.95);
-      --toast-fg: #f8fafc;
-      --shadow-sm: 0 10px 24px -14px rgba(0, 0, 0, 0.60);
+      --err: #fb7185;
+      --toast-bg: rgba(24, 21, 34, 0.95);
+      --toast-fg: #faf9fc;
+      --shadow-sm: 0 14px 32px -16px rgba(0, 0, 0, 0.72);
+    }
+
+    [data-icon-pack="cobalt"] {
+      --mesh-1: rgba(37, 99, 235, 0.19);
+      --mesh-2: rgba(139, 92, 246, 0.17);
+      --mesh-3: rgba(14, 165, 233, 0.14);
+      --brand-grad: linear-gradient(135deg, #0ea5e9 0%, #2563eb 48%, #7c3aed 100%);
+      --ai-grad: linear-gradient(135deg, #0ea5e9 0%, #2563eb 48%, #7c3aed 100%);
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.17);
+      --card-ai: linear-gradient(165deg, rgba(37, 99, 235, 0.14), rgba(124, 58, 237, 0.08), var(--card));
     }
 
     [data-icon-pack="titanium"] {
@@ -202,7 +212,7 @@
     .app-emblem {
       width: 40px; height: 40px; border-radius: 13px;
       background: var(--brand-grad); display: grid; place-items: center; position: relative;
-      box-shadow: 0 6px 16px -6px rgba(37, 99, 235, 0.52), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+      box-shadow: 0 8px 20px -6px rgba(255, 79, 109, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.48);
       transition: transform 0.2s var(--spring-bounce); flex-shrink: 0;
     }
     .brand-wrap:active .app-emblem { transform: scale(0.9); }
@@ -286,9 +296,9 @@
 
     main {
       flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
-      overscroll-behavior-y: auto; touch-action: pan-y;
-      padding: 6px 18px calc(144px + var(--safe-bottom));
-      scroll-padding-bottom: calc(144px + var(--safe-bottom));
+      overscroll-behavior-y: contain; touch-action: pan-y;
+      padding: 6px 18px calc(150px + var(--safe-bottom));
+      scroll-padding-bottom: calc(150px + var(--safe-bottom));
       position: relative;
     }
     main::-webkit-scrollbar { display: none; }
@@ -339,7 +349,7 @@
     .card.no-anim { animation: none; }
     @keyframes cardEnter { from { opacity: 0; transform: translate3d(0, 8px, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
 
-    .card.ai-glow { border-color: rgba(124, 58, 237, 0.32); background: var(--card-ai); }
+    .card.ai-glow { border-color: var(--accent-soft); background: var(--card-ai); box-shadow: 0 14px 34px -16px rgba(255, 79, 109, 0.28), inset 0 1px 0 var(--highlight); }
     .row-between { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
     .row-center { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .word-h { font-size: 1.52rem; font-weight: 800; letter-spacing: 0; line-height: 1.34; word-break: break-word; }
@@ -401,7 +411,7 @@
     .quick-ai-row { display: flex; gap: 6px; margin-top: 12px; overflow-x: auto; scrollbar-width: none; }
     .quick-ai-row::-webkit-scrollbar { display: none; }
     .qai-btn {
-      border: 1px solid rgba(124, 58, 237, 0.28); background: rgba(124, 58, 237, 0.09); color: var(--text);
+      border: 1px solid var(--border); background: var(--accent-soft); color: var(--text);
       border-radius: 12px; padding: 7px 11px; font-size: 0.76rem; font-weight: 700;
       white-space: nowrap; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
       transition: transform 0.14s var(--spring-bounce);
@@ -412,7 +422,7 @@
       width: 100%; margin-top: 11px; border: none; border-radius: 16px; padding: 12px 16px;
       background: var(--ai-grad); color: #fff; font-size: 0.89rem; font-weight: 700;
       cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-      box-shadow: 0 6px 18px -6px rgba(124, 58, 237, 0.45);
+      box-shadow: 0 8px 22px -6px rgba(255, 79, 109, 0.48);
       transition: transform 0.15s var(--spring-bounce);
     }
     .btn-grad:active { transform: scale(0.96); }
@@ -485,7 +495,7 @@
     .fc-face {
       grid-area: 1 / 1; position: relative; min-height: 248px;
       backface-visibility: hidden; -webkit-backface-visibility: hidden;
-      background: var(--card-ai); border: 1px solid rgba(124, 58, 237, 0.32);
+      background: var(--card-ai); border: 1px solid var(--accent-soft);
       box-shadow: var(--shadow-sm), inset 0 1px 0 var(--highlight);
       border-radius: var(--radius-xl); padding: 20px 18px;
       display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center;
@@ -647,7 +657,7 @@
       box-shadow: var(--shadow-sm), inset 0 1px 0 var(--highlight);
       border-radius: var(--radius-xl); padding: 15px; margin-bottom: 12px;
     }
-    .interp-pane.as-pane { border-color: rgba(124, 58, 237, 0.34); background: var(--card-ai); }
+    .interp-pane.as-pane { border-color: var(--accent-soft); background: var(--card-ai); }
     .interp-turn {
       background: var(--subtle); border-radius: 15px; padding: 11px 13px; margin-top: 8px;
       border-left: 3px solid var(--accent);
@@ -897,6 +907,93 @@
     }
     .art-card:active { transform: scale(0.98); background: var(--accent-soft); }
     .sort-row { display: flex; gap: 6px; margin-top: 8px; align-items: center; }
+
+    /* === v5.0.0 MUSIC-APP LIQUID GLASS & CORAL-STUDIO EDITION === */
+    .studio-5strip {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .s5-pill {
+      border: 1px solid var(--border);
+      background: var(--glass);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      color: var(--text);
+      border-radius: 16px;
+      padding: 7px 3px 6px;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-size: 0.65rem; font-weight: 700;
+      cursor: pointer;
+      box-shadow: inset 0 1px 0 var(--highlight);
+      transition: transform 0.14s var(--spring-bounce), background 0.16s, border-color 0.16s, color 0.16s;
+    }
+    .s5-pill:active { transform: scale(0.9); }
+    .s5-pill.active {
+      background: var(--ai-grad);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 6px 16px -6px rgba(255, 79, 109, 0.55);
+    }
+    .s5-ic {
+      width: 18px; height: 18px; display: grid; place-items: center; font-size: 0.85rem; font-weight: 800; line-height: 1;
+    }
+
+    /* Swipeable Hero Deck (Card Carousel Physics) */
+    .swipe-deck {
+      position: relative;
+      touch-action: pan-y;
+      will-change: transform, opacity;
+      transition: transform 0.3s var(--spring), opacity 0.22s ease;
+    }
+    .swipe-deck.dragging { transition: none !important; }
+    .swipe-dots {
+      display: flex; justify-content: center; align-items: center; gap: 5px; margin-top: 11px;
+    }
+    .swipe-dots i {
+      display: block; width: 6px; height: 6px; border-radius: 999px;
+      background: var(--border); transition: width 0.24s var(--spring), background 0.2s;
+    }
+    .swipe-dots i.on { width: 20px; background: var(--accent); }
+    .swipe-hint {
+      font-size: 0.67rem; font-weight: 700; color: var(--text-2); letter-spacing: 0.04em;
+      text-transform: uppercase; opacity: 0.72;
+    }
+
+    /* Floating Mini-Player Now-Speaking Bar + Scroll-Top Collision Guard */
+    .audio-hud {
+      bottom: calc(84px + var(--safe-bottom));
+      padding: 8px 10px 8px 14px;
+      border: 1px solid var(--accent-soft);
+      background: var(--glass-strong);
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.34), inset 0 1px 0 var(--highlight);
+    }
+    body.audio-active .scroll-top-btn.show {
+      transform: translate3d(0, -56px, 0) scale(1);
+    }
+
+    /* 6-Pack Grid (Coral Studio + Cobalt + Titanium + Gold + Emerald + Aurora) */
+    .icon-pack-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+    /* Inline Liquid Glass Folder Creator */
+    .inline-folder-bar {
+      display: none; gap: 7px; margin-top: 8px; align-items: center;
+      animation: cardEnter 0.16s var(--spring) both;
+    }
+    .inline-folder-bar.open { display: flex; }
+
+    /* Refined Liquid Glass Dock */
+    nav.dock {
+      border-radius: 32px;
+      padding: 6px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.30), inset 0 1px 0 var(--highlight);
+    }
+    .dock-slider {
+      top: 6px; bottom: 6px; left: 6px;
+      width: calc((100% - 12px) / 5);
+      border-radius: 26px;
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.35), 0 6px 16px -6px rgba(255, 79, 109, 0.42);
+    }
   </style>
 </head>
 <body>
@@ -911,7 +1008,7 @@
           <div class="app-emblem" id="appEmblem"><span>অ</span><i>✦</i></div>
           <div class="brand">
             <h1>অভিধান AI Pro</h1>
-            <small id="verBadge">v4.8.0 • Interactions 3.8 Assamese</small>
+            <small id="verBadge">v5.0.0 • Coral Studio Glass</small>
           </div>
         </div>
         <div class="hdr-actions">
@@ -925,11 +1022,14 @@
           <input id="searchInput" type="search" placeholder="Search English, অসমীয়া, or हिन्दी..." autocomplete="off" />
           <button class="tool-btn" id="clearBtn" title="Clear" style="display:none;"></button>
           <button class="tool-btn" id="pasteBtn" title="Paste & Lookup"></button>
-          <button class="tool-btn" id="camBtn" title="Camera / Screenshot AI Scan"></button>
-          <button class="tool-btn" id="micBtn" title="Voice"></button>
-          <button class="tool-btn" id="phoneticToggle" title="Phonetic Assamese (morom -> মৰম)" style="font-size:0.72rem;">A→অ</button>
-          <button class="tool-btn" id="kbToggle" title="Assamese Keyboard">অ</button>
           <button class="go-btn" id="searchBtn"></button>
+        </div>
+        <div class="studio-5strip">
+          <button class="s5-pill" id="camBtn" title="Camera & Screenshot Scan"><span class="s5-ic" id="camIc"></span><span>Scan</span></button>
+          <button class="s5-pill" id="micBtn" title="Voice Lookup"><span class="s5-ic" id="micIc"></span><span>Voice</span></button>
+          <button class="s5-pill" id="phoneticToggle" title="Phonetic Assamese (morom -> মৰম)"><span class="s5-ic">A→অ</span><span>Phonetic</span></button>
+          <button class="s5-pill" id="kbToggle" title="Assamese Virtual Keyboard"><span class="s5-ic">অ</span><span>Keys</span></button>
+          <button class="s5-pill" id="quickReaderPill" title="Tap-to-Define Reader"><span class="s5-ic" id="rdIc"></span><span>Reader</span></button>
         </div>
         <div class="phonetic-strip" id="phoneticStrip"></div>
         <div class="suggest-box" id="suggestBox"></div>
@@ -1006,7 +1106,7 @@
     (function () {
       localStorage.removeItem("abhidhan_ota_boot_guard");
 
-      const APP_VERSION = "4.8.0";
+      const APP_VERSION = "5.0.0";
       const BOOT_INFO = window.__ABHIDHAN_BOOT__ || { apkVersion: APP_VERSION, defaultRepo: "__GITHUB_REPO__", source: "bundled", activeVersion: APP_VERSION };
       const EFFECTIVE_VERSION = BOOT_INFO.activeVersion || APP_VERSION;
 
@@ -1043,6 +1143,7 @@
       };
 
       const ICON_PACKS = [
+        { id: "coral", name: "Coral Studio", grad: "linear-gradient(135deg, #ff3b6b 0%, #ff6b4a 55%, #fb923c 100%)" },
         { id: "cobalt", name: "Cobalt", grad: "linear-gradient(135deg, #0ea5e9 0%, #2563eb 48%, #7c3aed 100%)" },
         { id: "titanium", name: "Titanium", grad: "linear-gradient(135deg, #475569 0%, #1e293b 52%, #6366f1 100%)" },
         { id: "gold", name: "Gold", grad: "linear-gradient(135deg, #f59e0b 0%, #ea580c 52%, #dc2626 100%)" },
@@ -1145,6 +1246,46 @@
       let transHistFilter = "";
       let idiomsSubTab = "as";
       let idiomsFilter = "";
+      let trDraftText = "";
+
+      function attachCardSwipe(el, onNext, onPrev) {
+        if (!el) return;
+        let sx = 0, sy = 0, dx = 0, locked = null;
+        el.addEventListener("touchstart", (e) => {
+          if (e.touches.length !== 1) return;
+          sx = e.touches[0].clientX; sy = e.touches[0].clientY; dx = 0; locked = null;
+          el.classList.add("dragging");
+        }, { passive: true });
+        el.addEventListener("touchmove", (e) => {
+          if (e.touches.length !== 1) return;
+          const mx = e.touches[0].clientX - sx, my = e.touches[0].clientY - sy;
+          if (locked === null && (Math.abs(mx) > 8 || Math.abs(my) > 8)) {
+            locked = Math.abs(mx) > Math.abs(my) * 1.25 ? "h" : "v";
+          }
+          if (locked !== "h") return;
+          dx = mx;
+          const damp = dx * 0.42;
+          const rot = Math.max(-4, Math.min(4, dx * 0.015));
+          el.style.transform = `translate3d(${damp}px, 0, 0) rotate(${rot}deg)`;
+          el.style.opacity = String(Math.max(0.65, 1 - Math.abs(dx) / 480));
+        }, { passive: true });
+        const finish = () => {
+          el.classList.remove("dragging");
+          if (locked === "h" && Math.abs(dx) > 58) {
+            const goNext = dx < 0;
+            haptic(8);
+            el.style.transform = `translate3d(${goNext ? -48 : 48}px, 0, 0)`;
+            el.style.opacity = "0";
+            setTimeout(() => { if (goNext) onNext(); else onPrev(); }, 115);
+          } else {
+            el.style.transform = "";
+            el.style.opacity = "";
+          }
+          locked = null; dx = 0;
+        };
+        el.addEventListener("touchend", finish, { passive: true });
+        el.addEventListener("touchcancel", finish, { passive: true });
+      }
       let storageStats = { usedMB: "—", quotaMB: "—", persisted: false };
       const OFFLINE_PHONETIC_MAP = {
         "morom": ["মৰম"], "axom": ["অসম"], "assam": ["অসম"], "oxom": ["অসম"], "axomiya": ["অসমীয়া"], "asomiya": ["অসমীয়া"],
@@ -1273,14 +1414,16 @@
 
       clearBtn.innerHTML = SVG_ICONS.clear;
       pasteBtn.innerHTML = SVG_ICONS.paste;
-      micBtn.innerHTML = SVG_ICONS.mic;
+      document.getElementById("micIc").innerHTML = SVG_ICONS.mic;
       const camBtn = document.getElementById("camBtn");
       const phoneticToggle = document.getElementById("phoneticToggle");
       const phoneticStrip = document.getElementById("phoneticStrip");
       const visionFileInp = document.getElementById("visionFileInp");
       const cardModal = document.getElementById("cardModal");
       const cardPreviewImg = document.getElementById("cardPreviewImg");
-      camBtn.innerHTML = SVG_ICONS.camera;
+      document.getElementById("camIc").innerHTML = SVG_ICONS.camera;
+      document.getElementById("rdIc").innerHTML = SVG_ICONS.cards;
+      document.getElementById("quickReaderPill").onclick = () => { haptic(8); learnPillar = "academy"; learnTrack = "reader"; setTab("ai"); };
       document.getElementById("closeCardModal").innerHTML = SVG_ICONS.clear;
       const defineSheet = document.getElementById("defineSheet");
       const defineSheetBody = document.getElementById("defineSheetBody");
@@ -1479,7 +1622,7 @@
       }
       function applyIconPack(packId) {
         localStorage.setItem("icon_pack", packId);
-        if (packId === "cobalt") delete document.documentElement.dataset.iconPack;
+        if (packId === "coral") delete document.documentElement.dataset.iconPack;
         else document.documentElement.dataset.iconPack = packId;
       }
       function applyFontScale(sc) {
@@ -2012,6 +2155,7 @@
 
       // --- WhatsApp-Ready High-Res Styled Word Card PNG Generator (1080x1350 Canvas) ---
       const PACK_CANVAS_COLORS = {
+        coral: ["#140812", "#be123c", "#ea580c"],
         cobalt: ["#07142b", "#1d4ed8", "#7c3aed"],
         titanium: ["#0b1120", "#334155", "#4f46e5"],
         gold: ["#1c1208", "#c2410c", "#b91c1c"],
@@ -2041,7 +2185,7 @@
         canvas.width = W; canvas.height = H;
         const ctx = canvas.getContext("2d");
 
-        const pack = localStorage.getItem("icon_pack") || "cobalt";
+        const pack = localStorage.getItem("icon_pack") || "coral";
         const cols = PACK_CANVAS_COLORS[pack] || PACK_CANVAS_COLORS.cobalt;
         const bg = ctx.createLinearGradient(0, 0, W, H);
         bg.addColorStop(0, cols[0]); bg.addColorStop(0.55, cols[1]); bg.addColorStop(1, cols[2]);
@@ -2239,9 +2383,11 @@ Return strictly valid JSON:
         audioHudTxt.textContent = msg;
         audioHudSpd.textContent = speechRate.toFixed(speechRate === 1 ? 1 : 2) + "x";
         audioHud.classList.add("show");
+        document.body.classList.add("audio-active");
       }
       function hideAudioHud() {
         if (audioHud) audioHud.classList.remove("show");
+        document.body.classList.remove("audio-active");
       }
 
       // Flagship Gemini 3.8 Flash TTS FIRST (officially built for regional/difficult pronunciation like Assamese);
@@ -4019,9 +4165,9 @@ Return ONLY valid JSON with these exact keys:
             <div class="mission-row ${dailyMission.reviews >= 3 ? "done" : ""}"><span>3. Review 3 Flashcards or Sentence Builder</span><strong>${Math.min(3, dailyMission.reviews)}/3</strong></div>
           </div>
 
-          <div class="card ai-glow" id="wotdCard">
+          <div class="card ai-glow swipe-deck" id="wotdCard">
             <div class="row-center">
-              <span class="badge ai">✦ Word of the Day</span>
+              <span class="badge ai">✦ Word of the Day (${wIdx + 1}/${WOTD_POOL.length})</span>
               <div class="icon-row">
                 <button class="c-btn sm" id="wotdPrev" title="Previous">${SVG_ICONS.chevL}</button>
                 <button class="c-btn sm" id="wotdSpeak" title="Pronounce">${SVG_ICONS.speaker}</button>
@@ -4029,15 +4175,19 @@ Return ONLY valid JSON with these exact keys:
               </div>
             </div>
             <div id="wotdTapArea" style="cursor:pointer;">
-              <div class="word-h" style="font-size:1.44rem;margin-top:10px;">${esc(wotd.en)}</div>
+              <div class="word-h" style="font-size:1.48rem;margin-top:10px;">${esc(wotd.en)}</div>
               <div class="sub-line">${esc(wotd.ipa)}</div>
-              <div class="as-hero" style="font-size:1.22rem;margin:7px 0 3px;">${esc(wotd.as)}</div>
-              ${wotd.hi ? `<div class="hi-line" style="font-size:0.96rem;color:var(--text);margin-bottom:4px;">हिन्दी: ${esc(wotd.hi)}</div>` : ""}
-              <div style="font-size:0.87rem;color:var(--text-2);line-height:1.45;">${esc(wotd.def)}</div>
+              <div class="as-hero" lang="as" style="font-size:1.25rem;margin:7px 0 3px;">${esc(wotd.as)}</div>
+              ${wotd.hi ? `<div class="hi-line" style="font-size:0.95rem;color:var(--text);margin-bottom:4px;">हिन्दी: ${esc(wotd.hi)}</div>` : ""}
+              <div style="font-size:0.86rem;color:var(--text-2);line-height:1.45;">${esc(wotd.def)}</div>
+            </div>
+            <div class="row-center" style="margin-top:10px;">
+              <span class="swipe-hint">← Swipe card →</span>
+              <div class="swipe-dots" style="margin-top:0;">${[0,1,2,3,4].map((d) => `<i class="${(wIdx % 5) === d ? "on" : ""}"></i>`).join("")}</div>
             </div>
           </div>
 
-          <div class="card">
+          <div class="card swipe-deck" id="provCard">
             <div class="row-center">
               <span class="badge">ফকৰা-যোজনা (${pIdx + 1}/${PROVERBS_POOL.length})</span>
               <div class="icon-row">
@@ -4047,10 +4197,14 @@ Return ONLY valid JSON with these exact keys:
                 <button class="c-btn sm" id="provNext" title="Next">${SVG_ICONS.chevR}</button>
               </div>
             </div>
-            <div class="as-hero" style="font-size:1.18rem;margin:10px 0 4px;">“${esc(prov.as)}”</div>
+            <div class="as-hero" lang="as" style="font-size:1.18rem;margin:10px 0 4px;">“${esc(prov.as)}”</div>
             <div style="font-size:0.91rem;font-weight:700;">${esc(prov.en)}</div>
             ${prov.hi ? `<div style="font-size:0.85rem;color:var(--accent);font-weight:600;margin-top:2px;">${esc(prov.hi)}</div>` : ""}
             <div style="font-size:0.82rem;color:var(--text-2);margin-top:3px;">${esc(prov.note)}</div>
+            <div class="row-center" style="margin-top:10px;">
+              <span class="swipe-hint">← Swipe proverb →</span>
+              <div class="swipe-dots" style="margin-top:0;">${[0,1,2,3,4].map((d) => `<i class="${(pIdx % 5) === d ? "on" : ""}"></i>`).join("")}</div>
+            </div>
           </div>
 
           ${recents.length ? `
@@ -4103,6 +4257,8 @@ Return ONLY valid JSON with these exact keys:
         document.getElementById("wotdTapArea").onclick = () => lookupWord(wotd.en);
         document.getElementById("wotdPrev").onclick = () => { haptic(6); wotdOffset--; renderLookupTab(); };
         document.getElementById("wotdNext").onclick = () => { haptic(6); wotdOffset++; renderLookupTab(); };
+        attachCardSwipe(document.getElementById("wotdCard"), () => { wotdOffset++; renderLookupTab(); }, () => { wotdOffset--; renderLookupTab(); });
+        attachCardSwipe(document.getElementById("provCard"), () => { provOffset++; renderLookupTab(); }, () => { provOffset--; renderLookupTab(); });
         document.getElementById("wotdSpeak").onclick = (ev) => playPronunciation("", wotd.en, "en", ev.currentTarget);
         document.getElementById("provSpeak").onclick = (ev) => playPronunciation("", prov.as, "as", ev.currentTarget);
         document.getElementById("provPrev").onclick = () => { haptic(6); provOffset--; renderLookupTab(); };
@@ -4297,9 +4453,9 @@ Return ONLY valid JSON with these exact keys:
                 <option value="en" ${transTo === "en" ? "selected" : ""}>English</option>
               </select>
             </div>
-            <textarea id="trInput" class="field" rows="4" maxlength="1200" placeholder="Type or paste a sentence in ${fromLabel}..."></textarea>
+            <textarea id="trInput" class="field" rows="4" maxlength="1200" placeholder="Type or paste a sentence in ${fromLabel}...">${esc(trDraftText)}</textarea>
             <div class="row-center" style="margin-top:6px;">
-              <small id="trCharCount" style="font-size:0.74rem;color:var(--text-2);">0 / 1200</small>
+              <small id="trCharCount" style="font-size:0.74rem;color:var(--text-2);">${trDraftText.length} / 1200</small>
               <button class="pill" id="trClrBtn" style="height:26px;font-size:0.71rem;padding:0 10px;">Clear</button>
             </div>
             <div style="display:flex;gap:8px;margin-top:10px;">
@@ -4363,8 +4519,8 @@ Return ONLY valid JSON with these exact keys:
 
         const trInput = document.getElementById("trInput");
         const trCharCount = document.getElementById("trCharCount");
-        trInput.oninput = () => { trCharCount.textContent = `${trInput.value.length} / 1200`; };
-        document.getElementById("trClrBtn").onclick = () => { trInput.value = ""; trCharCount.textContent = "0 / 1200"; trInput.focus(); };
+        trInput.oninput = () => { trDraftText = trInput.value; trCharCount.textContent = `${trInput.value.length} / 1200`; };
+        document.getElementById("trClrBtn").onclick = () => { trDraftText = ""; trInput.value = ""; trCharCount.textContent = "0 / 1200"; trInput.focus(); };
 
         document.getElementById("selTrFrom").onchange = (ev) => {
           transFrom = ev.target.value;
@@ -4387,23 +4543,41 @@ Return ONLY valid JSON with these exact keys:
         });
         const clrH = document.getElementById("clrTrHist");
         if (clrH) clrH.onclick = () => { transHistory = []; saveTransHistory(); renderTranslateTab(); };
+        const renderTrHistItems = () => {
+          const ul = document.getElementById("trHistList");
+          if (!ul) return;
+          const filteredTh = transHistory
+            .filter((h) => !transHistFilter || (h.src + " " + h.dst).toLowerCase().includes(transHistFilter.toLowerCase()))
+            .slice(0, 25);
+          ul.innerHTML = filteredTh.length ? filteredTh.map((h, hIdx) => `
+            <li class="box-item">
+              <div class="row-between">
+                <div style="flex:1;cursor:pointer;" data-thload="${hIdx}">
+                  <div style="font-size:0.84rem;color:var(--text-2);">${esc(h.src)}</div>
+                  <div style="color:var(--accent);font-weight:700;margin-top:3px;">${esc(h.dst)}</div>
+                </div>
+                <button class="c-btn sm" data-thspk="${hIdx}" title="Listen">${SVG_ICONS.speaker}</button>
+              </div>
+            </li>
+          `).join("") : `<li class="box-item" style="text-align:center;color:var(--text-2);">No matching translations.</li>`;
+          ul.querySelectorAll("[data-thload]").forEach((el) => {
+            el.onclick = () => {
+              const h = filteredTh[Number(el.dataset.thload)];
+              if (h) { trDraftText = h.src; trInput.value = h.src; trCharCount.textContent = `${h.src.length} / 1200`; trInput.scrollIntoView({ behavior: "smooth" }); }
+            };
+          });
+          ul.querySelectorAll("[data-thspk]").forEach((b) => {
+            b.onclick = (ev) => {
+              const h = filteredTh[Number(b.dataset.thspk)];
+              if (!h) return;
+              const l = h.to || (/[\u0980-\u09FF]/.test(h.dst) ? "as" : /[\u0900-\u097F]/.test(h.dst) ? "hi" : "en");
+              playPronunciation("", h.dst, l, ev.currentTarget);
+            };
+          });
+        };
+        renderTrHistItems();
         const thSearch = document.getElementById("trHistSearch");
-        if (thSearch) thSearch.oninput = () => { transHistFilter = thSearch.value; renderTranslateTab(); };
-        const filteredTh = transHistory.filter((h) => !transHistFilter || (h.src + " " + h.dst).toLowerCase().includes(transHistFilter.toLowerCase())).slice(0, 20);
-        body.querySelectorAll("[data-thload]").forEach((el) => {
-          el.onclick = () => {
-            const h = filteredTh[Number(el.dataset.thload)];
-            if (h) { trInput.value = h.src; trCharCount.textContent = `${h.src.length} / 1200`; trInput.scrollIntoView({ behavior: "smooth" }); }
-          };
-        });
-        body.querySelectorAll("[data-thspk]").forEach((b) => {
-          b.onclick = (ev) => {
-            const h = filteredTh[Number(b.dataset.thspk)];
-            if (!h) return;
-            const l = h.to || (/[\u0980-\u09FF]/.test(h.dst) ? "as" : /[\u0900-\u097F]/.test(h.dst) ? "hi" : "en");
-            playPronunciation("", h.dst, l, ev.currentTarget);
-          };
-        });
+        if (thSearch) thSearch.oninput = () => { transHistFilter = thSearch.value; renderTrHistItems(); };
 
         document.getElementById("runTrBtn").onclick = async () => {
           const text = trInput.value.trim(); if (!text) return;
@@ -5088,15 +5262,13 @@ Return strictly valid JSON:
             return;
           }
 
-          // --- Track 5B: Offline Trilingual Idioms & Proverbs Library (60 Curated Entries) ---
+          // --- Track 5B: Offline Trilingual Idioms & Proverbs Library (60 Curated Entries — Zero Focus Loss!) ---
           if (learnTrack === "idioms") {
-            const qf = idiomsFilter.trim().toLowerCase();
             const list = idiomsSubTab === "as"
               ? PROVERBS_POOL.map((p) => ({ main: p.as, sub1: p.en, sub2: p.hi || "", note: p.note, lang: "as" }))
               : idiomsSubTab === "en"
               ? EN_IDIOMS_POOL.map((p) => ({ main: p.en, sub1: p.as, sub2: p.hi, note: p.ex, lang: "en" }))
               : HI_MUHAVARE_POOL.map((p) => ({ main: p.hi, sub1: p.as, sub2: p.en, note: p.ex, lang: "hi" }));
-            const filtered = qf ? list.filter((x) => (x.main + " " + x.sub1 + " " + x.sub2 + " " + x.note).toLowerCase().includes(qf)) : list;
 
             aBody.innerHTML = `
               <div class="card">
@@ -5108,11 +5280,20 @@ Return strictly valid JSON:
                 </div>
                 <input id="idiomsSearchInp" class="field" style="margin-top:9px;" placeholder="Filter idioms, proverbs, or meanings..." value="${esc(idiomsFilter)}" />
               </div>
-              ${filtered.length ? filtered.map((item, idx) => `
-                <article class="card lazy-item">
+              <div id="idiomsListHost"></div>
+            `;
+
+            const renderIdiomsList = (animate = true) => {
+              const hostEl = document.getElementById("idiomsListHost");
+              if (!hostEl) return;
+              const qf = idiomsFilter.trim().toLowerCase();
+              const filtered = qf ? list.filter((x) => (x.main + " " + x.sub1 + " " + x.sub2 + " " + x.note).toLowerCase().includes(qf)) : list;
+              const cls = animate ? "card lazy-item" : "card lazy-item no-anim";
+              hostEl.innerHTML = filtered.length ? filtered.map((item, idx) => `
+                <article class="${cls}">
                   <div class="row-between">
                     <div style="flex:1;">
-                      <div class="${item.lang === "as" ? "as-hero" : "word-h"}" style="font-size:1.15rem;margin:0;">${esc(item.main)}</div>
+                      <div class="${item.lang === "as" ? "as-hero" : "word-h"}" ${item.lang === "as" ? 'lang="as"' : ""} style="font-size:1.15rem;margin:0;">${esc(item.main)}</div>
                     </div>
                     <div class="icon-row">
                       <button class="c-btn sm" data-idcard="${idx}" title="Share PNG Card">${SVG_ICONS.imgCard}</button>
@@ -5123,28 +5304,30 @@ Return strictly valid JSON:
                   ${item.sub2 ? `<div style="font-size:0.84rem;color:var(--text-2);margin-top:2px;">${esc(item.sub2)}</div>` : ""}
                   ${item.note ? `<div class="box-item" style="margin-top:8px;font-size:0.82rem;">${esc(item.note)}</div>` : ""}
                 </article>
-              `).join("") : `<div class="card empty">No matching idioms or proverbs found.</div>`}
-            `;
+              `).join("") : `<div class="${cls} empty">No matching idioms or proverbs found.</div>`;
 
+              hostEl.querySelectorAll("[data-idspk]").forEach((b) => {
+                b.onclick = (ev) => { const it = filtered[Number(b.dataset.idspk)]; playPronunciation("", it.main, it.lang, ev.currentTarget); };
+              });
+              hostEl.querySelectorAll("[data-idcard]").forEach((b) => {
+                b.onclick = () => {
+                  const it = filtered[Number(b.dataset.idcard)];
+                  openStyledWordCardModal({
+                    title: it.lang === "en" ? it.main : it.sub1,
+                    subtitle: it.lang === "hi" ? it.main : (it.sub2 || "Trilingual Expression"),
+                    asText: it.lang === "as" ? it.main : it.sub1,
+                    bodyText: it.note,
+                    badgeText: it.lang === "as" ? "অসমীয়া ফকৰা-যোজনা" : it.lang === "hi" ? "हिन्दी मुहावरा" : "ENGLISH IDIOM",
+                    filename: "abhidhan-idiom-card.png"
+                  });
+                };
+              });
+            };
+
+            renderIdiomsList(true);
             aBody.querySelectorAll("[data-idtab]").forEach((b) => { b.onclick = () => { haptic(5); idiomsSubTab = b.dataset.idtab; renderAITab(); }; });
             const iInp = document.getElementById("idiomsSearchInp");
-            iInp.oninput = () => { idiomsFilter = iInp.value; renderAITab(); };
-            aBody.querySelectorAll("[data-idspk]").forEach((b) => {
-              b.onclick = (ev) => { const it = filtered[Number(b.dataset.idspk)]; playPronunciation("", it.main, it.lang, ev.currentTarget); };
-            });
-            aBody.querySelectorAll("[data-idcard]").forEach((b) => {
-              b.onclick = () => {
-                const it = filtered[Number(b.dataset.idcard)];
-                openStyledWordCardModal({
-                  title: it.lang === "en" ? it.main : it.sub1,
-                  subtitle: it.lang === "hi" ? it.main : (it.sub2 || "Trilingual Expression"),
-                  asText: it.lang === "as" ? it.main : it.sub1,
-                  bodyText: it.note,
-                  badgeText: it.lang === "as" ? "অসমীয়া ফকৰা-যোজনা" : it.lang === "hi" ? "हिन्दी मुहावरा" : "ENGLISH IDIOM",
-                  filename: "abhidhan-idiom-card.png"
-                });
-              };
-            });
+            iInp.oninput = () => { idiomsFilter = iInp.value; renderIdiomsList(false); };
             return;
           }
 
@@ -5477,6 +5660,10 @@ Return strictly valid JSON:
                 ${getVaultFolders().map((f) => `<button class="folder-chip ${activeVaultFolder === f ? "active" : ""}" data-vf="${esc(f)}">${esc(f)}</button>`).join("")}
                 <button class="folder-chip" id="addFolderBtn" style="border-style:dashed;color:var(--accent);">+ Folder</button>
               </div>
+              <div class="inline-folder-bar" id="newFolderRow">
+                <input id="newFolderInp" class="field" style="margin-top:0;padding:8px 12px;font-size:0.85rem;" maxlength="18" placeholder="Folder name (e.g. Clinic, APSC, IELTS)..." />
+                <button class="go-btn" id="confirmFolderBtn" style="height:36px;padding:0 13px;">Add</button>
+              </div>
               <input id="vaultSearch" class="field" style="margin-top:8px;" placeholder="Filter saved words, Assamese, Hindi, or notes..." value="${esc(vaultFilter)}" />
               <div class="seg" style="margin-top:8px;">
                 <button class="seg-b ${vaultSort === "newest" ? "active" : ""}" data-vs="newest">Newest</button>
@@ -5496,8 +5683,15 @@ Return strictly valid JSON:
             fb.onclick = () => { haptic(5); activeVaultFolder = fb.dataset.vf; renderStudyTab(); };
           });
           document.getElementById("addFolderBtn").onclick = () => {
-            const name = (window.prompt("New Vault folder name (e.g. Clinic, APSC, IELTS):") || "").trim().slice(0, 18);
-            if (!name) return;
+            haptic(6);
+            const row = document.getElementById("newFolderRow");
+            row.classList.toggle("open");
+            if (row.classList.contains("open")) document.getElementById("newFolderInp").focus();
+          };
+          const addNewFolder = () => {
+            const inp = document.getElementById("newFolderInp");
+            const name = (inp ? inp.value : "").trim().slice(0, 18);
+            if (!name) { toast("Enter a folder name"); return; }
             if (!getVaultFolders().includes(name)) {
               customFolders.push(name);
               safeSaveJSON("abhidhan_custom_folders", customFolders);
@@ -5507,6 +5701,8 @@ Return strictly valid JSON:
               renderStudyTab();
             } else toast("Folder already exists");
           };
+          document.getElementById("confirmFolderBtn").onclick = addNewFolder;
+          document.getElementById("newFolderInp").addEventListener("keydown", (e) => { if (e.key === "Enter") addNewFolder(); });
           body.querySelectorAll("[data-vs]").forEach((sb) => {
             sb.onclick = () => { haptic(5); vaultSort = sb.dataset.vs; localStorage.setItem("abhidhan_vault_sort", vaultSort); renderStudyTab(); };
           });
@@ -5669,6 +5865,10 @@ Return strictly valid JSON:
             haptic(8); fcFlipped = !fcFlipped;
             document.getElementById("fcFlipBox").classList.toggle("flipped", fcFlipped);
           };
+          attachCardSwipe(document.getElementById("fcFlipBox"),
+            () => { applySm2Rating(card.en, 4); awardXP(10, "reviews"); toast(`Good! "${card.en}" scheduled`); fcIndex++; fcFlipped = false; renderStudyTab(); },
+            () => { applySm2Rating(card.en, 1); awardXP(5, "reviews"); toast(`Review again: "${card.en}"`); fcIndex++; fcFlipped = false; renderStudyTab(); }
+          );
           document.getElementById("fcSpeakBtn").onclick = (ev) => { ev.stopPropagation(); playPronunciation("", card.en, "en", ev.currentTarget); };
           document.getElementById("fcSpeakAsBtn").onclick = (ev) => { ev.stopPropagation(); playPronunciation("", card.as, "as", ev.currentTarget); };
           const fcHi = document.getElementById("fcSpeakHiBtn");
@@ -5896,7 +6096,7 @@ Return strictly valid JSON:
 
       function renderSettingsTab() {
         const tMode = localStorage.getItem("theme_mode") || "auto";
-        const curPack = localStorage.getItem("icon_pack") || "cobalt";
+        const curPack = localStorage.getItem("icon_pack") || "coral";
         const fScale = localStorage.getItem("font_scale") || "1";
         const pMode = localStorage.getItem("perf_mode") || "balanced";
         const autoAI = localStorage.getItem("auto_ai") === "true";
@@ -5999,7 +6199,7 @@ Return strictly valid JSON:
           </div>
 
           <div class="card">
-            <div class="word-h" style="font-size:1.12rem;">Performance, Theme & Storage</div>
+            <div class="word-h" style="font-size:1.12rem;">Studio Audio, Display & Storage</div>
             <div class="sec-lbl">Scroll & GPU Optimization</div>
             <div class="seg">
               <button class="seg-b ${pMode === "balanced" ? "active" : ""}" data-pm="balanced">120Hz Smooth</button>
@@ -6294,7 +6494,7 @@ Return strictly valid JSON:
         else searchInput.value += k;
         searchInput.dispatchEvent(new Event("input"));
       };
-      document.getElementById("kbToggle").onclick = () => { haptic(); document.getElementById("kbDrawer").classList.toggle("open"); };
+      document.getElementById("kbToggle").onclick = () => { haptic(); const isOpen = document.getElementById("kbDrawer").classList.toggle("open"); document.getElementById("kbToggle").classList.toggle("active", isOpen); };
 
       clearBtn.onclick = () => {
         haptic(6); searchInput.value = ""; syncSearchButtons(); suggestBox.classList.remove("open");
@@ -6385,7 +6585,8 @@ Return strictly valid JSON:
       syncNativeInsets();
       setTimeout(syncNativeInsets, 300);
       applyTheme(localStorage.getItem("theme_mode") || "auto");
-      applyIconPack(localStorage.getItem("icon_pack") || "cobalt");
+      if (localStorage.getItem("abhidhan_ui_ver") !== "v500") { localStorage.setItem("icon_pack", "coral"); localStorage.setItem("abhidhan_ui_ver", "v500"); }
+      applyIconPack(localStorage.getItem("icon_pack") || "coral");
       applyFontScale(localStorage.getItem("font_scale") || "1");
       injectIndicWebFonts();
       applyAsFont(localStorage.getItem("as_font_style") || "serif");
