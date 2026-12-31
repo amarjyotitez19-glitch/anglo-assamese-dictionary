@@ -1,11 +1,13 @@
 {
-  "version": "5.5.0",
+  "version": "5.6.0",
   "minApkVersion": "2.6.0",
   "releasedAt": "2026-12-31",
   "file": "app.html",
   "changelog": [
-    "Restored the original 1st-version Cobalt Blue-Violet theme palette (#0ea5e9 -> #2563eb -> #7c3aed, #007aff light / #38bdf8 dark) and original 5 Theme Packs (Cobalt, Titanium, Gold, Emerald, Aurora) with Cobalt set back as default",
-    "Restored the original 1st-version crisp 'অ + ✦' App Icon across the In-App Header Emblem (theme-adaptive), Boot Splash Screen, and Android Adaptive Launcher Icon",
-    "Kept 100% of all upgrades intact: locked v5.0.1/v4.8.0 Assamese/EN/HI pronunciation, Deep-Detail Knowledge & 10-Channel Live News Hub, 2026–2027 Assamese Calendar & Panjika, clean header, 3-Tier Voice Input + clean Capacitor 6 Live-Mic MainActivity.java"
+    "Preserved the 1st-version Cobalt Blue-Violet themes & অ + ✦ icons and kept v5.0.1 / v4.8.0 Assamese, English & Hindi pronunciation 100% locked untouched",
+    "Expanded Built-In Offline Core Lexicon from 1,091 to 1,528 trilingual words + added a dedicated 100% offline A-Z Dictionary Explorer (Vault -> 1,528 Core) and 7-Day Learning Activity Heatmap",
+    "New Academy Track: Interactive Trilingual Verb Conjugator & Tense Matrix (20 essential verbs across English, Assamese মই/তুমি/আপুনি & Hindi मैं/तुम/आप with per-tense audio + unlimited AI Verb Conjugator)",
+    "New Live Assam Weather (8 Assam towns incl. Dhekiajuli, Tezpur, Guwahati, Jorhat, Dibrugarh, Sivasagar, Silchar, Majuli — 5-day forecast, 0 API key) + Live Forex/Crypto Rates & INR Currency Converter",
+    "New Science, ISRO Space, Health, Physics & AI/Assam Semiconductor Hub + Offline Saved Knowledge Briefs bookmarking (☆ Save inside any News/Encyclopedia sheet) + 44-Question Categorized GK Quiz"
   ]
 }

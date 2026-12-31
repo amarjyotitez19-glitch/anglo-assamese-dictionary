@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
 """
-setup-android.py — Clean Capacitor 6 Android setup for Abhidhan AI Pro (v5.4.0)
-- Unlocks WebView live microphone natively via RECORD_AUDIO + Capacitor's built-in BridgeWebChromeClient
+setup-android.py — Clean Capacitor 6 Android setup for Abhidhan AI Pro (v5.6.0)
+- Restores the classic 1st-version Cobalt Blue-Violet (অ + ✦) Adaptive Launcher Icon
+- Unlocks WebView live microphone natively via RECORD_AUDIO + Capacitor 6 BridgeWebChromeClient
 - Adds modern ActivityResultLauncher Google Speech bridge (AbhidhanNative.startNativeSpeech)
-- Preserves edge-to-edge transparent system bars, Android TTS fallback, and Coral-Studio adaptive icon
+- Preserves edge-to-edge transparent system bars and Android EN/HI TTS fallback
 """
+import glob
 import json
 import os
 import re
+import shutil
 
 ANDROID_DIR = "android"
 APP_DIR = os.path.join(ANDROID_DIR, "app")
@@ -269,12 +272,17 @@ def write_main_activity():
         f.write(MAIN_ACTIVITY_TEMPLATE.replace("__APP_ID__", app_id))
     print(f"Wrote clean MainActivity.java ({app_id}): {target}")
 
-def write_adaptive_icon():
+def install_classic_cobalt_icons():
     drawable_dir = os.path.join(RES_DIR, "drawable")
     v26_dir = os.path.join(RES_DIR, "mipmap-anydpi-v26")
     os.makedirs(drawable_dir, exist_ok=True)
     os.makedirs(v26_dir, exist_ok=True)
 
+    nodpi_fg = os.path.join(RES_DIR, "drawable-nodpi", "ic_abhidhan_fg.png")
+    if os.path.exists(nodpi_fg):
+        os.remove(nodpi_fg)
+
+    # Original 1st-version Cobalt Blue-Violet Adaptive Vector Background (#0EA5E9 -> #2563EB -> #7C3AED)
     bg_xml = """<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt"
@@ -283,9 +291,9 @@ def write_adaptive_icon():
     <path android:pathData="M0,0h108v108h-108z">
         <aapt:attr name="android:fillColor">
             <gradient android:type="linear" android:startX="0" android:startY="0" android:endX="108" android:endY="108">
-                <item android:offset="0" android:color="#FF3B6B"/>
-                <item android:offset="0.55" android:color="#FF6B4A"/>
-                <item android:offset="1" android:color="#FB923C"/>
+                <item android:offset="0" android:color="#0EA5E9"/>
+                <item android:offset="0.48" android:color="#2563EB"/>
+                <item android:offset="1" android:color="#7C3AED"/>
             </gradient>
         </aapt:attr>
     </path>
@@ -300,7 +308,7 @@ def write_adaptive_icon():
     <path android:fillColor="#FFFFFF" android:pathData="M43,45 C47,42 54,44 54,50 C54,55 49,57 46,57 C52,58 56,62 55,68 C54,74 47,77 40,75 C35,73 33,68 35,64 L39.5,65.5 C38.5,68 40,70.5 43,71 C46.5,71.5 49.5,69.5 50,66.5 C50.5,63 47.5,60.5 43.5,60.5 L42,60.5 L42,55.5 L43.5,55.5 C46.8,55.5 49,53.5 49,50.5 C49,47.8 46.8,46.8 44,48 Z"/>
     <path android:fillColor="#FFFFFF" android:pathData="M61,40h5.5v34h-5.5z"/>
     <path android:fillColor="#FFFFFF" android:pathData="M51,58h13v4.5h-13z"/>
-    <path android:fillColor="#FFF59D" android:pathData="M78,26 L79.8,30.2 L84,32 L79.8,33.8 L78,38 L76.2,33.8 L72,32 L76.2,30.2 Z"/>
+    <path android:fillColor="#E0F2FE" android:pathData="M78,26 L79.8,30.2 L84,32 L79.8,33.8 L78,38 L76.2,33.8 L72,32 L76.2,30.2 Z"/>
 </vector>
 """
     adaptive_xml = """<?xml version="1.0" encoding="utf-8"?>
@@ -316,7 +324,7 @@ def write_adaptive_icon():
     for name in ("ic_launcher.xml", "ic_launcher_round.xml"):
         with open(os.path.join(v26_dir, name), "w", encoding="utf-8") as f:
             f.write(adaptive_xml)
-    print("Installed Coral-Studio adaptive launcher icon.")
+    print("Restored classic 1st-version Cobalt (অ + ✦) Adaptive Launcher Icon!")
 
 def patch_gradle_version():
     bg = os.path.join(APP_DIR, "build.gradle")
@@ -324,15 +332,15 @@ def patch_gradle_version():
         return
     with open(bg, "r", encoding="utf-8") as f:
         txt = f.read()
-    txt = re.sub(r"versionCode\s+\d+", "versionCode 540", txt)
-    txt = re.sub(r'versionName\s+"[^"]+"', 'versionName "5.4.0"', txt)
+    txt = re.sub(r"versionCode\s+\d+", "versionCode 560", txt)
+    txt = re.sub(r'versionName\s+"[^"]+"', 'versionName "5.6.0"', txt)
     with open(bg, "w", encoding="utf-8") as f:
         f.write(txt)
-    print("Updated app/build.gradle to versionCode 540 / versionName 5.4.0.")
+    print("Updated app/build.gradle to versionCode 560 / versionName 5.6.0.")
 
 if __name__ == "__main__":
     patch_manifest()
     write_main_activity()
-    write_adaptive_icon()
+    install_classic_cobalt_icons()
     patch_gradle_version()
     print("Android setup completed successfully!")
