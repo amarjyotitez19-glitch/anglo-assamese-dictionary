@@ -1,12 +1,12 @@
 {
-  "version": "5.2.0",
+  "version": "5.2.1",
   "minApkVersion": "2.6.0",
   "releasedAt": "2026-12-31",
   "file": "app.html",
   "changelog": [
-    "Assamese, English & Hindi pronunciation engine kept 100% locked & byte-for-byte identical to v5.0.1 / v4.8.0",
-    "New Complete Assamese Calendar & Panjika Suite (অসমীয়া পঞ্জিকা — Bhaskarabda 1432-1435 & Saka Era) in Coral-Studio Liquid Glass: 1-tap access from Top Header, 5-Pill Strip, and live Today's Panjika widget on Home",
-    "Official Assam Govt Holidays (2026 & 2027 GAD Notification E-file No. 221561/445): all 37 Full Gazetted Holidays, 19 Bank NI Act Holidays + Apr 1 Annual Bank Closing + 2nd/4th Saturday offs, 1 Half-Holiday (Lakshmi Puja 1 PM), 39 Restricted Holidays (RH), and major Assam festivals",
-    "High-Precision Astronomical Panchang Engine (Guwahati/Assam, Lahiri Ayanamsa): exact Tithi & Nakshatra with IST end times, Paksha, Yoga, Karana, Chandra/Surya Rashi, Sunrise/Sunset, Rahu Kaal, Abhijit Muhurta, full-year Ekadashi/Purnima/Amavasya/Sankranti directory, 2027 Marriage Muhurats & Sat-Bihu guide, English<->Bhaskarabda Date Converter, Assamese audio readout, PNG Panjika cards, and IndexedDB personal reminders"
+    "Removed redundant top-right header buttons (পঞ্জিকা and Auto theme pill) for a cleaner Liquid Glass header — Panjika stays in the 5-Pill Strip & Home Card, and Theme stays in System",
+    "Implemented full Universal 3-Tier Trilingual Voice Input Sheet (Auto EN/অসমীয়া/हिन्दी): Live animated waveform mic (MIME-probed MediaRecorder -> Gemini Audio), Web Speech API with real error recovery, and guaranteed Android Native Phone Recorder capture + Keyboard Mic fallback",
+    "Added working Voice Input across Lookup Search, Translator, Live Converse (Speaker A & B), and upgraded AI Pronunciation Coach with Android recorder fallback",
+    "UI & Bug Fixes: replaced Android's 'July 17' calendar emoji with a crisp vector SVG icon, fixed Home Panjika sunrise/sunset line-wrapping, synced Back button with Voice Sheet & Assamese Keyboard state, and kept v5.0.1/v4.8.0 pronunciation 100% locked untouched"
   ]
 }
