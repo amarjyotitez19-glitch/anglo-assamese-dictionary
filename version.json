@@ -1,13 +1,11 @@
 {
-  "version": "5.0.0",
+  "version": "5.0.1",
   "minApkVersion": "2.6.0",
-  "releasedAt": "2026-12-30",
+  "releasedAt": "2026-12-31",
   "file": "app.html",
   "changelog": [
-    "Assamese pronunciation engine kept 100% locked & byte-for-byte identical to v4.8.0 (zero changes to voice synthesis, personas, or cached Assamese clips)",
-    "Full Coral-Studio Liquid Glass UI redesign matching your Music app: deep OLED dark + warm ceramic light auto-adaptive themes, adaptive Coral-Studio ambient aura & default icon pack, luminous frosted cards, and refined floating pill dock",
-    "Spacious Glass Search Capsule + new 5-Pill Studio Action Strip (Scan, Voice, Phonetic A->অ, Assamese Keys, Reader) for clutter-free one-handed reach",
-    "Horizontal Swipe-Card Carousels with elastic drag physics & pagination dots on Word of the Day, Assamese Proverbs, and 3D SM-2 Flashcards (swipe right = Good, swipe left = Review Again)",
-    "Fixed 7 real UX/performance bugs: eliminated keyboard focus loss in Translation Vault & Idioms search, replaced blocking folder dialog with inline glass folder creator, preserved Translator input draft across swaps/tabs, removed duplicate font fetch, eliminated double-bounce scroll artifacts, and added Audio HUD / Scroll-to-Top collision guard"
+    "Fixed silent Assamese voice-switching bug inherited from v4.8.0: stopped permanently pinning the fallback 'gen_prebuilt' (Zephyr) route after a single temporary network/API hiccup",
+    "Stopped caching empty fallback voice lookups for 30 days (retries Native Assamese voice recovery after 10 minutes instead)",
+    "Automatically unsticks any trapped 'gen_prebuilt' (Zephyr) route on boot while keeping v4.8.0 voice synthesis, prompts, and cached clips 100% intact"
   ]
 }

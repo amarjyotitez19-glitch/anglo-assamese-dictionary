@@ -1008,7 +1008,7 @@
           <div class="app-emblem" id="appEmblem"><span>অ</span><i>✦</i></div>
           <div class="brand">
             <h1>অভিধান AI Pro</h1>
-            <small id="verBadge">v5.0.0 • Coral Studio Glass</small>
+            <small id="verBadge">v5.0.1 • Coral Studio Glass</small>
           </div>
         </div>
         <div class="hdr-actions">
@@ -1106,7 +1106,7 @@
     (function () {
       localStorage.removeItem("abhidhan_ota_boot_guard");
 
-      const APP_VERSION = "5.0.0";
+      const APP_VERSION = "5.0.1";
       const BOOT_INFO = window.__ABHIDHAN_BOOT__ || { apkVersion: APP_VERSION, defaultRepo: "__GITHUB_REPO__", source: "bundled", activeVersion: APP_VERSION };
       const EFFECTIVE_VERSION = BOOT_INFO.activeVersion || APP_VERSION;
 
@@ -2888,7 +2888,8 @@ Return strictly valid JSON:
         const fp = key.slice(-8);
         const now = Date.now();
         const cached = asVoiceMapV480[fp];
-        if (cached && cached.checked && (now - (cached.ts || 0)) < 30 * 86400000) {
+        const ttlMs = cached && cached.id ? 30 * 86400000 : 10 * 60 * 1000;
+        if (cached && cached.checked && (now - (cached.ts || 0)) < ttlMs) {
           return cached.id ? cached : null;
         }
 
@@ -2995,7 +2996,8 @@ Return strictly valid JSON:
 
         const models = ["gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts"];
         const pinRouteKey = `gemini_tts_route_v480_${lang}`;
-        const savedRoute = localStorage.getItem(pinRouteKey) || "";
+        const rawSavedRoute = localStorage.getItem(pinRouteKey) || "";
+        const savedRoute = rawSavedRoute === "gen_prebuilt" ? "" : rawSavedRoute;
         const routes = savedRoute
           ? [savedRoute, ...["interactions", "gen_voice", "gen_prebuilt"].filter((r) => r !== savedRoute)]
           : ["interactions", "gen_voice", "gen_prebuilt"];
@@ -3095,7 +3097,7 @@ Return strictly valid JSON:
                   }
 
                   bumpKeyUsage(key);
-                  localStorage.setItem(pinRouteKey, route);
+                  if (route !== "gen_prebuilt") localStorage.setItem(pinRouteKey, route);
                   const shortM = model === "gemini-3.8-flash-tts" ? "Flash 3.8" : "Lite 3.8";
                   const vDisplay = route === "gen_prebuilt" ? "Zephyr" : voiceLbl;
                   return {
@@ -6601,6 +6603,14 @@ Return strictly valid JSON:
         try {
           await hydratePersistedKey();
           audioCacheDb = await openAudioCacheDb();
+          // Unstick any accidentally pinned `gen_prebuilt` (Zephyr) route without touching valid Native AS voice or cached clips
+          if (localStorage.getItem("gemini_tts_route_v480_as") === "gen_prebuilt") {
+            localStorage.removeItem("gemini_tts_route_v480_as");
+          }
+          Object.keys(asVoiceMapV480).forEach((fp) => {
+            if (asVoiceMapV480[fp] && !asVoiceMapV480[fp].id) delete asVoiceMapV480[fp];
+          });
+          safeSaveJSON("abhidhan_as_voice_v480", asVoiceMapV480);
           if (localStorage.getItem("abhidhan_audio_schema") !== "v480") {
             audioByteCache.clear();
             localStorage.removeItem("abhidhan_native_as_voice_v410");
