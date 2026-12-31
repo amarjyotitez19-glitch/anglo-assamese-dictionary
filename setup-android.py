@@ -58,7 +58,7 @@ public class MainActivity extends BridgeActivity {
     private PermissionRequest pendingWebPermissionRequest = null;
 
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
+    public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
         // Edge-to-edge transparent status & navigation bars
@@ -169,7 +169,7 @@ public class MainActivity extends BridgeActivity {
     }
 
     @Override
-    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+    public void onActivityResult(int requestCode, int resultCode, Intent data) {
         if (requestCode == REQ_NATIVE_SPEECH) {
             String transcript = "";
             String errMsg = "";
@@ -259,7 +259,7 @@ public class MainActivity extends BridgeActivity {
                 intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, locale);
                 intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, locale);
                 intent.putExtra(RecognizerIntent.EXTRA_PROMPT, "Speak in English, \u0985\u09B8\u09AE\u09C0\u09AF\u09BC\u09BE, or \u0939\u093F\u0928\u094D\u0926\u0940");
-                startActivityForResult(intent, REQ_NATIVE_SPEECH);
+                runOnUiThread(() -> MainActivity.this.startActivityForResult(intent, REQ_NATIVE_SPEECH));
                 return true;
             } catch (Exception e) {
                 return false;
