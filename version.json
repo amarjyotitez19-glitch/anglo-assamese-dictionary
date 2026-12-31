@@ -1,12 +1,12 @@
 {
-  "version": "5.3.0",
+  "version": "5.4.0",
   "minApkVersion": "2.6.0",
   "releasedAt": "2026-12-31",
   "file": "app.html",
   "changelog": [
     "Assamese, English & Hindi pronunciation engine kept 100% locked & byte-for-byte identical to v5.0.1 / v4.8.0",
-    "New Live Breaking News & World Knowledge Hub (Learn AI -> News & GK + Home quick-launch card): Real-time Assam Breaking News (Assamese & English), Political News, Financial & Stock Markets, World Breaking News & Current Affairs with 1-tap AI Assamese Brief, Audio Readout & Tap-to-Define Reader save",
-    "Built-in Offline Knowledge Compendium: Complete Axomiya Xahitya (5 literary eras, 14 iconic writers, Jnanpith & Sahitya Akademi winners up to 2025), Assam/India/World History, Assam/India/World Geography (35 districts, all 8 National Parks incl. Sikhna Jwhwlao, 3 UNESCO sites), Indian Polity & Sixth Schedule, plus interactive GK Quiz + AI Question Generator",
-    "Upgraded Voice Input Sheet with native APK live-mic permission bridge (AbhidhanNative.requestMicPermission) + 1-tap Native Android Google Voice Recognition (AbhidhanNative.startNativeSpeech) when paired with the new v5.3.0 APK"
+    "Interactive Deep-Detail Knowledge & News Sheet (#kbDetailSheet): tap ANY card across Live News, Axomiya Xahitya, History, Geography, 35 Assam Districts, or Polity/Finance to open full bilingual Assamese + English details, Key Exam Facts, Listen (AS/EN), Live Wikipedia Encyclopedia (as.wikipedia.org + en.wikipedia.org, 0 quota), AI Deep Study Notes, Tap-to-Define Reader, Copy & PNG Card",
+    "Expanded Live Breaking News to 10 real-time channels (Assam Assamese, Assam & NE EN, India National, Political, Finance/Markets, World, Current Affairs, Science & AI, Sports, Assam Tea & Agriculture) + Live Custom Topic News Search bar",
+    "Massively expanded offline data: 24 Iconic Assamese Writers & 5 Literary Eras, 20 Assam/India/World History chapters, 10 Geography chapters + searchable 35 Assam Districts directory (with HQ & region), 7 Polity/RBI/BNS/Geopolitics chapters, and 32 category-filtered GK Quiz questions + AI generator"
   ]
 }
