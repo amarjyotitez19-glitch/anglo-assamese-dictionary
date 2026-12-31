@@ -258,7 +258,7 @@ public class MainActivity extends BridgeActivity {
                 String locale = (langTag != null && !langTag.isEmpty()) ? langTag : "en-IN";
                 intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, locale);
                 intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, locale);
-                intent.putExtra(RecognizerIntent.EXTRA_PROMPT, "Speak in English, অসমীয়া, or हिन्दी");
+                intent.putExtra(RecognizerIntent.EXTRA_PROMPT, "Speak in English, \u0985\u09B8\u09AE\u09C0\u09AF\u09BC\u09BE, or \u0939\u093F\u0928\u094D\u0926\u0940");
                 startActivityForResult(intent, REQ_NATIVE_SPEECH);
                 return true;
             } catch (Exception e) {
