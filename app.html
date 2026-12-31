@@ -10,74 +10,63 @@
   <title>অভিধান AI Pro • Anglo-Assamese Intelligence</title>
   <style>
     :root {
-      --bg: #f6f4f7;
-      --mesh-1: rgba(255, 79, 109, 0.18);
-      --mesh-2: rgba(255, 138, 91, 0.15);
-      --mesh-3: rgba(139, 92, 246, 0.11);
-      --scrim-bg: rgba(246, 244, 247, 0.94);
-      --glass: rgba(255, 255, 255, 0.78);
-      --glass-strong: rgba(255, 255, 255, 0.92);
-      --card: rgba(255, 255, 255, 0.90);
-      --card-ai: linear-gradient(165deg, rgba(255, 79, 109, 0.095) 0%, rgba(255, 138, 91, 0.065) 45%, rgba(255, 255, 255, 0.95) 100%);
-      --subtle: rgba(18, 16, 28, 0.052);
-      --text: #111018;
-      --text-2: #5e5a6d;
-      --border: rgba(18, 16, 28, 0.088);
+      --bg: #f1f4f9;
+      --mesh-1: rgba(37, 99, 235, 0.16);
+      --mesh-2: rgba(139, 92, 246, 0.15);
+      --mesh-3: rgba(14, 165, 233, 0.14);
+      --scrim-bg: rgba(241, 244, 249, 0.92);
+      --glass: rgba(255, 255, 255, 0.82);
+      --glass-strong: rgba(255, 255, 255, 0.93);
+      --card: rgba(255, 255, 255, 0.95);
+      --card-ai: linear-gradient(180deg, rgba(124, 58, 237, 0.085), rgba(255, 255, 255, 0.97));
+      --subtle: rgba(15, 23, 42, 0.052);
+      --text: #0a0f1c;
+      --text-2: #526178;
+      --border: rgba(15, 23, 42, 0.088);
       --highlight: rgba(255, 255, 255, 0.96);
-      --accent: #e11d48;
-      --accent-soft: rgba(225, 29, 72, 0.125);
-      --ai-grad: linear-gradient(135deg, #ff3b6b 0%, #ff6b4a 55%, #f59e0b 100%);
-      --brand-grad: linear-gradient(135deg, #ff3b6b 0%, #ff6b4a 55%, #fb923c 100%);
+      --accent: #007aff;
+      --accent-soft: rgba(0, 122, 255, 0.13);
+      --ai-grad: linear-gradient(135deg, #0ea5e9 0%, #2563eb 48%, #7c3aed 100%);
+      --brand-grad: linear-gradient(135deg, #0ea5e9 0%, #2563eb 48%, #7c3aed 100%);
       --ok: #16a34a;
       --warn: #d97706;
       --err: #dc2626;
-      --toast-bg: rgba(17, 16, 24, 0.93);
+      --toast-bg: rgba(15, 23, 42, 0.93);
       --toast-fg: #ffffff;
-      --shadow-sm: 0 10px 26px -12px rgba(17, 16, 24, 0.14);
-      --radius-xl: 28px;
-      --radius-md: 16px;
+      --shadow-sm: 0 6px 18px -10px rgba(15, 23, 42, 0.13);
+      --radius-xl: 26px;
+      --radius-md: 15px;
       --safe-top: var(--native-safe-top, env(safe-area-inset-top, 26px));
       --safe-bottom: var(--native-safe-bottom, env(safe-area-inset-bottom, 16px));
       --spring: cubic-bezier(0.22, 1, 0.36, 1);
-      --spring-bounce: cubic-bezier(0.32, 1.28, 0.56, 1);
+      --spring-bounce: cubic-bezier(0.32, 1.32, 0.6, 1);
       --font-scale: 1;
       --as-font: "Noto Serif Bengali", "Noto Sans Bengali", "Hind Siliguri", "Noto Sans Devanagari", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
     }
 
     [data-theme="dark"] {
-      --bg: #050508;
-      --mesh-1: rgba(255, 79, 109, 0.21);
-      --mesh-2: rgba(255, 138, 91, 0.15);
-      --mesh-3: rgba(139, 92, 246, 0.13);
-      --scrim-bg: rgba(5, 5, 8, 0.95);
-      --glass: rgba(20, 18, 28, 0.78);
-      --glass-strong: rgba(24, 21, 34, 0.90);
-      --card: rgba(21, 19, 30, 0.88);
-      --card-ai: linear-gradient(165deg, rgba(255, 79, 109, 0.16) 0%, rgba(255, 138, 91, 0.09) 46%, rgba(21, 19, 30, 0.95) 100%);
+      --bg: #05070c;
+      --mesh-1: rgba(56, 189, 248, 0.15);
+      --mesh-2: rgba(168, 85, 247, 0.18);
+      --mesh-3: rgba(37, 99, 235, 0.14);
+      --scrim-bg: rgba(5, 7, 12, 0.94);
+      --glass: rgba(16, 20, 32, 0.84);
+      --glass-strong: rgba(20, 25, 40, 0.93);
+      --card: rgba(18, 23, 36, 0.95);
+      --card-ai: linear-gradient(180deg, rgba(124, 58, 237, 0.14), rgba(18, 23, 36, 0.97));
       --subtle: rgba(255, 255, 255, 0.068);
-      --text: #faf9fc;
-      --text-2: #a39eb5;
+      --text: #f8fafc;
+      --text-2: #94a3b8;
       --border: rgba(255, 255, 255, 0.095);
-      --highlight: rgba(255, 255, 255, 0.13);
-      --accent: #ff5c7a;
-      --accent-soft: rgba(255, 92, 122, 0.18);
-      --ok: #22c55e;
-      --warn: #f59e0b;
-      --err: #fb7185;
-      --toast-bg: rgba(24, 21, 34, 0.95);
-      --toast-fg: #faf9fc;
-      --shadow-sm: 0 14px 32px -16px rgba(0, 0, 0, 0.72);
-    }
-
-    [data-icon-pack="cobalt"] {
-      --mesh-1: rgba(37, 99, 235, 0.19);
-      --mesh-2: rgba(139, 92, 246, 0.17);
-      --mesh-3: rgba(14, 165, 233, 0.14);
-      --brand-grad: linear-gradient(135deg, #0ea5e9 0%, #2563eb 48%, #7c3aed 100%);
-      --ai-grad: linear-gradient(135deg, #0ea5e9 0%, #2563eb 48%, #7c3aed 100%);
+      --highlight: rgba(255, 255, 255, 0.11);
       --accent: #38bdf8;
       --accent-soft: rgba(56, 189, 248, 0.17);
-      --card-ai: linear-gradient(165deg, rgba(37, 99, 235, 0.14), rgba(124, 58, 237, 0.08), var(--card));
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #f87171;
+      --toast-bg: rgba(15, 23, 42, 0.95);
+      --toast-fg: #f8fafc;
+      --shadow-sm: 0 10px 24px -14px rgba(0, 0, 0, 0.60);
     }
 
     [data-icon-pack="titanium"] {
@@ -212,7 +201,7 @@
     .app-emblem {
       width: 40px; height: 40px; border-radius: 13px;
       background: var(--brand-grad); display: grid; place-items: center; position: relative;
-      box-shadow: 0 8px 20px -6px rgba(255, 79, 109, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.48);
+      box-shadow: 0 8px 20px -6px rgba(37, 99, 235, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.48);
       transition: transform 0.2s var(--spring-bounce); flex-shrink: 0;
     }
     .brand-wrap:active .app-emblem { transform: scale(0.9); }
@@ -349,7 +338,7 @@
     .card.no-anim { animation: none; }
     @keyframes cardEnter { from { opacity: 0; transform: translate3d(0, 8px, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
 
-    .card.ai-glow { border-color: var(--accent-soft); background: var(--card-ai); box-shadow: 0 14px 34px -16px rgba(255, 79, 109, 0.28), inset 0 1px 0 var(--highlight); }
+    .card.ai-glow { border-color: rgba(124, 58, 237, 0.30); background: var(--card-ai); box-shadow: 0 10px 26px -14px rgba(37, 99, 235, 0.24), inset 0 1px 0 var(--highlight); }
     .row-between { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
     .row-center { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .word-h { font-size: 1.52rem; font-weight: 800; letter-spacing: 0; line-height: 1.34; word-break: break-word; }
@@ -422,7 +411,7 @@
       width: 100%; margin-top: 11px; border: none; border-radius: 16px; padding: 12px 16px;
       background: var(--ai-grad); color: #fff; font-size: 0.89rem; font-weight: 700;
       cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-      box-shadow: 0 8px 22px -6px rgba(255, 79, 109, 0.48);
+      box-shadow: 0 8px 22px -6px rgba(37, 99, 235, 0.48);
       transition: transform 0.15s var(--spring-bounce);
     }
     .btn-grad:active { transform: scale(0.96); }
@@ -908,7 +897,7 @@
     .art-card:active { transform: scale(0.98); background: var(--accent-soft); }
     .sort-row { display: flex; gap: 6px; margin-top: 8px; align-items: center; }
 
-    /* === v5.0.0 MUSIC-APP LIQUID GLASS & CORAL-STUDIO EDITION === */
+    /* === v5.0.0 MUSIC-APP LIQUID GLASS & CLASSIC COBALT EDITION === */
     .studio-5strip {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
@@ -933,7 +922,7 @@
       background: var(--ai-grad);
       color: #fff;
       border-color: transparent;
-      box-shadow: 0 6px 16px -6px rgba(255, 79, 109, 0.55);
+      box-shadow: 0 6px 16px -6px rgba(37, 99, 235, 0.55);
     }
     .s5-ic {
       width: 18px; height: 18px; display: grid; place-items: center; font-size: 0.85rem; font-weight: 800; line-height: 1;
@@ -972,8 +961,8 @@
       transform: translate3d(0, -56px, 0) scale(1);
     }
 
-    /* 6-Pack Grid (Coral Studio + Cobalt + Titanium + Gold + Emerald + Aurora) */
-    .icon-pack-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    /* 6-Pack Grid (Cobalt + Titanium + Gold + Emerald + Aurora) */
+    .icon-pack-grid { grid-template-columns: repeat(5, 1fr); gap: 7px; }
 
     /* Inline Liquid Glass Folder Creator */
     .inline-folder-bar {
@@ -992,10 +981,10 @@
       top: 6px; bottom: 6px; left: 6px;
       width: calc((100% - 12px) / 5);
       border-radius: 26px;
-      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.35), 0 6px 16px -6px rgba(255, 79, 109, 0.42);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.35), 0 6px 16px -6px rgba(37, 99, 235, 0.42);
     }
 
-    /* === v5.2.0 ASSAMESE CALENDAR & PANJIKA (CORAL-STUDIO LIQUID GLASS) === */
+    /* === v5.2.0 ASSAMESE CALENDAR & PANJIKA (CLASSIC COBALT LIQUID GLASS) === */
     .cal-hero-mini { cursor: pointer; position: relative; overflow: hidden; }
     .cal-hero-mini:active { transform: scale(0.985); }
     .cal-dow-row { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; margin: 10px 0 6px; }
@@ -1018,7 +1007,7 @@
     .cal-cell.today { border: 1.8px solid var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
     .cal-cell.selected {
       background: var(--ai-grad) !important; border-color: transparent !important;
-      box-shadow: 0 8px 20px -8px rgba(255, 79, 109, 0.65);
+      box-shadow: 0 8px 20px -8px rgba(37, 99, 235, 0.65);
     }
     .cal-cell.selected .cal-en, .cal-cell.selected .cal-as, .cal-cell.selected .cal-moon { color: #fff !important; }
     .cal-en { font-size: 0.92rem; font-weight: 800; line-height: 1.1; color: var(--text); }
@@ -1071,7 +1060,7 @@
       width: 86px; height: 86px; border-radius: 50%; border: none;
       background: var(--ai-grad); color: #fff;
       display: grid; place-items: center; cursor: pointer; position: relative;
-      box-shadow: 0 12px 30px -8px rgba(255, 79, 109, 0.55);
+      box-shadow: 0 12px 30px -8px rgba(37, 99, 235, 0.55);
       transition: transform 0.16s var(--spring-bounce);
       margin: 12px 0 10px;
     }
@@ -1081,8 +1070,8 @@
       animation: voiceOrbPulse 1.15s ease-in-out infinite;
     }
     @keyframes voiceOrbPulse {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 79, 109, 0.52), 0 12px 28px -8px rgba(255, 79, 109, 0.55); transform: scale(1); }
-      50% { box-shadow: 0 0 0 18px rgba(255, 79, 109, 0), 0 16px 34px -6px rgba(255, 79, 109, 0.65); transform: scale(1.06); }
+      0%, 100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.52), 0 12px 28px -8px rgba(37, 99, 235, 0.55); transform: scale(1); }
+      50% { box-shadow: 0 0 0 18px rgba(37, 99, 235, 0), 0 16px 34px -6px rgba(37, 99, 235, 0.65); transform: scale(1.06); }
     }
     .voice-bars {
       display: flex; align-items: center; justify-content: center; gap: 5px;
@@ -1192,10 +1181,10 @@
     <header id="appHeader">
       <div class="hdr-top">
         <div class="brand-wrap" id="brandHomeBtn">
-          <div class="app-emblem" id="appEmblem" style="padding:0;overflow:hidden;background:#1c2147;"><img src="data:image/webp;base64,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" alt="অভিধান AI Pro" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit;" /></div>
+          <div class="app-emblem" id="appEmblem"><span>অ</span><i>✦</i></div>
           <div class="brand">
             <h1>অভিধান AI Pro</h1>
-            <small id="verBadge">v5.4.1 • Deep Encyclopedia & News</small>
+            <small id="verBadge">v5.5.0 • Classic Cobalt Pro</small>
           </div>
         </div>
         <div class="hdr-actions">
@@ -1332,7 +1321,7 @@
     (function () {
       localStorage.removeItem("abhidhan_ota_boot_guard");
 
-      const APP_VERSION = "5.4.1";
+      const APP_VERSION = "5.5.0";
       const BOOT_INFO = window.__ABHIDHAN_BOOT__ || { apkVersion: APP_VERSION, defaultRepo: "__GITHUB_REPO__", source: "bundled", activeVersion: APP_VERSION };
       const EFFECTIVE_VERSION = BOOT_INFO.activeVersion || APP_VERSION;
 
@@ -1371,7 +1360,6 @@
       };
 
       const ICON_PACKS = [
-        { id: "coral", name: "Coral Studio", grad: "linear-gradient(135deg, #ff3b6b 0%, #ff6b4a 55%, #fb923c 100%)" },
         { id: "cobalt", name: "Cobalt", grad: "linear-gradient(135deg, #0ea5e9 0%, #2563eb 48%, #7c3aed 100%)" },
         { id: "titanium", name: "Titanium", grad: "linear-gradient(135deg, #475569 0%, #1e293b 52%, #6366f1 100%)" },
         { id: "gold", name: "Gold", grad: "linear-gradient(135deg, #f59e0b 0%, #ea580c 52%, #dc2626 100%)" },
@@ -2473,7 +2461,7 @@ Write in pure standard Assamese (ALWAYS use authentic ৰ and ৱ, zero Bengali)
       }
       function applyIconPack(packId) {
         localStorage.setItem("icon_pack", packId);
-        if (packId === "coral") delete document.documentElement.dataset.iconPack;
+        if (packId === "cobalt") delete document.documentElement.dataset.iconPack;
         else document.documentElement.dataset.iconPack = packId;
       }
       function applyFontScale(sc) {
@@ -3002,7 +2990,6 @@ Write in pure standard Assamese (ALWAYS use authentic ৰ and ৱ, zero Bengali)
 
       // --- WhatsApp-Ready High-Res Styled Word Card PNG Generator (1080x1350 Canvas) ---
       const PACK_CANVAS_COLORS = {
-        coral: ["#140812", "#be123c", "#ea580c"],
         cobalt: ["#07142b", "#1d4ed8", "#7c3aed"],
         titanium: ["#0b1120", "#334155", "#4f46e5"],
         gold: ["#1c1208", "#c2410c", "#b91c1c"],
@@ -3032,7 +3019,7 @@ Write in pure standard Assamese (ALWAYS use authentic ৰ and ৱ, zero Bengali)
         canvas.width = W; canvas.height = H;
         const ctx = canvas.getContext("2d");
 
-        const pack = localStorage.getItem("icon_pack") || "coral";
+        const pack = localStorage.getItem("icon_pack") || "cobalt";
         const cols = PACK_CANVAS_COLORS[pack] || PACK_CANVAS_COLORS.cobalt;
         const bg = ctx.createLinearGradient(0, 0, W, H);
         bg.addColorStop(0, cols[0]); bg.addColorStop(0.55, cols[1]); bg.addColorStop(1, cols[2]);
@@ -7514,7 +7501,7 @@ Return strictly valid JSON array:
 
       function renderSettingsTab() {
         const tMode = localStorage.getItem("theme_mode") || "auto";
-        const curPack = localStorage.getItem("icon_pack") || "coral";
+        const curPack = localStorage.getItem("icon_pack") || "cobalt";
         const fScale = localStorage.getItem("font_scale") || "1";
         const pMode = localStorage.getItem("perf_mode") || "balanced";
         const autoAI = localStorage.getItem("auto_ai") === "true";
@@ -8811,8 +8798,8 @@ Return strictly valid JSON array:
       syncNativeInsets();
       setTimeout(syncNativeInsets, 300);
       applyTheme(localStorage.getItem("theme_mode") || "auto");
-      if (localStorage.getItem("abhidhan_ui_ver") !== "v500") { localStorage.setItem("icon_pack", "coral"); localStorage.setItem("abhidhan_ui_ver", "v500"); }
-      applyIconPack(localStorage.getItem("icon_pack") || "coral");
+      if (localStorage.getItem("abhidhan_ui_ver") !== "v550") { localStorage.setItem("icon_pack", "cobalt"); localStorage.setItem("abhidhan_ui_ver", "v550"); }
+      applyIconPack(localStorage.getItem("icon_pack") || "cobalt");
       applyFontScale(localStorage.getItem("font_scale") || "1");
       injectIndicWebFonts();
       applyAsFont(localStorage.getItem("as_font_style") || "serif");

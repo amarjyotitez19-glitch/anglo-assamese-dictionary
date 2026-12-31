@@ -1,11 +1,11 @@
 {
-  "version": "5.4.1",
+  "version": "5.5.0",
   "minApkVersion": "2.6.0",
   "releasedAt": "2026-12-31",
   "file": "app.html",
   "changelog": [
-    "Installed the new glossy Trilingual (অ A अ + glowing open book) App Icon across Android Adaptive & Legacy launchers, Splash Screen, and In-App Header Emblem",
-    "Fixed Capacitor 6 MainActivity.java compilation cleanly (zero deprecated overrides; native WebView Live Mic via RECORD_AUDIO + modern ActivityResultLauncher Google Voice bridge)",
-    "Kept v5.0.1 / v4.8.0 Assamese, English & Hindi pronunciation engine 100% locked & untouched alongside all v5.4.0 Deep Encyclopedia, 10-Channel Live News & Assamese Panjika features"
+    "Restored the original 1st-version Cobalt Blue-Violet theme palette (#0ea5e9 -> #2563eb -> #7c3aed, #007aff light / #38bdf8 dark) and original 5 Theme Packs (Cobalt, Titanium, Gold, Emerald, Aurora) with Cobalt set back as default",
+    "Restored the original 1st-version crisp 'অ + ✦' App Icon across the In-App Header Emblem (theme-adaptive), Boot Splash Screen, and Android Adaptive Launcher Icon",
+    "Kept 100% of all upgrades intact: locked v5.0.1/v4.8.0 Assamese/EN/HI pronunciation, Deep-Detail Knowledge & 10-Channel Live News Hub, 2026–2027 Assamese Calendar & Panjika, clean header, 3-Tier Voice Input + clean Capacitor 6 Live-Mic MainActivity.java"
   ]
 }
