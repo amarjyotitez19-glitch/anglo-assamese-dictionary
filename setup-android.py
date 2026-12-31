@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
 """
-setup-android.py — Configures Capacitor Android project for অভিধান AI Pro (v5.4.0+)
-- Unlocks LIVE MICROPHONE inside Android WebView (RECORD_AUDIO + WebChromeClient.onPermissionRequest)
-- Adds Native Android Google Speech Recognition bridge (AbhidhanNative.startNativeSpeech)
-- Preserves Edge-to-Edge transparent system bars, Android TTS fallback, and Coral-Studio adaptive icon
+setup-android.py — Clean Capacitor 6 Android setup for Abhidhan AI Pro (v5.4.0)
+- Unlocks WebView live microphone natively via RECORD_AUDIO + Capacitor's built-in BridgeWebChromeClient
+- Adds modern ActivityResultLauncher Google Speech bridge (AbhidhanNative.startNativeSpeech)
+- Preserves edge-to-edge transparent system bars, Android TTS fallback, and Coral-Studio adaptive icon
 """
+import json
 import os
 import re
-import glob
-import xml.etree.ElementTree as ET
 
 ANDROID_DIR = "android"
 APP_DIR = os.path.join(ANDROID_DIR, "app")
@@ -16,7 +15,7 @@ MAIN_DIR = os.path.join(APP_DIR, "src", "main")
 MANIFEST_PATH = os.path.join(MAIN_DIR, "AndroidManifest.xml")
 RES_DIR = os.path.join(MAIN_DIR, "res")
 
-MAIN_ACTIVITY_JAVA = r"""package com.abhidhan.aipro;
+MAIN_ACTIVITY_TEMPLATE = r"""package __APP_ID__;
 
 import android.Manifest;
 import android.app.Activity;
@@ -30,10 +29,10 @@ import android.speech.tts.TextToSpeech;
 import android.view.View;
 import android.view.Window;
 import android.webkit.JavascriptInterface;
-import android.webkit.PermissionRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
-import androidx.annotation.NonNull;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
@@ -42,26 +41,44 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.BridgeActivity;
-import com.getcapacitor.BridgeWebChromeClient;
 import java.util.ArrayList;
 import java.util.Locale;
 import org.json.JSONObject;
 
 public class MainActivity extends BridgeActivity {
     private static final int REQ_AUDIO_PERM = 4011;
-    private static final int REQ_NATIVE_SPEECH = 4012;
 
     private TextToSpeech tts;
     private boolean ttsReady = false;
     private int insetTop = 28;
     private int insetBottom = 16;
-    private PermissionRequest pendingWebPermissionRequest = null;
+
+    private final ActivityResultLauncher<Intent> speechLauncher =
+        registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+            String transcript = "";
+            String errMsg = "";
+            Intent data = result.getData();
+            if (result.getResultCode() == Activity.RESULT_OK && data != null) {
+                ArrayList<String> matches = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+                if (matches != null && !matches.isEmpty()) {
+                    transcript = matches.get(0);
+                }
+            } else if (result.getResultCode() != Activity.RESULT_CANCELED) {
+                errMsg = "Speech capture cancelled or unavailable";
+            }
+            final String jsCall = "if(window.__onAbhidhanNativeSpeech){window.__onAbhidhanNativeSpeech("
+                + JSONObject.quote(transcript) + "," + JSONObject.quote(errMsg) + ");}";
+            runOnUiThread(() -> {
+                if (getBridge() != null && getBridge().getWebView() != null) {
+                    getBridge().getWebView().evaluateJavascript(jsCall, null);
+                }
+            });
+        });
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        // Edge-to-edge transparent status & navigation bars
         Window window = getWindow();
         WindowCompat.setDecorFitsSystemWindows(window, false);
         window.setStatusBarColor(Color.TRANSPARENT);
@@ -70,7 +87,6 @@ public class MainActivity extends BridgeActivity {
             window.setNavigationBarContrastEnforced(false);
         }
 
-        // Track real system bar insets in CSS dp
         View root = findViewById(android.R.id.content);
         if (root != null) {
             ViewCompat.setOnApplyWindowInsetsListener(root, (v, windowInsets) -> {
@@ -83,114 +99,20 @@ public class MainActivity extends BridgeActivity {
             });
         }
 
-        // Initialize Android TTS (strictly for EN/HI fallback — Assamese uses neural engine)
         tts = new TextToSpeech(this, status -> {
             if (status == TextToSpeech.SUCCESS) {
                 ttsReady = true;
             }
         });
 
-        // Attach WebView live-mic permission handler & native JS bridge
         if (getBridge() != null && getBridge().getWebView() != null) {
             WebView wv = getBridge().getWebView();
             WebSettings ws = wv.getSettings();
             ws.setMediaPlaybackRequiresUserGesture(false);
             ws.setJavaScriptEnabled(true);
             ws.setDomStorageEnabled(true);
-
             wv.addJavascriptInterface(new AbhidhanNativeBridge(), "AbhidhanNative");
-
-            // Extend Capacitor's BridgeWebChromeClient so file pickers + camera + LIVE MIC ALL work!
-            wv.setWebChromeClient(new BridgeWebChromeClient(getBridge()) {
-                @Override
-                public void onPermissionRequest(final PermissionRequest request) {
-                    runOnUiThread(() -> {
-                        if (request == null) return;
-                        String[] resources = request.getResources();
-                        boolean needsAudio = false;
-                        boolean needsCamera = false;
-                        for (String r : resources) {
-                            if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(r)) needsAudio = true;
-                            if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(r)) needsCamera = true;
-                        }
-
-                        ArrayList<String> missing = new ArrayList<>();
-                        if (needsAudio && ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-                            missing.add(Manifest.permission.RECORD_AUDIO);
-                        }
-                        if (needsCamera && ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
-                            missing.add(Manifest.permission.CAMERA);
-                        }
-
-                        if (missing.isEmpty()) {
-                            request.grant(resources);
-                        } else {
-                            if (pendingWebPermissionRequest != null) {
-                                try { pendingWebPermissionRequest.deny(); } catch (Exception ignored) {}
-                            }
-                            pendingWebPermissionRequest = request;
-                            ActivityCompat.requestPermissions(
-                                MainActivity.this,
-                                missing.toArray(new String[0]),
-                                REQ_AUDIO_PERM
-                            );
-                        }
-                    });
-                }
-
-                @Override
-                public void onPermissionRequestCanceled(PermissionRequest request) {
-                    if (pendingWebPermissionRequest == request) {
-                        pendingWebPermissionRequest = null;
-                    }
-                    super.onPermissionRequestCanceled(request);
-                }
-            });
         }
-    }
-
-    @Override
-    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-        if (requestCode == REQ_AUDIO_PERM && pendingWebPermissionRequest != null) {
-            boolean allGranted = grantResults.length > 0;
-            for (int r : grantResults) {
-                if (r != PackageManager.PERMISSION_GRANTED) { allGranted = false; break; }
-            }
-            PermissionRequest req = pendingWebPermissionRequest;
-            pendingWebPermissionRequest = null;
-            runOnUiThread(() -> {
-                try {
-                    if (allGranted) req.grant(req.getResources());
-                    else req.deny();
-                } catch (Exception ignored) {}
-            });
-        }
-    }
-
-    @Override
-    public void onActivityResult(int requestCode, int resultCode, Intent data) {
-        if (requestCode == REQ_NATIVE_SPEECH) {
-            String transcript = "";
-            String errMsg = "";
-            if (resultCode == Activity.RESULT_OK && data != null) {
-                ArrayList<String> matches = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
-                if (matches != null && !matches.isEmpty()) {
-                    transcript = matches.get(0);
-                }
-            } else if (resultCode != Activity.RESULT_CANCELED) {
-                errMsg = "Speech capture cancelled or unavailable";
-            }
-            final String jsCall = "if(window.__onAbhidhanNativeSpeech){window.__onAbhidhanNativeSpeech("
-                + JSONObject.quote(transcript) + "," + JSONObject.quote(errMsg) + ");}";
-            runOnUiThread(() -> {
-                if (getBridge() != null && getBridge().getWebView() != null) {
-                    getBridge().getWebView().evaluateJavascript(jsCall, null);
-                }
-            });
-            return;
-        }
-        super.onActivityResult(requestCode, resultCode, data);
     }
 
     private void pushInsetsToWeb() {
@@ -259,7 +181,7 @@ public class MainActivity extends BridgeActivity {
                 intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, locale);
                 intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, locale);
                 intent.putExtra(RecognizerIntent.EXTRA_PROMPT, "Speak in English, \u0985\u09B8\u09AE\u09C0\u09AF\u09BC\u09BE, or \u0939\u093F\u0928\u094D\u0926\u0940");
-                runOnUiThread(() -> MainActivity.this.startActivityForResult(intent, REQ_NATIVE_SPEECH));
+                runOnUiThread(() -> speechLauncher.launch(intent));
                 return true;
             } catch (Exception e) {
                 return false;
@@ -274,7 +196,6 @@ public class MainActivity extends BridgeActivity {
         @JavascriptInterface
         public boolean speak(final String text, final String langTag, final float rate) {
             if (!ttsReady || tts == null || text == null || text.trim().isEmpty()) return false;
-            // Never speak Bengali fallback for Assamese!
             if (langTag != null && langTag.toLowerCase().startsWith("as")) return false;
             try {
                 Locale loc = Locale.forLanguageTag(langTag != null ? langTag : "en-US");
@@ -298,6 +219,13 @@ public class MainActivity extends BridgeActivity {
     }
 }
 """
+
+def get_app_id():
+    try:
+        with open("capacitor.config.json", "r", encoding="utf-8") as f:
+            return json.load(f).get("appId", "com.abhidhan.aipro")
+    except Exception:
+        return "com.abhidhan.aipro"
 
 def patch_manifest():
     if not os.path.exists(MANIFEST_PATH):
@@ -334,11 +262,12 @@ def patch_manifest():
     print("Patched AndroidManifest.xml with RECORD_AUDIO, MODIFY_AUDIO_SETTINGS, CAMERA & Speech queries.")
 
 def write_main_activity():
-    target = os.path.join(MAIN_DIR, "java", "com", "abhidhan", "aipro", "MainActivity.java")
+    app_id = get_app_id()
+    target = os.path.join(MAIN_DIR, "java", *app_id.split("."), "MainActivity.java")
     os.makedirs(os.path.dirname(target), exist_ok=True)
     with open(target, "w", encoding="utf-8") as f:
-        f.write(MAIN_ACTIVITY_JAVA)
-    print("Wrote upgraded MainActivity.java with WebView Live Mic & Native Speech Bridge:", target)
+        f.write(MAIN_ACTIVITY_TEMPLATE.replace("__APP_ID__", app_id))
+    print(f"Wrote clean MainActivity.java ({app_id}): {target}")
 
 def write_adaptive_icon():
     drawable_dir = os.path.join(RES_DIR, "drawable")
