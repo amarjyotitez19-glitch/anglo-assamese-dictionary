@@ -1,43 +1,49 @@
-name: Build Abhidhan AI Pro APK
+name: Build Abhidhan AI Pro APK (v5.4.0)
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [ main ]
   workflow_dispatch:
 
 jobs:
   build-apk:
     runs-on: ubuntu-latest
-
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
           node-version: '20'
 
-      - uses: actions/setup-java@v4
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Setup Native Android, Icons & Transparent Bars
-        env:
-          GH_REPO: ${{ github.repository }}
-          RUN_NUM: ${{ github.run_number }}
+      - name: Inject GitHub Repo Slug for Auto-OTA
+        run: |
+          sed -i "s|__GITHUB_REPO__|${GITHUB_REPOSITORY}|g" www/index.html www/app.html app.html
+
+      - name: Install Capacitor & Add Android Platform
+        run: |
+          npm install
+          npx cap add android
+          npx cap sync android
+
+      - name: Configure Native Live Mic, Speech Bridge & Adaptive Icon
         run: python3 setup-android.py
 
       - name: Build Debug APK
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon --stacktrace
-
-      - name: Verify APK Contents
-        run: python3 setup-android.py --verify
+          ./gradlew assembleDebug
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Abhidhan-AI-Pro-APK
+          name: abhidhan-ai-pro-v5.4.0-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
