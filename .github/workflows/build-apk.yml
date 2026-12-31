@@ -23,14 +23,23 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Inject GitHub Repo Slug for Auto-OTA
+      - name: Prepare www Bundle & Inject GitHub Repo Slug
         run: |
-          sed -i "s|__GITHUB_REPO__|${GITHUB_REPOSITORY}|g" www/index.html www/app.html app.html
+          mkdir -p www
+          if [ -f index.html ]; then cp index.html www/index.html; fi
+          if [ -f app.html ]; then cp app.html www/app.html; fi
+          if [ ! -f www/index.html ] && [ -f www/app.html ]; then cp www/app.html www/index.html; fi
+          for f in www/index.html www/app.html index.html app.html; do
+            if [ -f "$f" ]; then
+              sed -i "s|__GITHUB_REPO__|${GITHUB_REPOSITORY}|g" "$f"
+            fi
+          done
+          ls -la www/
 
       - name: Install Capacitor & Add Android Platform
         run: |
           npm install
-          npx cap add android
+          if [ ! -d android ]; then npx cap add android; fi
           npx cap sync android
 
       - name: Configure Native Live Mic, Speech Bridge & Adaptive Icon
