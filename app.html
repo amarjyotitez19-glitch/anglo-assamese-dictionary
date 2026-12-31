@@ -1101,6 +1101,54 @@
     .voice-actions {
       display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; margin-top: 13px;
     }
+
+    /* === v5.3.0 LIVE BREAKING NEWS, AXOMIYA XAHITYA & WORLD KNOWLEDGE HUB === */
+    .live-dot {
+      display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+      background: #ef4444; box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+      animation: livePulse 1.4s ease-in-out infinite; margin-right: 4px;
+    }
+    @keyframes livePulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.65); }
+      50% { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); }
+    }
+    .news-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 20px;
+      padding: 13px 14px; margin-bottom: 10px; box-shadow: var(--shadow-sm);
+    }
+    .news-title {
+      font-size: 0.96rem; font-weight: 800; line-height: 1.45; color: var(--text);
+      cursor: pointer;
+    }
+    .news-meta {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 0.72rem; color: var(--text-2); font-weight: 700; margin-top: 6px;
+    }
+    .news-actions {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; align-items: center;
+    }
+    .kb-era-tag {
+      display: inline-block; font-size: 0.68rem; font-weight: 800;
+      padding: 3px 9px; border-radius: 999px;
+      background: var(--accent-soft); color: var(--accent); margin-bottom: 6px;
+    }
+    .gk-opt {
+      width: 100%; text-align: left; padding: 10px 12px; border-radius: 13px;
+      border: 1px solid var(--border); background: var(--subtle); color: var(--text);
+      font-size: 0.88rem; font-weight: 700; cursor: pointer; margin-top: 7px;
+      transition: transform 0.12s var(--spring-bounce), background 0.15s, border-color 0.15s;
+    }
+    .gk-opt:active { transform: scale(0.97); }
+    .gk-opt.ok { background: rgba(22, 163, 74, 0.16); border-color: var(--ok); color: var(--ok); }
+    .gk-opt.bad { background: rgba(220, 38, 38, 0.14); border-color: var(--err); color: var(--err); }
+    .world-quick-pills {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px;
+    }
+    .wq-pill {
+      border: 1px solid var(--border); background: var(--subtle); color: var(--text);
+      border-radius: 999px; padding: 6px 11px; font-size: 0.75rem; font-weight: 700; cursor: pointer;
+    }
+    .wq-pill:active { transform: scale(0.94); background: var(--accent-soft); color: var(--accent); }
   </style>
 </head>
 <body>
@@ -1115,7 +1163,7 @@
           <div class="app-emblem" id="appEmblem"><span>অ</span><i>✦</i></div>
           <div class="brand">
             <h1>অভিধান AI Pro</h1>
-            <small id="verBadge">v5.2.1 • Voice Input + Panjika</small>
+            <small id="verBadge">v5.3.0 • Live News, GK & Live Mic</small>
           </div>
         </div>
         <div class="hdr-actions">
@@ -1227,9 +1275,10 @@
         <div class="voice-status" id="vsStatus">Tap microphone to speak</div>
         <div class="voice-sub" id="vsSub">Speaks English, অসমীয়া, or हिन्दी cleanly</div>
         <div class="voice-actions">
+          <button class="btn-soft" id="vsGoogleSpBtn" style="margin-top:0;font-size:0.78rem;padding:10px 8px;">🗣 Google Voice</button>
           <button class="btn-soft" id="vsNativeRecBtn" style="margin-top:0;font-size:0.78rem;padding:10px 8px;">🎙 Phone Recorder</button>
-          <button class="btn-soft" id="vsKbDictBtn" style="margin-top:0;font-size:0.78rem;padding:10px 8px;">⌨ Keyboard Mic</button>
         </div>
+        <button class="btn-soft" id="vsKbDictBtn" style="margin-top:7px;font-size:0.77rem;padding:9px 8px;">⌨ Use Keyboard Microphone</button>
       </div>
       <input type="file" id="voiceCaptureInp" accept="audio/*" capture="microphone" style="display:none;" />
       <input type="file" id="coachCaptureInp" accept="audio/*" capture="microphone" style="display:none;" />
@@ -1240,7 +1289,7 @@
     (function () {
       localStorage.removeItem("abhidhan_ota_boot_guard");
 
-      const APP_VERSION = "5.2.1";
+      const APP_VERSION = "5.3.0";
       const BOOT_INFO = window.__ABHIDHAN_BOOT__ || { apkVersion: APP_VERSION, defaultRepo: "__GITHUB_REPO__", source: "bundled", activeVersion: APP_VERSION };
       const EFFECTIVE_VERSION = BOOT_INFO.activeVersion || APP_VERSION;
 
@@ -1271,6 +1320,7 @@
         chevL: `<svg class="svg-ic xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>`,
         chevR: `<svg class="svg-ic xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>`,
         calendar: `<svg class="svg-ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="3" fill="currentColor" fill-opacity="0.12"/><path d="M16 2.5v4M8 2.5v4M3 10h18"/></svg>`,
+        globe: `<svg class="svg-ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity="0.12"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/></svg>`,
         check: `<svg class="svg-ic xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>`,
         camera: `<svg class="svg-ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>`,
         imgCard: `<svg class="svg-ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>`,
@@ -1648,6 +1698,157 @@
         const p = getAssameseDate(_nowInit.getFullYear(), _nowInit.getMonth() + 1, _nowInit.getDate());
         if (p.startIdx >= 0) calAsIdx = p.startIdx;
       })();
+
+      // =========================================================================
+      // v5.3.0 LIVE BREAKING NEWS, AXOMIYA XAHITYA, HISTORY, GEOGRAPHY & POLITY HUB
+      // =========================================================================
+      const AXOMIYA_XAHITYA_ERAS = [{"era": "প্ৰাক্-শংকৰী যুগ (৯ম – ১৪শ শতিকা)", "en": "Pre-Sankardeva Era (9th–14th Century)", "key": "চৰ্যাপদ, মাধৱ কন্দলি (সপ্তকাণ্ড ৰামায়ণ — উত্তৰ-পূব ভাৰতৰ প্ৰথম আঞ্চলিক ৰামায়ণ), হেম সৰস্বতী (প্ৰহ্লাদ চৰিত), হৰিহৰ বিপ্ৰ।", "detail": "অসমীয়া ভাষাৰ প্ৰাচীনতম লিখিত নিদৰ্শন চৰ্যাপদত পোৱা যায়। মাধৱ কন্দলিয়ে চতুৰ্দশ শতিকাত মহাৰাজ মহামাণিক্যৰ পৃষ্ঠপোষকতাত সংস্কৃত ৰামায়ণ অসমীয়ালৈ অনুবাদ কৰিছিল।"}, {"era": "শংকৰী / নৱবৈষ্ণৱ যুগ (১৪৪৯ – ১৬৫০)", "en": "Sankardeva & Neo-Vaishnavite Golden Age", "key": "মহাপুৰুষ শ্ৰীমন্ত শংকৰদেৱ (কীৰ্তন ঘোষা, বৰগীত, অংকীয়া নাট, দশম), শ্ৰীশ্ৰীমাধৱদেৱ (নামঘোষা, ঝুমুৰা), ভট্টদেৱ (কথা গীতা — অসমীয়া গদ্যৰ জনক)।", "detail": "একশৰণ নামধৰ্মৰ লগতে বৰগীত, অংকীয়া নাট, ভাওনা আৰু ভট্টদেৱৰ গদ্য সাহিত্যই অসমীয়া ভাষা-সংস্কৃতিক সোণালী শিখৰলৈ উন্নীত কৰে।"}, {"era": "বুৰঞ্জী ও উত্তৰ-শংকৰী যুগ (১৬৫০ – ১৮২৬)", "en": "Ahom Buranji & Chronicles Era", "key": "আহোম ৰাজত্বৰ বুৰঞ্জী সাহিত্য (অসম বুৰঞ্জী, ত্ৰিপুৰা বুৰঞ্জী, তুংখুঙীয়া বুৰঞ্জী), কবিৰাজ চক্ৰৱৰ্তী, চৰিত পুথি ও মন্ত্ৰ সাহিত্য।", "detail": "ভাৰতীয় সাহিত্যত অসমীয়া বুৰঞ্জী সাহিত্য এক অনন্য ঐতিহাসিক সম্পদ, য'ত আহোম স্বৰ্গদেউসকলৰ ৬০০ বছৰীয়া শাসনকালৰ নিৰপেক্ষ তথ্য লিপিবদ্ধ হৈছে।"}, {"era": "অৰুণোদই ও জোনাকী যুগ (১৮৪৬ – ১৯২৯)", "en": "Orunodoi & Jonaki Romantic Era", "key": "অৰুণোদই (১৮৪৬ — প্ৰথম অসমীয়া সংবাদপত্ৰ), আনন্দৰাম ঢেকিয়াল ফুকন, হেমচন্দ্ৰ বৰুৱা (হেমকোষ — ১৯০০), লক্ষ্মীনাথ বেজবৰুৱা, চন্দ্ৰকুমাৰ আগৰৱালা, হেমচন্দ্ৰ গোস্বামী।", "detail": "১৮৮৯ চনত কলিকতাৰ পৰা প্ৰকাশিত 'জোনাকী' আলোচনীয়ে ৰোমাণ্টিক যুগৰ সূচনা কৰে। ১৮৭৩ চনত অসমীয়া ভাষা পুনৰ অসমৰ বিদ্যালয় ও আদালতত প্ৰতিষ্ঠা হয়।"}, {"era": "আৱাহন, ৰামধেনু ও আধুনিক যুগ (১৯২৯ – ২০২৬)", "en": "Awahon, Ramdhenu & Contemporary Classical Era", "key": "জ্যোতিপ্ৰসাদ আগৰৱালা, বিষ্ণুপ্ৰসাদ ৰাভা, বীৰেন্দ্ৰ কুমাৰ ভট্টাচাৰ্য, মামণি ৰয়ছম গোস্বামী, নীলমণি ফুকন, ভবেন্দ্ৰ নাথ শইকীয়া, হোমেন বৰগোহাঞি, হীৰেন ভট্টাচাৰ্য।", "detail": "২০২৪ চনৰ অক্টোবৰ মাহত ভাৰত চৰকাৰে অসমীয়া ভাষাক 'ধ্ৰুপদী ভাষা' (Classical Language) হিচাপে স্বীকৃতি প্ৰদান কৰিছে।"}];
+      const AXOMIYA_WRITERS = [{"name": "মহাপুৰুষ শ্ৰীমন্ত শংকৰদেৱ (১৪৪৯–১৫৬৮)", "title": "অসমীয়া জাতি ও সংস্কৃতিৰ প্ৰাণপ্ৰতিষ্ঠাতা", "works": "কীৰ্তন ঘোষা, বৰগীত, চিহ্নযাত্ৰা, পাৰিজাত হৰণ, ৰুক্মিণী হৰণ, গুণমালা", "note": "নৱবৈষ্ণৱ আন্দোলন, সত্ৰীয়া নৃত্য, নামঘৰ আৰু অংকীয়া নাটৰ স্ৰষ্টা।"}, {"name": "শ্ৰীশ্ৰীমাধৱদেৱ (১৪৮৯–১৫৯৬)", "title": "মহাপুৰুষ শংকৰদেৱৰ প্ৰধান শিষ্য", "works": "নামঘোষা (হাজাৰী ঘোষা), অৰ্জুন ভঞ্জন, চোৰধৰা, পিম্পৰা গুচোৱা, ১৫৭টা বৰগীত", "note": "তেওঁৰ নামঘোষা অসমীয়া আধ্যাত্মিক সাহিত্যৰ অন্যতম শ্ৰেষ্ঠ কীৰ্তি।"}, {"name": "লক্ষ্মীনাথ বেজবৰুৱা (১৮৬৪–১৯৩৮)", "title": "সাহিত্যৰথী • ৰসৰাজ", "works": "অ' মোৰ আপোনাৰ দেশ (জাতীয় সংগীত), বুঢ়ী আইৰ সাধু, কৃপাবৰ বৰুৱাৰ কাকতৰ টোপোলা, জোনবিৰি", "note": "আধুনিক অসমীয়া চুটিগল্পৰ জনক আৰু জোনাকী যুগৰ কাণ্ডাৰী।"}, {"name": "জ্যোতিপ্ৰসাদ আগৰৱালা (১৯০৩–১৯৫১)", "title": "ৰূপকোঁৱৰ", "works": "জয়মতী (১৯৩৫ — প্ৰথম অসমীয়া চলচ্চিত্ৰ), শোণিত কুঁৱৰী, কাৰেঙৰ লিগিৰী, লভিতা, জ্যোতিসংগীত", "note": "অসমীয়া চলচ্চিত্ৰ, নাট্যকলা আৰু আধুনিক সংগীতৰ পথপ্ৰদৰ্শক।"}, {"name": "বিষ্ণুপ্ৰসাদ ৰাভা (১৯০৯–১৯৬৯)", "title": "কলাগুৰু", "works": "ৰাভা সংগীত, সোণপাহি, মিচিং কনেং, অসমীয়া কৃষ্টিৰ চমু আভাস", "note": "বিপ্লৱী শিল্পী, নৃত্যশিল্পী, গীতিকাৰ আৰু গণমুখী সংস্কৃতিৰ পূজাৰী।"}, {"name": "বীৰেন্দ্ৰ কুমাৰ ভট্টাচাৰ্য (১৯২৪–১৯৯৭)", "title": "প্ৰথম অসমীয়া জ্ঞানপীঠ বঁটা বিজয়ী (১৯৭৯)", "works": "মৃত্যুঞ্জয় (জ্ঞানপীঠ ১৯৭৯), ইয়াৰুইঙ্গম (সাহিত্য অকাডেমি ১৯৬১), আই", "note": "১৯৪২ চনৰ ভাৰত ত্যাগ আন্দোলনৰ পটভূমিত ৰচিত 'মৃত্যুঞ্জয়' এক কালজয়ী উপন্যাস।"}, {"name": "মামণি ৰয়ছম গোস্বামী (১৯৪২–২০১১)", "title": "জ্ঞানপীঠ বঁটা বিজয়ী (২০০০)", "works": "মামৰে ধৰা তৰোৱাল (সাহিত্য অকাডেমি ১৯৮২), দঁতাল হাতীৰ উঁয়ে খোৱা হাওদা, নীলকণ্ঠী ব্ৰজ, আধা লিখা দস্তাবেজ", "note": "সমাজৰ বঞ্চিত মানুহৰ যন্ত্ৰণা ও নাৰীৰ সংগ্ৰামক বিশ্ব দৰবাৰলৈ নিয়া যুগজয়ী কথাশিল্পী।"}, {"name": "নীলমণি ফুকন (১৯৩৩–২০২৩)", "title": "জ্ঞানপীঠ বঁটা বিজয়ী (২০২১) • কাব্যঋষি", "works": "কবিতা (সাহিত্য অকাডেমি ১৯৮১), সূৰ্য হেনো নামি আহে এই নদীয়েদি, গোলাপী জামুৰ লগ্ন", "note": "প্ৰতীকবাদী ও চিত্ৰকল্পসমৃদ্ধ আধুনিক অসমীয়া কবিতাৰ শ্ৰেষ্ঠ শিল্পী।"}, {"name": "ড° ভবেন্দ্ৰ নাথ শইকীয়া (১৯৩২–২০০৩)", "title": "কথাশিল্পী ও ৰাষ্ট্ৰীয় বঁটা বিজয়ী চলচ্চিত্ৰ নিৰ্মাতা", "works": "শৃংখল (সাহিত্য অকাডেমি ১৯৭৬), সন্ধ্যাৰাগ, অগ্নিস্নান, সাৰথি, জীৱন বৃত্ত, সঁফুৰা", "note": "সাতখনকৈ ৰাষ্ট্ৰীয় বঁটা বিজয়ী চলচ্চিত্ৰ আৰু নিখুঁত মানৱীয় চুটিগল্পৰ স্ৰষ্টা।"}, {"name": "হোমেন বৰগোহাঞি (১৯৩২–২০২১)", "title": "কথাশিল্পী ও বিশিষ্ট সাংবাদিক", "works": "পিতা-পুত্ৰ (সাহিত্য অকাডেমি ১৯৭৮), হালধীয়া চৰায়ে বাওধান খায়, মৎস্যগন্ধা, আত্মানুসন্ধান", "note": "জীৱনমুখী দৰ্শন আৰু স্পষ্টবাদী গদ্যশৈলীৰে প্ৰজন্মক অনুপ্ৰাণিত কৰা সাহিত্যিক।"}, {"name": "হীৰেন ভট্টাচাৰ্য (১৯৩২–২০১২)", "title": "সুগন্ধি পখিলাৰ কবি • হীৰুদা", "works": "মোৰ দেশ মোৰ প্ৰেমৰ কবিতা, শইচৰ পথাৰ মানুহ (সাহিত্য অকাডেমি ১৯৯২), সুগন্ধি পখিলা", "note": "দেশপ্ৰেম, প্ৰেম আৰু অসমৰ মাটিৰ গোন্ধেৰে ভৰা জনপ্ৰিয়তম অসমীয়া কবি।"}, {"name": "ড° ভূপেন হাজৰিকা (১৯২৬–২০১১)", "title": "সুধাকণ্ঠ • ভাৰত ৰত্ন (২০১৯)", "works": "বিস্তীৰ্ণ পাৰৰে, মানুহে মানুহৰ বাবে, অ' বিদেশী বন্ধু, মই এটি যাযাবৰ", "note": "মানৱতাবাদী সংগীত, চলচ্চিত্ৰ ও গীতি-সাহিত্যৰে অসমক বিশ্বমানচিত্ৰত জিলিকোৱা মহীৰূহ।"}, {"name": "ৰীতা চৌধুৰী", "title": "সাহিত্য অকাডেমি বিজয়ী (২০০৮)", "works": "দেও লাংখুই (২০০৮), মাকাম, অবিৰত যাত্ৰা, মায়াবৃত্ত", "note": "তিৱা বুৰঞ্জী ও চীনামূলীয় ভাৰতীয়সকলৰ ইতিহাস আধাৰিত গৱেষণামূলক উপন্যাসৰ খ্যাতিমান লেখিকা।"}, {"name": "সাম্প্ৰতিক সাহিত্য অকাডেমি বিজয়ী (২০২১–২০২৫)", "title": "অসমীয়া সাহিত্যৰ নতুন অধ্যায়", "works": "২০২৫: দেৱব্ৰত দাস (কঢ়ি খেলাৰ সাধু) • ২০২৪: সমীৰ তাঁতী (ফৰিংবোৰে বাটৰ কথা জানে) • ২০২৩: ড° প্ৰণৱজ্যোতি ডেকা • ২০২২: মনোজ কুমাৰ গোস্বামী (ভুল সত্য) • ২০২১: অনুৰাধা শৰ্মা পূজাৰী (ইয়াত এখন অৰণ্য আছিল)", "note": "সমসাময়িক অসমীয়া উপন্যাস, কবিতা আৰু চুটিগল্পৰ উজ্জ্বল স্বাক্ষৰ।"}];
+      const HISTORY_KB = {"assam": [{"period": "প্ৰাচীন কামৰূপ (৪ৰ্থ – ১২শ শতিকা)", "title": "বৰ্মন, শালস্তম্ভ ও পাল বংশ", "as": "প্ৰাগজ্যোতিষপুৰ ও কামৰূপ আছিল প্ৰাচীন অসমৰ কেন্দ্ৰ। বৰ্মন বংশৰ শ্ৰেষ্ঠ ৰজা কুমাৰ ভাস্কৰবৰ্মনৰ দিনত (৫৯৪–৬৫০) চীনদেশীয় পৰিব্ৰাজক হিউৱেন ছাং কামৰূপলৈ আহিছিল। তেওঁৰ ৰাজ্যাভিষেকৰ পৰাই ৫৯৩ খ্ৰীষ্টাব্দত 'ভাস্কৰাব্দ' গণনা আৰম্ভ হয়।", "en": "Ancient Pragjyotishpura/Kamarupa flourished under Varman, Mlechchha & Pala dynasties. Bhaskaravarman (594–650 CE) initiated the Assamese Bhaskarabda era and hosted Xuanzang."}, {"period": "১২২৮ – ১৮২৬ (৬০০ বছৰ)", "title": "চাওলুং চুকাফা ও আহোম ৰাজত্ব", "as": "১২২৮ খ্ৰীষ্টাব্দত পাটকাই পৰ্বত অতিক্ৰম কৰি চাওলুং চুকাফাই বৰ অসমৰ ভেটি স্থাপন কৰে (২ ডিচেম্বৰ — অসম দিৱস)। চৰাইদেউত প্ৰথম ৰাজধানী স্থাপন কৰা হয়। ২০২৪ চনত চৰাইদেউৰ মৈদামসমূহে ইউনেস্ক' (UNESCO) বিশ্ব ঐতিহ্য ক্ষেত্ৰৰ স্বীকৃতি লাভ কৰে।", "en": "Chaolung Sukapha crossed Patkai in 1228 CE, founding the 600-year Ahom Kingdom. Charaideo Moidams became Assam's first cultural UNESCO World Heritage Site in July 2024."}, {"period": "১৬৭১ খ্ৰীষ্টাব্দ", "title": "শৰাইঘাটৰ যুদ্ধ ও বীৰ লাচিত বৰফুকন", "as": "স্বৰ্গদেউ চক্ৰধ্বজ সিংহৰ দিনত সেনাপতি লাচিত বৰফুকনে মোগল সেনাপতি ৰামসিংহৰ বিশাল নৌসেনাক ব্ৰহ্মপুত্ৰত পৰাস্ত কৰি অসমৰ স্বাধীনতা ৰক্ষা কৰে। ২৪ নৱেম্বৰ তাৰিখটো সমগ্ৰ দেশতে লাচিত দিৱস হিচাপে পালন কৰা হয়।", "en": "In 1671, Ahom General Lachit Borphukan defeated the mighty Mughal navy led by Ram Singh on the Brahmaputra at Saraighat, safeguarding Assam's sovereignty."}, {"period": "২৪ ফেব্ৰুৱাৰী ১৮২৬", "title": "ইয়াণ্ডাবু সন্ধি ও ব্ৰিটিছ শাসন", "as": "মানৰ আক্ৰমণৰ পাছত ইষ্ট ইণ্ডিয়া কোম্পানী আৰু ব্ৰহ্মদেশৰ মাজত স্বাক্ষৰিত ইয়াণ্ডাবু সন্ধিৰ ফলত ৬০০ বছৰীয়া আহোম শাসনৰ অৱসান ঘটে আৰু অসম ব্ৰিটিছৰ অধীনলৈ যায়।", "en": "The Treaty of Yandabo (24 Feb 1826) ended the First Anglo-Burmese War and brought Assam under British East India Company rule after 600 years of Ahom sovereignty."}, {"period": "১৮৫৭ – ১৯৪৭", "title": "অসমত স্বাধীনতা সংগ্ৰাম", "as": "১৮৫৭ চনৰ বিদ্ৰোহত মণিৰাম দেৱান আৰু পিয়লি বৰুৱাই প্ৰাণ আহুতি দিয়ে। ১৮৯৪ চনত পথৰুঘাটৰ কৃষক বিদ্ৰোহ ঘটে। ১৯৪২ চনৰ ভাৰত ত্যাগ আন্দোলনত কনকলতা বৰুৱা, মুকুন্দ কাকতি, কুশল কোঁৱৰ আৰু গোপীনাথ বৰদলৈয়ে (লোকপ্ৰিয়) অসমৰ ইতিহাসত অক্ষয় স্থান অধিকাৰ কৰে।", "en": "From Maniram Dewan (1857) and Patharughat (1894) to Kanaklata Barua, Kushal Konwar (1942), and Lokapriya Gopinath Bordoloi (who kept Assam united with India), Assam played a pivotal role in freedom."}, {"period": "১৯৮৫ – বৰ্তমান", "title": "অসম আন্দোলন ও আধুনিক অসম", "as": "১৯৭৯–১৯৮৫ চনৰ ঐতিহাসিক অসম আন্দোলনৰ অন্তত ১৫ আগষ্ট ১৯৮৫ তাৰিখে 'অসম চুক্তি' স্বাক্ষৰিত হয়। আজিৰ অসম ৩৫খন জিলা, ৮খন ৰাষ্ট্ৰীয় উদ্যান আৰু উত্তৰ-পূবৰ অৰ্থনৈতিক ও সাংস্কৃতিক কেন্দ্ৰবিন্দু।", "en": "The 6-year Assam Agitation culminated in the Assam Accord (15 Aug 1985). Modern Assam spans 35 districts, 8 National Parks, and is the gateway to India's Act East corridor."}], "india": [{"period": "২৫০০ – ১৭৫০ খ্ৰীঃপূঃ", "title": "সিন্ধু সভ্যতা ও বৈদিক যুগ", "as": "হৰপ্পা আৰু মহেঞ্জোদাৰো আছিল বিশ্বৰ প্ৰাচীনতম নগৰীয়া পৰিকল্পনাৰ উদাহৰণ। ইয়াৰ পাছত ঋগ্বেদ, উপনিষদ আৰু মহাকাব্য ৰামায়ণ-মহাভাৰতৰ ৰচনা হয়।", "en": "Indus Valley Civilization (Harappa, Mohenjo-daro) pioneered urban drainage and trade, followed by the Vedic Age, Upanishads, and epics."}, {"period": "৩২২ খ্ৰীঃপূঃ – ৫৫০ খ্ৰীঃ", "title": "মৌৰ্য ও গুপ্ত সোণালী যুগ", "as": "চন্দ্ৰগুপ্ত মৌৰ্য, চাণক্য (অৰ্থশাস্ত্ৰ) আৰু সম্ৰাট অশোকে (কলিংগ যুদ্ধ ও ধম্ম) অখণ্ড ভাৰত গঢ়ে। গুপ্ত যুগত আৰ্যভট্ট (শূন্য ও জ্যোতিৰ্বিজ্ঞান) আৰু কালিদাসৰ উদ্ভৱ হয়।", "en": "Mauryan Empire (Chandragupta, Chanakya, Ashoka) unified India; the Gupta Golden Age produced Aryabhata, Kalidasa, and Nalanda University."}, {"period": "১৮৫৭ – ১৯৫০", "title": "ভাৰতৰ স্বাধীনতা সংগ্ৰাম ও সংবিধান", "as": "১৮৫৭ চনৰ প্ৰথম স্বাধীনতা সংগ্ৰাম, ১৯২০ অসহযোগ, ১৯৩০ দাণ্ডী যাত্ৰা, ১৯৪২ ভাৰত ত্যাগ ও নেতাজীৰ আজাদ হিন্দ ফৌজৰ সংগ্ৰামৰ অন্তত ১৫ আগষ্ট ১৯৪৭ত স্বাধীনতা আৰু ২৬ জানুৱাৰী ১৯৫০ত ভাৰতীয় সংবিধান কাৰ্যকৰী হয়।", "en": "Following the 1857 uprising, Gandhian mass movements, and Netaji's INA, India won independence on 15 Aug 1947 and became a sovereign Republic on 26 Jan 1950."}], "world": [{"period": "৩৫০০ খ্ৰীঃপূঃ – ৫০০ খ্ৰীঃ", "title": "বিশ্বৰ প্ৰাচীন সভ্যতাসমূহ", "as": "মেছ'পটেমিয়া (সুমেৰীয় লিপি), মিছৰ (পিৰামিড), প্ৰাচীন গ্ৰীচ (গণতন্ত্ৰ ও দৰ্শন — ছক্ৰেটিছ, প্লেটো, এৰিষ্ট'টল) আৰু ৰোমান সাম্ৰাজ্যই বিশ্ব সভ্যতাৰ ভেটি গঢ়িছিল।", "en": "Mesopotamia (writing/law), Egypt (pyramids), Greece (democracy & philosophy), and Rome laid foundational systems of law, architecture, and science."}, {"period": "১৪শ – ১৯শ শতিকা", "title": "নৱজাগৰণ ও ঔদ্যোগিক বিপ্লৱ", "as": "ইউৰোপত নৱজাগৰণ (Renaissance), গুটেনবাৰ্গৰ ছপাশাল (১৪৪০), ফৰাচী বিপ্লৱ (১৭৮৯ — স্বাধীনতা, সমতা, ভ্ৰাতৃত্ব) আৰু ইংলেণ্ডৰ ঔদ্যোগিক বিপ্লৱে আধুনিক বিশ্ব নিৰ্মাণ কৰে।", "en": "The Renaissance, Gutenberg's printing press (1440), French Revolution (1789), and the Industrial Revolution reshaped global society and economics."}, {"period": "১৯১৪ – ১৯৯১", "title": "দুই বিশ্বযুদ্ধ, ৰাষ্ট্ৰসংঘ ও শীতল যুদ্ধ", "as": "প্ৰথম বিশ্বযুদ্ধ (১৯১৪–১৮) আৰু দ্বিতীয় বিশ্বযুদ্ধৰ (১৯৩৯–৪৫) বিভীষিকাৰ পাছত ২৪ অক্টোবৰ ১৯৪৫ত ৰাষ্ট্ৰসংঘ (UN) স্থাপিত হয়। ১৯৬৯ত এপ'লো-১১ চন্দ্ৰত অৱতৰণ কৰে আৰু ১৯৯১ত ছোভিয়েট ইউনিয়ন ভংগ হয়।", "en": "WWI (1914–18) and WWII (1939–45) led to the United Nations (1945) and decolonization; the Cold War sparked the Space Race (Apollo 11, 1969) until 1991."}, {"period": "১৯৯১ – ২০২৬", "title": "ইণ্টাৰনেট, মহাকাশ ও কৃত্ৰিম বুদ্ধিমত্তাৰ যুগ", "as": "ৱৰ্ল্ড ৱাইড ৱেব, স্মাৰ্টফোন বিপ্লৱ, ভাৰতৰ চন্দ্ৰযান-৩ দক্ষিণ মেৰু অৱতৰণ (২০২৩) ও আদিত্য-এল১, নবীকৰণযোগ্য শক্তি আৰু জেনেৰেটিভ AI-এ একবিংশ শতিকাৰ দিশ নিৰ্ধাৰণ কৰিছে।", "en": "The internet, smartphones, India's Chandrayaan-3 lunar south-pole landing (2023), green energy, and Generative AI define the modern digital era."}]};
+      const GEOGRAPHY_KB = {"assam": [{"title": "অসমৰ প্ৰশাসনিক পৰিচয় (২০২৬)", "as": "মাটিকালি: ৭৮,৪৩৮ বৰ্গ কি.মি. • ৩৫খন জিলা (৫টা মণ্ডল) • ৰাজধানী: দিছপুৰ • উচ্চতম শৃংগ: লাইকে শৃংগ (ডিমা হাছাও, ১,৯৫৯ মি.) • সীমা: ৭খন ভাৰতীয় ৰাজ্য ও ২খন বিদেশী ৰাষ্ট্ৰ (ভূটান ও বাংলাদেশ)।", "en": "Area: 78,438 sq km • 35 Districts across 5 Divisions • Capital: Dispur • Borders 7 Indian states + Bhutan & Bangladesh."}, {"title": "অসমৰ ৮খন ৰাষ্ট্ৰীয় উদ্যান ও ৩টা UNESCO ক্ষেত্ৰ", "as": "১) কাজিৰঙা (১৯৭৪, UNESCO ১৯৮৫) ২) মানাহ (১৯৯০, UNESCO ১৯৮৫) ৩) নামেৰী ৪) ডিব্ৰু-চৈখোৱা ৫) ওৰাং ৬) ৰাইমনা (২০২১) ৭) দিহিং পাটকাই (২০২১ — পূবৰ আমাজন) ৮) শিখনা জৌহৌলাও (২০২৪–২৫, কোকৰাঝাৰ-চিৰাং)। চৰাইদেউ মৈদাম ৩য় UNESCO ক্ষেত্ৰ (২০২৪)।", "en": "8 National Parks: Kaziranga, Manas, Nameri, Dibru-Saikhowa, Orang, Raimona, Dehing Patkai, and newest Sikhna Jwhwlao (2024–25). 4 Tiger Reserves & 3 UNESCO World Heritage Sites."}, {"title": "ব্ৰহ্মপুত্ৰ, বৰাক ও মাজুলী", "as": "ব্ৰহ্মপুত্ৰ (তিব্বতত চাংপো, অৰুণাচলত ছিয়াং) অসমৰ জীৱনৰেখা (অসমত ~৭২০ কি.মি.)। মাজুলী বিশ্বৰ বৃহত্তম নদী-দ্বীপ জিলা আৰু সত্ৰীয়া সংস্কৃতিৰ পীঠস্থান। বৰাক উপত্যকাই দক্ষিণ অসমক জীপাল কৰি ৰাখিছে।", "en": "The Brahmaputra (Yarlung Tsangpo -> Siang -> Brahmaputra) flows ~720 km through Assam, forming Majuli—the world's largest river island district."}, {"title": "চাহ, খনিজ তেল ও জৈৱ-বৈচিত্ৰ্য", "as": "অসম ভাৰতৰ ৫০%তকৈ অধিক চাহ উৎপাদনকাৰী ৰাজ্য। ডিগবৈ (১৯০১) এছিয়াৰ প্ৰাচীনতম তেল শোধনাগাৰ। মুগা, এৰী ও পাট ৰেচম (শুৱালকুছি — পূবৰ মানচেষ্টাৰ) অসমৰ গৌৰৱ।", "en": "Assam produces >50% of India's tea, hosts Asia's oldest oil refinery at Digboi (1901), and holds GI tags for golden Muga silk and Assam Orthodox tea."}], "india": [{"title": "ভাৰতৰ ভৌগোলিক বিস্তৃতি", "as": "মাটিকালি: ৩২,৮৭,২৬৩ বৰ্গ কি.মি. (বিশ্বৰ ৭ম বৃহত্তম) • ২৮খন ৰাজ্য ও ৮খন কেন্দ্ৰীয় শাসিত অঞ্চল • কৰ্কটক্ৰান্তি ৰেখা (২৩.৫° উ.) ৮খন ৰাজ্যৰ মাজেৰে গৈছে • মান সময় (IST): ৮২.৫° পূ. দ্ৰাঘিমাংশ (মিৰ্জাপুৰ)।", "en": "7th largest country (3.287M sq km), 28 States & 8 UTs. Tropic of Cancer crosses 8 states; IST follows 82.5°E longitude (+5:30 UTC)."}, {"title": "পৰ্বতমালা, নদ-নদী ও জলবায়ু", "as": "হিমালয় (কাঞ্চনজংঘা ৮,৫৮৬ মি.), গংগা-ব্ৰহ্মপুত্ৰ-সিন্ধু নদী তন্ত্ৰ, দাক্ষিণাত্য মালভূমি, পশ্চিমঘাট ও থৰ মৰুভূমি। মৌচুমী বায়ুৰ প্ৰভাৱত মেঘালয়ৰ মৌচিনৰাম বিশ্বৰ সৰ্বাধিক বৰষুণ হোৱা ঠাই।", "en": "Himalayas, Indo-Gangetic-Brahmaputra plains, Deccan Plateau, Western Ghats, and southwest monsoon define India's rich physiography."}], "world": [{"title": "৭খন মহাদেশ ও ৫খন মহাসাগৰ", "as": "মহাদেশ: এছিয়া (বৃহত্তম), আফ্ৰিকা, উত্তৰ আমেৰিকা, দক্ষিণ আমেৰিকা, এণ্টাৰ্কটিকা, ইউৰোপ, অষ্ট্ৰেলিয়া। মহাসাগৰ: প্ৰশান্ত (বৃহত্তম ও গভীৰতম — মাৰিয়ানা ট্ৰেঞ্চ), আটলাণ্টিক, ভাৰত, দক্ষিণ আৰু সুমেৰু মহাসাগৰ।", "en": "7 Continents (Asia largest) & 5 Oceans (Pacific largest/deepest at Mariana Trench, ~11,034 m)."}, {"title": "বিশ্বৰ ভৌগোলিক অভিলেখ ও জলসন্ধি", "as": "সৰ্বোচ্চ শৃংগ: মাউণ্ট এভাৰেষ্ট (৮,৮৪৮.৮৬ মি.) • দীৰ্ঘতম নদী: নীল নদ (~৬,৬৫০ কি.মি.) • বৃহত্তম বৰ্ষাৰণ্য: আমাজন • গুৰুত্বপূৰ্ণ জলসন্ধি: মালাক্কা, হৰমুজ (তেল বাণিজ্য), চুৱেজ খাল ও পানামা খাল।", "en": "Mt. Everest (8,848.86m), Nile (~6,650 km), Amazon Rainforest, and key global trade chokepoints: Straits of Malacca, Hormuz, Suez & Panama Canals."}]};
+      const POLITY_KB = [{"tag": "সংবিধান (Constitution)", "title": "ভাৰতীয় সংবিধানৰ মূল ভিত্তি (২৬ জানুৱাৰী ১৯৫০)", "as": "ড° বি. আৰ. আম্বেদকাৰ সংবিধানৰ খচৰা সমিতিৰ অধ্যক্ষ আছিল। প্ৰস্তাৱনাত ভাৰতক সাৰ্বভৌম, সমাজবাদী, ধৰ্মনিৰপেক্ষ, গণতান্ত্ৰিক গণৰাজ্য বুলি ঘোষণা কৰা হৈছে।", "en": "World's longest written constitution; Preamble declares India Sovereign, Socialist, Secular, Democratic Republic."}, {"tag": "মৌলিক অধিকাৰ (Art. 12–35)", "title": "৬টা মৌলিক অধিকাৰ (Part III)", "as": "১) সমতাৰ অধিকাৰ (১৪–১৮) ২) স্বাধীনতাৰ অধিকাৰ (১৯–২২) ৩) শোষণৰ বিৰুদ্ধে অধিকাৰ (২৩–২৪) ৪) ধৰ্মীয় স্বাধীনতা (২৫–২৮) ৫) সাংস্কৃতিক ও শৈক্ষিক অধিকাৰ (২৯–৩০) ৬) সাংবিধানিক প্ৰতিকাৰৰ অধিকাৰ (অনুচ্ছেদ ৩২)।", "en": "Six Fundamental Rights enforceable by Supreme Court (Art. 32) & High Courts (Art. 226), balanced with Directive Principles (Part IV) & Fundamental Duties (Art. 51A)."}, {"tag": "অসমৰ ৰাজনীতি (Assam Polity)", "title": "অসম বিধানসভা, সংসদ ও ষষ্ঠ অনুসূচী", "as": "অসম বিধানসভা: ১২৬খন আসন • লোকসভা: ১৪খন • ৰাজ্যসভা: ৭খন • গুৱাহাটী উচ্চ ন্যায়ালয় (১৯৪৮) • ষষ্ঠ অনুসূচীৰ ৩খন স্বায়ত্তশাসিত পৰিষদ: বড়োলেণ্ড (BTR), কাৰ্বি আংলং (KAAC) আৰু ডিমা হাছাও (DHAC)।", "en": "126 MLA seats, 14 Lok Sabha, 7 Rajya Sabha seats, Gauhati High Court (1948), and 3 Sixth Schedule Autonomous Councils (BTR, KAAC, DHAC)."}, {"tag": "বিশ্ব ৰাজনীতি (Geopolitics)", "title": "ৰাষ্ট্ৰসংঘ, BRICS+, G20, QUAD ও Act East Policy", "as": "ভাৰতৰ 'এক্ট ইষ্ট পলিচী' (Act East Policy)-ত অসম হৈছে দক্ষিণ-পূব এছিয়া (ASEAN) অভিমুখী প্ৰধান দুৱাৰমুখ। G20, BRICS+, QUAD আৰু SCO-ত ভাৰতে গ্ল'বেল ছাউথৰ নেতৃত্ব বহন কৰিছে।", "en": "Assam is India's strategic gateway to ASEAN under the Act East Policy, while India plays a pivotal role across UN, G20, BRICS+, and QUAD."}];
+      let WORLD_GK_QUIZ = [{"cat": "অসমীয়া সাহিত্য", "q": "প্ৰথম অসমীয়া জ্ঞানপীঠ বঁটা বিজয়ী সাহিত্যিকগৰাকী কোন?", "opts": ["মামণি ৰয়ছম গোস্বামী", "বীৰেন্দ্ৰ কুমাৰ ভট্টাচাৰ্য", "নীলমণি ফুকন", "লক্ষ্মীনাথ বেজবৰুৱা"], "ans": 1, "exp": "১৯৭৯ চনত 'মৃত্যুঞ্জয়' উপন্যাসৰ বাবে বীৰেন্দ্ৰ কুমাৰ ভট্টাচাৰ্যই প্ৰথম অসমীয়া জ্ঞানপীঠ বঁটা লাভ কৰে।"}, {"cat": "অসমীয়া সাহিত্য", "q": "অসমীয়া ভাষাই কেতিয়া ভাৰত চৰকাৰৰ পৰা 'ধ্ৰুপদী ভাষা' (Classical Language)ৰ মৰ্যাদা লাভ কৰে?", "opts": ["অক্টোবৰ ২০২৪", "আগষ্ট ২০২২", "জানুৱাৰী ২০২৫", "এপ্ৰিল ২০২১"], "ans": 0, "exp": "৩ অক্টোবৰ ২০২৪ত কেন্দ্ৰীয় কেবিনেটে অসমীয়া ভাষাক ধ্ৰুপদী ভাষাৰ স্বীকৃতি প্ৰদান কৰে।"}, {"cat": "অসমীয়া সাহিত্য", "q": "২০২৫ চনৰ অসমীয়া সাহিত্য অকাডেমি বঁটা কোনে লাভ কৰিছে?", "opts": ["সমীৰ তাঁতী", "দেৱব্ৰত দাস", "মনোজ কুমাৰ গোস্বামী", "ড° প্ৰণৱজ্যোতি ডেকা"], "ans": 1, "exp": "দেৱব্ৰত দাসে 'কঢ়ি খেলাৰ সাধু' উপন্যাসৰ বাবে ২০২৫ চনৰ সাহিত্য অকাডেমি বঁটা লাভ কৰে (২০২৪ত সমীৰ তাঁতী)।"}, {"cat": "অসম বুৰঞ্জী", "q": "চৰাইদেউৰ মৈদামসমূহক কেতিয়া ইউনেস্ক' (UNESCO) বিশ্ব ঐতিহ্য ক্ষেত্ৰ ঘোষণা কৰা হয়?", "opts": ["২০২২", "২০২৩", "জুলাই ২০২৪", "২০২৫"], "ans": 2, "exp": "জুলাই ২০২৪ত নতুন দিল্লীত অনুষ্ঠিত ৪৬তম UNESCO সন্মিলনত চৰাইদেউ মৈদামক ভাৰতৰ ৪৩তম বিশ্ব ঐতিহ্য ক্ষেত্ৰ ঘোষণা কৰা হয়।"}, {"cat": "অসম বুৰঞ্জী", "q": "শৰাইঘাটৰ ঐতিহাসিক যুদ্ধ কোন চনত সংঘটিত হৈছিল?", "opts": ["১৬৬২", "১৬৭১", "১৬৮২", "১৮২৬"], "ans": 1, "exp": "১৬৭১ খ্ৰীষ্টাব্দত বীৰ লাচিত বৰফুকনৰ নেতৃত্বত আহোম সেনাই মোগল সেনাক শৰাইঘাটত পৰাস্ত কৰিছিল।"}, {"cat": "অসম বুৰঞ্জী", "q": "অসমীয়া 'ভাস্কৰাব্দ' চন কোন ৰজাৰ ৰাজ্যাভিষেকৰ পৰা গণনা কৰা হয়?", "opts": ["চাওলুং চুকাফা", "নৰনাৰায়ণ", "কুমাৰ ভাস্কৰবৰ্মন", "ৰুদ্ৰসিংহ"], "ans": 2, "exp": "৫৯৩–৫৯৪ খ্ৰীষ্টাব্দত কামৰূপৰ ৰজা কুমাৰ ভাস্কৰবৰ্মনৰ সিংহাৰোহণৰ পৰা ভাস্কৰাব্দ আৰম্ভ হয়।"}, {"cat": "অসম ভূগোল", "q": "২০২৬ চনত অসমত মুঠ কেইখন ৰাষ্ট্ৰীয় উদ্যান আছে?", "opts": ["৫খন", "৭খন", "৮খন", "৯খন"], "ans": 2, "exp": "শিখনা জৌহৌলাও (Sikhna Jwhwlao) অন্তৰ্ভুক্ত হোৱাৰ পাছত অসমত মুঠ ৮খন ৰাষ্ট্ৰীয় উদ্যান আছে।"}, {"cat": "অসম ভূগোল", "q": "অসমৰ কোনখন ৰাষ্ট্ৰীয় উদ্যানক 'পূবৰ আমাজন' (Amazon of the East) বুলি জনা যায়?", "opts": ["কাজিৰঙা", "মানাহ", "দিহিং পাটকাই", "ৰাইমনা"], "ans": 2, "exp": "ডিব্ৰুগড় ও তিনিচুকীয়াত অৱস্থিত দিহিং পাটকাই অসমৰ সৰ্ববৃহৎ নিম্নভূমি বৰ্ষাৰণ্য।"}, {"cat": "অসম ৰাজনীতি", "q": "অসম বিধানসভাত মুঠ আসনৰ সংখ্যা কিমান?", "opts": ["১১৪", "১২৬", "১৪০", "১০৮"], "ans": 1, "exp": "অসম বিধানসভাত ১২৬খন আসন, লোকসভাত ১৪খন আৰু ৰাজ্যসভাত ৭খন আসন আছে।"}, {"cat": "সংবিধান", "q": "ভাৰতীয় সংবিধানৰ কোনটো অনুচ্ছেদক ড° আম্বেদকাৰে 'সংবিধানৰ হৃদয় ও আত্মা' আখ্যা দিছিল?", "opts": ["অনুচ্ছেদ ১৪", "অনুচ্ছেদ ১৯", "অনুচ্ছেদ ২১", "অনুচ্ছেদ ৩২"], "ans": 3, "exp": "অনুচ্ছেদ ৩২ (সাংবিধানিক প্ৰতিকাৰৰ অধিকাৰ)ৰ জৰিয়তে নাগৰিকে মৌলিক অধিকাৰ ৰক্ষাৰ বাবে পোনে পোনে উচ্চতম ন্যায়ালয়লৈ যাব পাৰে।"}, {"cat": "বিশ্ব ইতিহাস", "q": "ৰাষ্ট্ৰসংঘ (United Nations) কেতিয়া প্ৰতিষ্ঠা কৰা হৈছিল?", "opts": ["২৪ অক্টোবৰ ১৯৪৫", "১৫ আগষ্ট ১৯৪৭", "১ জানুৱাৰী ১৯৫০", "৯ নৱেম্বৰ ১৯৮৯"], "ans": 0, "exp": "দ্বিতীয় বিশ্বযুদ্ধৰ পাছত বিশ্ব শান্তি ৰক্ষাৰ বাবে ২৪ অক্টোবৰ ১৯৪৫ত ৰাষ্ট্ৰসংঘ স্থাপিত হয়।"}, {"cat": "বিশ্ব ভূগোল", "q": "বিশ্বৰ সৰ্বোচ্চ জল বাণিজ্যিক তেল পথ হিচাপে জনাজাত 'হৰমুজ জলসন্ধি' (Strait of Hormuz) ক'ত অৱস্থিত?", "opts": ["দক্ষিণ চীন সাগৰ", "পাৰস্য উপসাগৰ ও ওমান উপসাগৰ", "লোহিত সাগৰ", "ভূমধ্য সাগৰ"], "ans": 1, "exp": "বিশ্বৰ প্ৰায় ২০% খাৰুৱা তেল হৰমুজ জলসন্ধিৰ মাজেৰে পৰিবহণ হয়।"}, {"cat": "বিত্ত ও অৰ্থনীতি", "q": "ভাৰতত মুদ্ৰা নীতি (Monetary Policy ও Repo Rate) কোনে নিৰ্ধাৰণ কৰে?", "opts": ["SEBI", "RBI (ভাৰতীয় ৰিজাৰ্ভ বেংক)", "NITI Aayog", "NABARD"], "ans": 1, "exp": "RBI-ৰ মুদ্ৰা নীতি সমিতিয়ে (MPC) ভাৰতৰ ৰেপ' ৰেট আৰু মুদ্ৰাস্ফীতি নিয়ন্ত্ৰণ কৰে।"}, {"cat": "অসমীয়া সাহিত্য", "q": "প্ৰথম অসমীয়া ছপা অভিধান 'হেমকোষ' কোনে প্ৰণয়ন কৰিছিল?", "opts": ["মাইলছ ব্ৰনছন", "হেমচন্দ্ৰ বৰুৱা", "লক্ষ্মীনাথ বেজবৰুৱা", "চন্দ্ৰধৰ বৰুৱা"], "ans": 1, "exp": "ভাষাৰ ওজা হেমচন্দ্ৰ বৰুৱাই ৰচনা কৰা 'হেমকোষ' ১৯০০ চনত প্ৰকাশ পায়।"}, {"cat": "অসম ভূগোল", "q": "এছিয়া মহাদেশৰ প্ৰাচীনতম তেল শোধনাগাৰ ক'ত অৱস্থিত?", "opts": ["নুনমাটি", "বঙাইগাঁও", "ডিগবৈ", "নুমলীগড়"], "ans": 2, "exp": "১৯০১ চনত স্থাপিত তিনিচুকীয়া জিলাৰ ডিগবৈ তেল শোধনাগাৰ এছিয়াৰ আটাইতকৈ পুৰণি।"}];
+
+      const LIVE_NEWS_FEEDS = {
+        assam_as: {
+          label: "অসম বাতৰি (অসমীয়া)", lang: "as",
+          urls: [
+            "https://news.google.com/rss/search?q=%E0%A6%85%E0%A6%B8%E0%A6%AE+OR+%E0%A6%97%E0%A7%81%E0%A7%B1%E0%A6%BE%E0%A6%B9%E0%A6%BE%E0%A6%9F%E0%A7%80&hl=as&gl=IN&ceid=IN:as",
+            "https://news.google.com/rss/search?q=Assam+Guwahati+breaking+news&hl=en-IN&gl=IN&ceid=IN:en"
+          ]
+        },
+        assam_en: {
+          label: "Assam Breaking (EN)", lang: "en",
+          urls: [
+            "https://news.google.com/rss/search?q=Assam+OR+Guwahati+OR+Northeast+India&hl=en-IN&gl=IN&ceid=IN:en",
+            "https://nenow.in/feed"
+          ]
+        },
+        politics: {
+          label: "ৰাজনীতি (Political)", lang: "en",
+          urls: [
+            "https://news.google.com/rss/search?q=Assam+politics+OR+India+politics+Parliament&hl=en-IN&gl=IN&ceid=IN:en",
+            "https://news.google.com/rss/headlines/section/topic/NATION?hl=en-IN&gl=IN&ceid=IN:en"
+          ]
+        },
+        finance: {
+          label: "বিত্ত ও বজাৰ (Finance)", lang: "en",
+          urls: [
+            "https://news.google.com/rss/headlines/section/topic/BUSINESS?hl=en-IN&gl=IN&ceid=IN:en",
+            "https://news.google.com/rss/search?q=Nifty+Sensex+RBI+India+economy+market&hl=en-IN&gl=IN&ceid=IN:en"
+          ]
+        },
+        world: {
+          label: "বিশ্ব বাতৰি (World)", lang: "en",
+          urls: [
+            "https://news.google.com/rss/headlines/section/topic/WORLD?hl=en-IN&gl=IN&ceid=IN:en",
+            "https://feeds.bbci.co.uk/news/world/rss.xml"
+          ]
+        },
+        affairs: {
+          label: "সাম্প্ৰতিক (Current Affairs)", lang: "en",
+          urls: [
+            "https://news.google.com/rss/search?q=India+current+affairs+UPSC+APSC+science+ISRO&hl=en-IN&gl=IN&ceid=IN:en",
+            "https://news.google.com/rss/headlines/section/topic/SCIENCE?hl=en-IN&gl=IN&ceid=IN:en"
+          ]
+        }
+      };
+
+      let worldSubTab = "news";       // "news" | "xahitya" | "history" | "geo" | "polity" | "gkquiz"
+      let newsCategory = "assam_as";
+      let newsCache = {};           // cat -> { ts, items: [...] }
+      let newsLoading = false;
+      let newsError = "";
+      let newsAiSummary = null;       // { idx, loading, text, error }
+      let histSub = "assam";
+      let geoSub = "assam";
+      let worldSearchQ = "";
+      let gkIdx = 0;
+      let gkPicked = -1;
+      let gkScore = 0;
+      let gkAiBusy = false;
+
+      function timeAgoLabel(pubStr) {
+        const ms = Date.parse(pubStr || "");
+        if (!ms || Number.isNaN(ms)) return "Live";
+        const mins = Math.max(1, Math.floor((Date.now() - ms) / 60000));
+        if (mins < 60) return `${mins}m ago`;
+        const hrs = Math.floor(mins / 60);
+        if (hrs < 24) return `${hrs}h ago`;
+        return `${Math.floor(hrs / 24)}d ago`;
+      }
+
+      function parseRssXmlItems(xmlText, defaultLang) {
+        const items = [];
+        try {
+          const doc = new DOMParser().parseFromString(xmlText, "text/xml");
+          const nodes = Array.from(doc.querySelectorAll("item, entry")).slice(0, 22);
+          for (const nd of nodes) {
+            let title = (nd.querySelector("title")?.textContent || "").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+            if (!title) continue;
+            let source = (nd.querySelector("source")?.textContent || "").trim();
+            if (!source && title.includes(" - ")) {
+              const pts = title.split(" - ");
+              source = pts.pop().trim();
+              title = pts.join(" - ").trim();
+            }
+            const linkEl = nd.querySelector("link");
+            const link = (linkEl?.textContent || linkEl?.getAttribute("href") || "").trim();
+            const pub = (nd.querySelector("pubDate, updated, published")?.textContent || "").trim();
+            const desc = (nd.querySelector("description, summary")?.textContent || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 220);
+            const isAsText = /[\u0980-\u09FF]/.test(title);
+            if (isAsText) title = fixAssameseScript(title);
+            items.push({ title, source: source || "Live Feed", link, pub, ago: timeAgoLabel(pub), desc, lang: isAsText ? "as" : defaultLang });
+          }
+        } catch {}
+        return items;
+      }
+
+      async function fetchLiveNewsCategory(cat, force = false) {
+        const cfg = LIVE_NEWS_FEEDS[cat] || LIVE_NEWS_FEEDS.assam_as;
+        const cached = newsCache[cat];
+        if (!force && cached && (Date.now() - cached.ts) < 600000 && cached.items.length) return cached.items;
+        newsLoading = true; newsError = "";
+        const hostEl = document.getElementById("newsFeedBox");
+        if (hostEl) hostEl.innerHTML = `<div class="card no-anim"><div class="skel" style="width:45%"></div><div class="skel" style="width:94%;height:46px;"></div><div class="skel" style="width:88%;height:46px;"></div></div>`;
+
+        for (const rssUrl of cfg.urls) {
+          try {
+            // Native CapacitorHttp fetches RSS XML directly with zero CORS!
+            const xml = await fetchText(rssUrl, 12000);
+            const parsed = parseRssXmlItems(xml, cfg.lang);
+            if (parsed.length) {
+              newsCache[cat] = { ts: Date.now(), items: parsed };
+              newsLoading = false;
+              return parsed;
+            }
+          } catch {}
+          // Browser/CORS fallback via rss2json public gateway
+          try {
+            const j = await fetchJSON(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}`, {}, 10000);
+            const arr = Array.isArray(j?.items) ? j.items : [];
+            if (arr.length) {
+              const parsed = arr.slice(0, 20).map((it) => {
+                let t = String(it.title || "").trim();
+                const isAsT = /[\u0980-\u09FF]/.test(t);
+                if (isAsT) t = fixAssameseScript(t);
+                return {
+                  title: t, source: String(it.author || j.feed?.title || "Live News").slice(0, 34),
+                  link: it.link || "", pub: it.pubDate || "", ago: timeAgoLabel(it.pubDate),
+                  desc: String(it.description || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 220),
+                  lang: isAsT ? "as" : cfg.lang
+                };
+              });
+              newsCache[cat] = { ts: Date.now(), items: parsed };
+              newsLoading = false;
+              return parsed;
+            }
+          } catch {}
+        }
+        newsLoading = false;
+        newsError = "Could not load live RSS headlines — check internet & tap Refresh";
+        return [];
+      }
 
       function attachCardSwipe(el, onNext, onPrev) {
         if (!el) return;
@@ -4581,6 +4782,26 @@ Return ONLY valid JSON with these exact keys:
 
           <div class="card">
             <div class="row-center">
+              <span class="badge ai" style="display:inline-flex;align-items:center;gap:4px;"><i class="live-dot"></i><span>বিশ্ব ও অসম বাতৰি • জ্ঞান ভঁৰাল</span></span>
+              <button class="pill" id="homeWorldOpenBtn" style="height:26px;font-size:0.7rem;padding:0 10px;">Open →</button>
+            </div>
+            <div style="font-size:0.8rem;color:var(--text-2);margin-top:6px;line-height:1.42;">
+              Live Assam &amp; World Breaking News, Financial Markets, Political Affairs, <strong>অসমীয়া সাহিত্য</strong>, History, Geography &amp; GK Quiz.
+            </div>
+            <div class="world-quick-pills">
+              <button class="wq-pill" data-wjump="news:assam_as">🔴 অসম বাতৰি</button>
+              <button class="wq-pill" data-wjump="news:finance">📈 Finance</button>
+              <button class="wq-pill" data-wjump="news:world">🌍 World</button>
+              <button class="wq-pill" data-wjump="xahitya:">📚 অসমীয়া সাহিত্য</button>
+              <button class="wq-pill" data-wjump="history:">🏛 ইতিহাস</button>
+              <button class="wq-pill" data-wjump="geo:">🌏 ভূগোল</button>
+              <button class="wq-pill" data-wjump="polity:">⚖ ৰাজনীতি</button>
+              <button class="wq-pill" data-wjump="gkquiz:">⚡ GK Quiz</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="row-center">
               <span class="badge">Daily 5-Min Fluency Mission</span>
               <span class="xp-pill">Lv.${getFluencyRank(userXP).lvl} • ${getFluencyRank(userXP).nextPct}/100 XP</span>
             </div>
@@ -4681,6 +4902,18 @@ Return ONLY valid JSON with these exact keys:
         if (bInst) bInst.onclick = () => installOtaUpdate();
         const hpCard = document.getElementById("homePanjikaCard");
         if (hpCard) hpCard.onclick = () => { haptic(8); setTab("calendar"); };
+        const hwBtn = document.getElementById("homeWorldOpenBtn");
+        if (hwBtn) hwBtn.onclick = () => { haptic(8); learnPillar = "world"; setTab("ai"); };
+        mainView.querySelectorAll("[data-wjump]").forEach((b) => {
+          b.onclick = () => {
+            haptic(7);
+            const [sub, cat] = b.dataset.wjump.split(":");
+            worldSubTab = sub || "news";
+            if (cat) newsCategory = cat;
+            learnPillar = "world";
+            setTab("ai");
+          };
+        });
         document.getElementById("wotdTapArea").onclick = () => lookupWord(wotd.en);
         document.getElementById("wotdPrev").onclick = () => { haptic(6); wotdOffset--; renderLookupTab(); };
         document.getElementById("wotdNext").onclick = () => { haptic(6); wotdOffset++; renderLookupTab(); };
@@ -5243,9 +5476,10 @@ Listen to the audio and return strictly valid JSON:
       function renderAITab() {
         mainView.innerHTML = `
           <div class="card" style="padding:10px;">
-            <div class="seg two" style="margin-top:0;">
-              <button class="seg-b ${learnPillar === "academy" ? "active" : ""}" data-lp="academy">✦ Fluency Academy</button>
-              <button class="seg-b ${learnPillar === "chat" ? "active" : ""}" data-lp="chat">AI Chat & Tools</button>
+            <div class="seg" style="margin-top:0;">
+              <button class="seg-b ${learnPillar === "academy" ? "active" : ""}" data-lp="academy">✦ Academy</button>
+              <button class="seg-b ${learnPillar === "world" ? "active" : ""}" data-lp="world">🌍 News &amp; GK</button>
+              <button class="seg-b ${learnPillar === "chat" ? "active" : ""}" data-lp="chat">AI Chat</button>
             </div>
           </div>
           <div id="learnHost"></div>
@@ -5889,6 +6123,366 @@ Return strictly valid JSON:
               renderAITab();
             };
           });
+          return;
+        }
+
+        // =====================================================================
+        // PILLAR 3: LIVE BREAKING NEWS, AXOMIYA XAHITYA, HISTORY, GEOGRAPHY, POLITY & GK
+        // =====================================================================
+        if (learnPillar === "world") {
+          host.innerHTML = `
+            <div class="card" style="padding:12px;">
+              <div class="folder-strip">
+                ${[
+                  ["news", "🔴 বাতৰি (Live)"],
+                  ["xahitya", "📚 অসমীয়া সাহিত্য"],
+                  ["history", "🏛 ইতিহাস"],
+                  ["geo", "🌏 ভূগোল"],
+                  ["polity", "⚖ ৰাজনীতি"],
+                  ["gkquiz", "⚡ GK Quiz"]
+                ].map(([id, lbl]) => `<button class="folder-chip ${worldSubTab === id ? "active" : ""}" data-wtab="${id}">${lbl}</button>`).join("")}
+              </div>
+            </div>
+            <div id="worldBody"></div>
+          `;
+          host.querySelectorAll("[data-wtab]").forEach((b) => {
+            b.onclick = () => { haptic(6); worldSubTab = b.dataset.wtab; newsAiSummary = null; renderAITab(); };
+          });
+          const wBody = document.getElementById("worldBody");
+
+          // --- SUB-TAB 1: LIVE BREAKING NEWS (ASSAM, POLITICAL, FINANCE, WORLD, CURRENT AFFAIRS) ---
+          if (worldSubTab === "news") {
+            const catKeys = Object.keys(LIVE_NEWS_FEEDS);
+            wBody.innerHTML = `
+              <div class="card ai-glow" style="padding:13px;">
+                <div class="row-center">
+                  <span class="badge ai" style="display:inline-flex;align-items:center;"><i class="live-dot"></i><span>LIVE BREAKING NEWS</span></span>
+                  <button class="pill" id="newsRefreshBtn" style="height:28px;font-size:0.71rem;padding:0 10px;">${SVG_ICONS.refresh}<span>Refresh</span></button>
+                </div>
+                <div class="folder-strip" style="margin-top:9px;">
+                  ${catKeys.map((ck) => `<button class="folder-chip ${newsCategory === ck ? "active" : ""}" data-ncat="${ck}">${esc(LIVE_NEWS_FEEDS[ck].label)}</button>`).join("")}
+                </div>
+              </div>
+              <div id="newsAiBox"></div>
+              <div id="newsFeedBox"></div>
+            `;
+
+            const renderNewsCards = (items) => {
+              const fb = document.getElementById("newsFeedBox");
+              if (!fb) return;
+              if (!items || !items.length) {
+                fb.innerHTML = `<div class="card empty">${esc(newsError || "No headlines available right now. Tap Refresh.")}</div>`;
+                return;
+              }
+              fb.innerHTML = items.map((it, idx) => `
+                <article class="news-card lazy-item">
+                  <div class="news-title" ${it.lang === "as" ? 'lang="as"' : ""} data-nopen="${idx}">${esc(it.title)}</div>
+                  <div class="news-meta">
+                    <span style="color:var(--accent);">${esc(it.source)}</span>
+                    <span>${esc(it.ago)}</span>
+                  </div>
+                  <div class="news-actions">
+                    <button class="pill" data-nspk="${idx}" style="height:28px;font-size:0.71rem;padding:0 9px;">${SVG_ICONS.speaker}<span>Listen</span></button>
+                    <button class="pill" data-nai="${idx}" style="height:28px;font-size:0.71rem;padding:0 9px;">✦ AI অসমীয়া Brief</button>
+                    <button class="pill" data-nread="${idx}" style="height:28px;font-size:0.71rem;padding:0 9px;">📖 Reader</button>
+                    ${it.link ? `<button class="pill" data-nopen="${idx}" style="height:28px;font-size:0.71rem;padding:0 9px;">Read ↗</button>` : ""}
+                  </div>
+                </article>
+              `).join("");
+
+              fb.querySelectorAll("[data-nopen]").forEach((el) => {
+                el.onclick = () => {
+                  const it = items[Number(el.dataset.nopen)];
+                  if (it && it.link) window.open(it.link, "_blank", "noopener");
+                };
+              });
+              fb.querySelectorAll("[data-nspk]").forEach((b) => {
+                b.onclick = (ev) => {
+                  const it = items[Number(b.dataset.nspk)];
+                  if (it) playPronunciation("", it.title, it.lang, ev.currentTarget);
+                };
+              });
+              fb.querySelectorAll("[data-nread]").forEach((b) => {
+                b.onclick = () => {
+                  const it = items[Number(b.dataset.nread)];
+                  if (!it) return;
+                  const full = `${it.title}\n\n${it.desc || ""}`.trim();
+                  customReaderText = full;
+                  localStorage.setItem("abhidhan_reader_txt", full);
+                  savedArticles.unshift({ id: Date.now(), title: it.title.slice(0, 42), text: full, savedAt: Date.now() });
+                  savedArticles = savedArticles.slice(0, 100);
+                  saveSavedArticles();
+                  learnPillar = "academy"; learnTrack = "reader";
+                  toast("Saved headline to Tap-to-Define Reader");
+                  renderAITab();
+                };
+              });
+              fb.querySelectorAll("[data-nai]").forEach((b) => {
+                b.onclick = async () => {
+                  const it = items[Number(b.dataset.nai)];
+                  if (!it) return;
+                  if (!getGeminiKey()) { toast("Add free Gemini API key in System for AI News Brief"); setTab("settings"); return; }
+                  const box = document.getElementById("newsAiBox");
+                  box.innerHTML = `<div class="card ai-glow no-anim"><div class="skel" style="width:55%"></div><div class="skel" style="width:94%;height:54px;"></div></div>`;
+                  box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+                  try {
+                    const prompt = `Explain this news headline clearly for an Assamese reader & competitive exam learner:
+Headline: "${it.title}"
+Source: ${it.source}
+Details: ${it.desc || "N/A"}
+
+Provide:
+1) Pure Assamese Summary (2-3 sentences, ALWAYS use authentic Assamese ৰ and ৱ, zero Bengali).
+2) Why It Matters (English + Assamese key takeaway / financial or political impact).
+3) 3 Key Vocabulary Words (EN -> অসমীয়া).`;
+                    const reply = await callGemini(prompt, false);
+                    box.innerHTML = `
+                      <div class="card ai-glow">
+                        <div class="row-center">
+                          <span class="badge ai">✦ AI বাতৰি বিশ্লেষণ</span>
+                          <div class="icon-row">
+                            <button class="c-btn sm" id="naSpkBtn" title="Listen Assamese">${SVG_ICONS.voiceAs}</button>
+                            <button class="c-btn sm" id="naCloseBtn" title="Close">${SVG_ICONS.clear}</button>
+                          </div>
+                        </div>
+                        <div class="md-body" lang="as" style="margin-top:8px;">${renderMD(reply)}</div>
+                      </div>`;
+                    document.getElementById("naCloseBtn").onclick = () => { box.innerHTML = ""; };
+                    document.getElementById("naSpkBtn").onclick = (ev) => {
+                      const asLines = reply.split("\n").filter((ln) => /[\u0980-\u09FF]/.test(ln)).slice(0, 3).join(" ");
+                      playPronunciation("", asLines || it.title, "as", ev.currentTarget);
+                    };
+                  } catch (e) {
+                    box.innerHTML = `<div class="card empty">AI Brief error: ${esc(e.message)}</div>`;
+                  }
+                };
+              });
+            };
+
+            wBody.querySelectorAll("[data-ncat]").forEach((b) => {
+              b.onclick = () => { haptic(5); newsCategory = b.dataset.ncat; renderAITab(); };
+            });
+            document.getElementById("newsRefreshBtn").onclick = async () => {
+              haptic(8);
+              const items = await fetchLiveNewsCategory(newsCategory, true);
+              renderNewsCards(items);
+              if (items.length) toast(`Updated ${items.length} live headlines`);
+            };
+
+            const existing = newsCache[newsCategory];
+            if (existing && (Date.now() - existing.ts) < 600000) renderNewsCards(existing.items);
+            else fetchLiveNewsCategory(newsCategory, false).then(renderNewsCards);
+            return;
+          }
+
+          // --- SUB-TAB 2: AXOMIYA XAHITYA (অসমীয়া সাহিত্য) ---
+          if (worldSubTab === "xahitya") {
+            wBody.innerHTML = `
+              <div class="card ai-glow">
+                <span class="badge ai">📚 অসমীয়া সাহিত্যৰ যুগবিভাজন ও ঐতিহ্য</span>
+                <p style="font-size:0.81rem;color:var(--text-2);margin-top:5px;">চৰ্যাপদৰ পৰা ধ্ৰুপদী ভাষা (Classical Language ২০২৪) ও ২০২৫ চনৰ সাহিত্য অকাডেমি পৰ্যন্ত সম্পূৰ্ণ অসমীয়া সাহিত্য ভঁৰাল।</p>
+                <input id="xahSearchInp" class="field" placeholder="Search writer, book, era (e.g. শংকৰদেৱ, বেজবৰুৱা, জ্ঞানপীঠ)..." value="${esc(worldSearchQ)}" />
+              </div>
+              <div id="xahListHost"></div>
+            `;
+
+            const renderXahitya = () => {
+              const xh = document.getElementById("xahListHost");
+              if (!xh) return;
+              const qf = worldSearchQ.trim().toLowerCase();
+              const eras = qf ? AXOMIYA_XAHITYA_ERAS.filter((e) => (e.era + " " + e.en + " " + e.key + " " + e.detail).toLowerCase().includes(qf)) : AXOMIYA_XAHITYA_ERAS;
+              const writers = qf ? AXOMIYA_WRITERS.filter((w) => (w.name + " " + w.title + " " + w.works + " " + w.note).toLowerCase().includes(qf)) : AXOMIYA_WRITERS;
+
+              xh.innerHTML = `
+                ${eras.length ? `
+                  <div class="card">
+                    <div class="sec-lbl" style="margin-top:0;">সাহিত্যৰ ৫টা প্ৰধান যুগ (Eras)</div>
+                    <div class="box-list">
+                      ${eras.map((e, i) => `
+                        <div class="box-item">
+                          <div class="row-between">
+                            <span class="kb-era-tag">${esc(e.era)}</span>
+                            <button class="c-btn sm" data-espk="${i}" title="Listen">${SVG_ICONS.voiceAs}</button>
+                          </div>
+                          <div style="font-size:0.78rem;font-weight:700;color:var(--text-2);">${esc(e.en)}</div>
+                          <div style="font-size:0.84rem;font-weight:700;margin-top:4px;" lang="as">${esc(e.key)}</div>
+                          <div style="font-size:0.82rem;color:var(--text-2);margin-top:4px;line-height:1.5;" lang="as">${esc(e.detail)}</div>
+                        </div>
+                      `).join("")}
+                    </div>
+                  </div>` : ""}
+
+                ${writers.length ? `
+                  <div class="card">
+                    <div class="sec-lbl" style="margin-top:0;">অসমীয়া সাহিত্যৰ বৰেণ্য পুৰোধাসকল (${writers.length})</div>
+                    <div class="box-list">
+                      ${writers.map((w, i) => `
+                        <div class="box-item">
+                          <div class="row-between">
+                            <div>
+                              <div style="font-weight:800;font-size:0.96rem;color:var(--accent);" lang="as">${esc(w.name)}</div>
+                              <div style="font-size:0.76rem;font-weight:700;color:var(--ok);margin-top:1px;" lang="as">${esc(w.title)}</div>
+                            </div>
+                            <button class="c-btn sm" data-wspk="${i}" title="Listen">${SVG_ICONS.voiceAs}</button>
+                          </div>
+                          <div style="font-size:0.83rem;margin-top:5px;line-height:1.48;" lang="as"><strong>প্ৰধান সৃষ্টি:</strong> ${esc(w.works)}</div>
+                          <div style="font-size:0.8rem;color:var(--text-2);margin-top:3px;line-height:1.45;" lang="as">${esc(w.note)}</div>
+                        </div>
+                      `).join("")}
+                    </div>
+                  </div>` : `<div class="card empty">No matching Assamese literature entries found.</div>`}
+              `;
+              xh.querySelectorAll("[data-espk]").forEach((b) => {
+                b.onclick = (ev) => { const e = eras[Number(b.dataset.espk)]; playPronunciation("", `${e.era}। ${e.detail}`, "as", ev.currentTarget); };
+              });
+              xh.querySelectorAll("[data-wspk]").forEach((b) => {
+                b.onclick = (ev) => { const w = writers[Number(b.dataset.wspk)]; playPronunciation("", `${w.name}, ${w.title}। ${w.note}`, "as", ev.currentTarget); };
+              });
+            };
+            renderXahitya();
+            document.getElementById("xahSearchInp").oninput = (ev) => { worldSearchQ = ev.target.value; renderXahitya(); };
+            return;
+          }
+
+          // --- SUB-TAB 3: WORLD, INDIA & ASSAM HISTORY ---
+          if (worldSubTab === "history") {
+            const list = HISTORY_KB[histSub] || HISTORY_KB.assam;
+            wBody.innerHTML = `
+              <div class="card">
+                <span class="badge ai">🏛 বুৰঞ্জী ও বিশ্ব ইতিহাস (History)</span>
+                <div class="seg" style="margin-top:9px;">
+                  <button class="seg-b ${histSub === "assam" ? "active" : ""}" data-hs="assam">অসম বুৰঞ্জী</button>
+                  <button class="seg-b ${histSub === "india" ? "active" : ""}" data-hs="india">ভাৰত ইতিহাস</button>
+                  <button class="seg-b ${histSub === "world" ? "active" : ""}" data-hs="world">বিশ্ব ইতিহাস</button>
+                </div>
+              </div>
+              ${list.map((h, i) => `
+                <article class="card lazy-item">
+                  <div class="row-between">
+                    <span class="kb-era-tag">${esc(h.period)}</span>
+                    <button class="c-btn sm" data-hspk="${i}" title="Listen Assamese">${SVG_ICONS.voiceAs}</button>
+                  </div>
+                  <div class="word-h" lang="as" style="font-size:1.12rem;">${esc(h.title)}</div>
+                  <div style="font-size:0.88rem;line-height:1.65;margin-top:7px;" lang="as">${esc(h.as)}</div>
+                  <div class="box-item" style="margin-top:8px;font-size:0.81rem;color:var(--text-2);">${esc(h.en)}</div>
+                </article>
+              `).join("")}
+            `;
+            wBody.querySelectorAll("[data-hs]").forEach((b) => { b.onclick = () => { haptic(5); histSub = b.dataset.hs; renderAITab(); }; });
+            wBody.querySelectorAll("[data-hspk]").forEach((b) => {
+              b.onclick = (ev) => { const h = list[Number(b.dataset.hspk)]; playPronunciation("", `${h.title}। ${h.as}`, "as", ev.currentTarget); };
+            });
+            return;
+          }
+
+          // --- SUB-TAB 4: ASSAM, INDIA & WORLD GEOGRAPHY ---
+          if (worldSubTab === "geo") {
+            const list = GEOGRAPHY_KB[geoSub] || GEOGRAPHY_KB.assam;
+            wBody.innerHTML = `
+              <div class="card">
+                <span class="badge ai">🌏 ভূগোল ও জৈৱ-বৈচিত্ৰ্য (Geography)</span>
+                <div class="seg" style="margin-top:9px;">
+                  <button class="seg-b ${geoSub === "assam" ? "active" : ""}" data-gs="assam">অসম ভূগোল</button>
+                  <button class="seg-b ${geoSub === "india" ? "active" : ""}" data-gs="india">ভাৰত ভূগোল</button>
+                  <button class="seg-b ${geoSub === "world" ? "active" : ""}" data-gs="world">বিশ্ব ভূগোল</button>
+                </div>
+              </div>
+              ${list.map((g, i) => `
+                <article class="card lazy-item">
+                  <div class="row-between">
+                    <div class="word-h" lang="as" style="font-size:1.12rem;">${esc(g.title)}</div>
+                    <button class="c-btn sm" data-gspk="${i}" title="Listen Assamese">${SVG_ICONS.voiceAs}</button>
+                  </div>
+                  <div style="font-size:0.88rem;line-height:1.65;margin-top:7px;" lang="as">${esc(g.as)}</div>
+                  <div class="box-item" style="margin-top:8px;font-size:0.81rem;color:var(--text-2);">${esc(g.en)}</div>
+                </article>
+              `).join("")}
+            `;
+            wBody.querySelectorAll("[data-gs]").forEach((b) => { b.onclick = () => { haptic(5); geoSub = b.dataset.gs; renderAITab(); }; });
+            wBody.querySelectorAll("[data-gspk]").forEach((b) => {
+              b.onclick = (ev) => { const g = list[Number(b.dataset.gspk)]; playPronunciation("", `${g.title}। ${g.as}`, "as", ev.currentTarget); };
+            });
+            return;
+          }
+
+          // --- SUB-TAB 5: POLITICAL SCIENCE, INDIAN CONSTITUTION & GEOPOLITICS ---
+          if (worldSubTab === "polity") {
+            wBody.innerHTML = `
+              <div class="card ai-glow">
+                <span class="badge ai">⚖ সংবিধান, অসম ৰাজনীতি ও বিশ্ব কূটনীতি</span>
+                <p style="font-size:0.81rem;color:var(--text-2);margin-top:5px;">Indian Polity, Assam Assembly &amp; Sixth Schedule Autonomous Councils, and Global Geopolitics.</p>
+              </div>
+              ${POLITY_KB.map((p, i) => `
+                <article class="card lazy-item">
+                  <div class="row-between">
+                    <span class="kb-era-tag">${esc(p.tag)}</span>
+                    <button class="c-btn sm" data-pspk="${i}" title="Listen Assamese">${SVG_ICONS.voiceAs}</button>
+                  </div>
+                  <div class="word-h" lang="as" style="font-size:1.1rem;">${esc(p.title)}</div>
+                  <div style="font-size:0.88rem;line-height:1.65;margin-top:7px;" lang="as">${esc(p.as)}</div>
+                  <div class="box-item" style="margin-top:8px;font-size:0.81rem;color:var(--text-2);">${esc(p.en)}</div>
+                </article>
+              `).join("")}
+            `;
+            wBody.querySelectorAll("[data-pspk]").forEach((b) => {
+              b.onclick = (ev) => { const p = POLITY_KB[Number(b.dataset.pspk)]; playPronunciation("", `${p.title}। ${p.as}`, "as", ev.currentTarget); };
+            });
+            return;
+          }
+
+          // --- SUB-TAB 6: INTERACTIVE ASSAM, CURRENT AFFAIRS & WORLD GK QUIZ ---
+          const qObj = WORLD_GK_QUIZ[((gkIdx % WORLD_GK_QUIZ.length) + WORLD_GK_QUIZ.length) % WORLD_GK_QUIZ.length];
+          wBody.innerHTML = `
+            <div class="card ai-glow">
+              <div class="row-center">
+                <span class="badge ai">⚡ ${esc(qObj.cat)} (${((gkIdx % WORLD_GK_QUIZ.length) + WORLD_GK_QUIZ.length) % WORLD_GK_QUIZ.length + 1}/${WORLD_GK_QUIZ.length})</span>
+                <span class="badge ok">Score: ${gkScore}</span>
+              </div>
+              <div class="word-h" lang="as" style="font-size:1.12rem;margin-top:11px;line-height:1.5;">${esc(qObj.q)}</div>
+              <div style="margin-top:10px;">
+                ${qObj.opts.map((op, oi) => {
+                  let cls = "gk-opt";
+                  if (gkPicked >= 0) {
+                    if (oi === qObj.ans) cls += " ok";
+                    else if (oi === gkPicked) cls += " bad";
+                  }
+                  return `<button class="${cls}" data-gkopt="${oi}" lang="as">${String.fromCharCode(65 + oi)}. ${esc(op)}</button>`;
+                }).join("")}
+              </div>
+              ${gkPicked >= 0 ? `<div class="note-box" lang="as"><strong>${gkPicked === qObj.ans ? "✓ শুদ্ধ উত্তৰ! (+15 XP)" : "✕ ভুল উত্তৰ:"}</strong> ${esc(qObj.exp)}</div>` : ""}
+              <div style="display:flex;gap:8px;margin-top:12px;">
+                <button class="btn-grad" id="gkNextBtn" style="margin-top:0;">Next Question →</button>
+                <button class="btn-soft" id="gkGenAiBtn" style="margin-top:0;width:auto;white-space:nowrap;">${gkAiBusy ? "Generating..." : "✦ AI Fresh Qs"}</button>
+              </div>
+            </div>
+          `;
+          wBody.querySelectorAll("[data-gkopt]").forEach((b) => {
+            b.onclick = () => {
+              if (gkPicked >= 0) return;
+              gkPicked = Number(b.dataset.gkopt);
+              if (gkPicked === qObj.ans) { gkScore++; haptic(12); awardXP(15, "drills"); }
+              else haptic(28);
+              renderAITab();
+            };
+          });
+          document.getElementById("gkNextBtn").onclick = () => { gkIdx++; gkPicked = -1; renderAITab(); };
+          document.getElementById("gkGenAiBtn").onclick = async () => {
+            if (gkAiBusy) return;
+            if (!getGeminiKey()) { toast("Add free Gemini API key in System for fresh AI GK questions"); setTab("settings"); return; }
+            gkAiBusy = true; renderAITab();
+            try {
+              const p = `Generate 5 fresh, factual multiple-choice quiz questions in pure Assamese (ALWAYS use authentic ৰ and ৱ, zero Bengali) covering Assam Current Affairs, Axomiya Xahitya, Indian Polity, Financial Economy & World History/Geography.
+Return strictly valid JSON array:
+[{"cat":"Category in Assamese","q":"Question in Assamese","opts":["A","B","C","D"],"ans":0,"exp":"Short explanation in Assamese"}]`;
+              const arr = await callGemini(p, true);
+              if (Array.isArray(arr) && arr.length) {
+                WORLD_GK_QUIZ = [...arr.filter((x) => x.q && Array.isArray(x.opts) && x.opts.length === 4), ...WORLD_GK_QUIZ];
+                gkIdx = 0; gkPicked = -1;
+                toast(`Added ${arr.length} fresh AI GK questions!`);
+              }
+            } catch (e) { toast("AI GK error: " + e.message); }
+            finally { gkAiBusy = false; renderAITab(); }
+          };
           return;
         }
 
@@ -7679,6 +8273,9 @@ Return strictly valid JSON:
           try {
             vsStatus.textContent = "Opening microphone...";
             vsSub.textContent = "Allow microphone permission if prompted";
+            if (window.AbhidhanNative && typeof window.AbhidhanNative.requestMicPermission === "function") {
+              try { window.AbhidhanNative.requestMicPermission(); } catch {}
+            }
             const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
             aiStream = stream;
             const chunks = [];
@@ -7782,6 +8379,31 @@ Return strictly valid JSON:
         const file = e.target.files && e.target.files[0];
         if (!file || !coachTargetCtx) return;
         await evaluateCoachAudioBlob(file, coachTargetCtx.targetText, coachTargetCtx.langCode);
+      };
+      window.__onAbhidhanNativeSpeech = (transcript, errMsg) => {
+        if (transcript && String(transcript).trim()) {
+          const clean = String(transcript).trim();
+          const cb = voiceCallback;
+          closeVoiceSheetClean();
+          if (cb) cb(clean);
+        } else if (errMsg) {
+          vsStatus.textContent = "Google Voice: " + errMsg;
+          vsSub.textContent = "Tap the mic orb or Phone Recorder to try again";
+        }
+      };
+      document.getElementById("vsGoogleSpBtn").onclick = () => {
+        haptic(8);
+        stopActiveVoiceCapture(false);
+        const tag = voiceLangMode === "as" ? "as-IN" : voiceLangMode === "hi" ? "hi-IN" : "en-IN";
+        if (window.AbhidhanNative && typeof window.AbhidhanNative.startNativeSpeech === "function") {
+          vsStatus.textContent = "Listening via Google Voice...";
+          vsSub.textContent = `Language: ${tag} (Zero API quota used)`;
+          const ok = window.AbhidhanNative.startNativeSpeech(tag);
+          if (!ok) { toast("Google Voice unavailable on device — using Phone Recorder"); document.getElementById("vsNativeRecBtn").click(); }
+        } else {
+          toast("Install v5.3.0 APK for native Google Voice, or use Phone Recorder / Keyboard Mic");
+          document.getElementById("vsNativeRecBtn").click();
+        }
       };
       document.getElementById("vsKbDictBtn").onclick = () => {
         const el = voiceTargetInputEl || searchInput;

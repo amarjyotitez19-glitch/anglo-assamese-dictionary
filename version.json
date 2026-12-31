@@ -1,12 +1,12 @@
 {
-  "version": "5.2.1",
+  "version": "5.3.0",
   "minApkVersion": "2.6.0",
   "releasedAt": "2026-12-31",
   "file": "app.html",
   "changelog": [
-    "Removed redundant top-right header buttons (পঞ্জিকা and Auto theme pill) for a cleaner Liquid Glass header — Panjika stays in the 5-Pill Strip & Home Card, and Theme stays in System",
-    "Implemented full Universal 3-Tier Trilingual Voice Input Sheet (Auto EN/অসমীয়া/हिन्दी): Live animated waveform mic (MIME-probed MediaRecorder -> Gemini Audio), Web Speech API with real error recovery, and guaranteed Android Native Phone Recorder capture + Keyboard Mic fallback",
-    "Added working Voice Input across Lookup Search, Translator, Live Converse (Speaker A & B), and upgraded AI Pronunciation Coach with Android recorder fallback",
-    "UI & Bug Fixes: replaced Android's 'July 17' calendar emoji with a crisp vector SVG icon, fixed Home Panjika sunrise/sunset line-wrapping, synced Back button with Voice Sheet & Assamese Keyboard state, and kept v5.0.1/v4.8.0 pronunciation 100% locked untouched"
+    "Assamese, English & Hindi pronunciation engine kept 100% locked & byte-for-byte identical to v5.0.1 / v4.8.0",
+    "New Live Breaking News & World Knowledge Hub (Learn AI -> News & GK + Home quick-launch card): Real-time Assam Breaking News (Assamese & English), Political News, Financial & Stock Markets, World Breaking News & Current Affairs with 1-tap AI Assamese Brief, Audio Readout & Tap-to-Define Reader save",
+    "Built-in Offline Knowledge Compendium: Complete Axomiya Xahitya (5 literary eras, 14 iconic writers, Jnanpith & Sahitya Akademi winners up to 2025), Assam/India/World History, Assam/India/World Geography (35 districts, all 8 National Parks incl. Sikhna Jwhwlao, 3 UNESCO sites), Indian Polity & Sixth Schedule, plus interactive GK Quiz + AI Question Generator",
+    "Upgraded Voice Input Sheet with native APK live-mic permission bridge (AbhidhanNative.requestMicPermission) + 1-tap Native Android Google Voice Recognition (AbhidhanNative.startNativeSpeech) when paired with the new v5.3.0 APK"
   ]
 }
