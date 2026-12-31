@@ -1,9 +1,10 @@
 {
-  "version": "5.6.0",
+  "version": "5.6.1",
   "minApkVersion": "2.6.0",
   "releasedAt": "2026-12-31",
   "file": "app.html",
   "changelog": [
+    "Fixed APK home-screen launcher icon: replaced the mistaken Devanagari/Hindi curve in ic_abhidhan_fg.xml with the exact NotoSansBengali authentic Assamese 'অ' (U+0985) + '✦' vector on the 1st-version Cobalt Blue-Violet gradient",
     "Preserved the 1st-version Cobalt Blue-Violet themes & অ + ✦ icons and kept v5.0.1 / v4.8.0 Assamese, English & Hindi pronunciation 100% locked untouched",
     "Expanded Built-In Offline Core Lexicon from 1,091 to 1,528 trilingual words + added a dedicated 100% offline A-Z Dictionary Explorer (Vault -> 1,528 Core) and 7-Day Learning Activity Heatmap",
     "New Academy Track: Interactive Trilingual Verb Conjugator & Tense Matrix (20 essential verbs across English, Assamese মই/তুমি/আপুনি & Hindi मैं/तुम/आप with per-tense audio + unlimited AI Verb Conjugator)",

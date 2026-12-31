@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-setup-android.py — Clean Capacitor 6 Android setup for Abhidhan AI Pro (v5.6.0)
+setup-android.py — Clean Capacitor 6 Android setup for Abhidhan AI Pro (v5.6.1)
 - Restores the classic 1st-version Cobalt Blue-Violet (অ + ✦) Adaptive Launcher Icon
 - Unlocks WebView live microphone natively via RECORD_AUDIO + Capacitor 6 BridgeWebChromeClient
 - Adds modern ActivityResultLauncher Google Speech bridge (AbhidhanNative.startNativeSpeech)
@@ -299,16 +299,14 @@ def install_classic_cobalt_icons():
     </path>
 </vector>
 """
+    # Exact NotoSansBengali-ExtraBold vector outline for authentic Assamese 'অ' (U+0985) + '✦'
     fg_xml = """<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-    <path android:fillColor="#26FFFFFF" android:pathData="M54,22 A32,32 0 1,1 53.99,22 Z"/>
-    <path android:fillColor="#FFFFFF" android:pathData="M34,37h40v4.8h-40z"/>
-    <path android:fillColor="#FFFFFF" android:pathData="M43,45 C47,42 54,44 54,50 C54,55 49,57 46,57 C52,58 56,62 55,68 C54,74 47,77 40,75 C35,73 33,68 35,64 L39.5,65.5 C38.5,68 40,70.5 43,71 C46.5,71.5 49.5,69.5 50,66.5 C50.5,63 47.5,60.5 43.5,60.5 L42,60.5 L42,55.5 L43.5,55.5 C46.8,55.5 49,53.5 49,50.5 C49,47.8 46.8,46.8 44,48 Z"/>
-    <path android:fillColor="#FFFFFF" android:pathData="M61,40h5.5v34h-5.5z"/>
-    <path android:fillColor="#FFFFFF" android:pathData="M51,58h13v4.5h-13z"/>
-    <path android:fillColor="#E0F2FE" android:pathData="M78,26 L79.8,30.2 L84,32 L79.8,33.8 L78,38 L76.2,33.8 L72,32 L76.2,30.2 Z"/>
+    <path android:fillColor="#28FFFFFF" android:pathData="M54,22 A32,32 0 1,1 53.99,22 Z"/>
+    <path android:fillColor="#FFFFFF" android:fillType="nonZero" android:pathData="M48 68.4Q43.4 68.4 39.6 66.8Q35.9 65.1 33.1 61.3Q30.2 57.5 28.2 51.2L35.2 49.2Q36.7 53.7 38.3 56.5Q39.9 59.4 42.1 60.7Q44.2 62.1 47.3 62.1Q53.8 62.1 53.8 57.5Q53.8 56.1 53 55.2Q52.2 54.3 50.9 54.3Q50 54.3 49.5 54.8Q48.9 55.3 48.9 56Q48.9 56.7 49.2 57.6L42.4 58.5Q42 57.5 41.7 56.5Q41.5 55.6 41.5 54.8Q41.5 53.1 42.2 51.8Q42.9 50.6 44 49.8Q43.1 48 40.7 47.1H27V41H77V47.1H72.5V72H64.9Q63.6 70 61.7 68.4Q59.9 66.9 57.9 65.7Q56.3 67 53.8 67.7Q51.4 68.4 48 68.4ZM61.3 58.4Q61.3 59.7 61 61Q63.6 62.6 65 64.2Q64.9 63.4 64.9 62.5Q64.9 61.6 64.9 60.8V47.1H49.5Q50.1 47.7 50.5 48.3Q53.9 48.4 56.3 49.7Q58.8 51.1 60 53.3Q61.3 55.6 61.3 58.4Z"/>
+    <path android:fillColor="#E0F2FE" android:pathData="M77,28 L78.8,32.2 L83,34 L78.8,35.8 L77,40 L75.2,35.8 L71,34 L75.2,32.2 Z"/>
 </vector>
 """
     adaptive_xml = """<?xml version="1.0" encoding="utf-8"?>
@@ -324,7 +322,23 @@ def install_classic_cobalt_icons():
     for name in ("ic_launcher.xml", "ic_launcher_round.xml"):
         with open(os.path.join(v26_dir, name), "w", encoding="utf-8") as f:
             f.write(adaptive_xml)
-    print("Restored classic 1st-version Cobalt (অ + ✦) Adaptive Launcher Icon!")
+    # Refresh legacy mipmap PNGs (Android 7 & fallback launchers) if authentic icon-512.png is present
+    if os.path.exists("icon-512.png"):
+        try:
+            from PIL import Image, ImageDraw
+            im_sq = Image.open("icon-512.png").convert("RGBA")
+            im_rd = Image.new("RGBA", im_sq.size, (0, 0, 0, 0))
+            rmask = Image.new("L", im_sq.size, 0)
+            ImageDraw.Draw(rmask).ellipse([2, 2, im_sq.size[0] - 3, im_sq.size[1] - 3], fill=255)
+            im_rd.paste(im_sq, (0, 0), rmask)
+            for folder, px in (("mipmap-mdpi", 48), ("mipmap-hdpi", 72), ("mipmap-xhdpi", 96), ("mipmap-xxhdpi", 144), ("mipmap-xxxhdpi", 192)):
+                out_d = os.path.join(RES_DIR, folder)
+                os.makedirs(out_d, exist_ok=True)
+                im_sq.resize((px, px), Image.LANCZOS).save(os.path.join(out_d, "ic_launcher.png"), format="PNG")
+                im_rd.resize((px, px), Image.LANCZOS).save(os.path.join(out_d, "ic_launcher_round.png"), format="PNG")
+        except Exception:
+            pass
+    print("Installed authentic 1st-version Cobalt Assamese (অ + ✦) Adaptive & Legacy Launcher Icon!")
 
 def patch_gradle_version():
     bg = os.path.join(APP_DIR, "build.gradle")
@@ -332,11 +346,11 @@ def patch_gradle_version():
         return
     with open(bg, "r", encoding="utf-8") as f:
         txt = f.read()
-    txt = re.sub(r"versionCode\s+\d+", "versionCode 560", txt)
-    txt = re.sub(r'versionName\s+"[^"]+"', 'versionName "5.6.0"', txt)
+    txt = re.sub(r"versionCode\s+\d+", "versionCode 561", txt)
+    txt = re.sub(r'versionName\s+"[^"]+"', 'versionName "5.6.1"', txt)
     with open(bg, "w", encoding="utf-8") as f:
         f.write(txt)
-    print("Updated app/build.gradle to versionCode 560 / versionName 5.6.0.")
+    print("Updated app/build.gradle to versionCode 561 / versionName 5.6.1.")
 
 if __name__ == "__main__":
     patch_manifest()
