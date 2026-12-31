@@ -994,6 +994,58 @@
       border-radius: 26px;
       box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.35), 0 6px 16px -6px rgba(255, 79, 109, 0.42);
     }
+
+    /* === v5.2.0 ASSAMESE CALENDAR & PANJIKA (CORAL-STUDIO LIQUID GLASS) === */
+    .cal-hero-mini { cursor: pointer; position: relative; overflow: hidden; }
+    .cal-hero-mini:active { transform: scale(0.985); }
+    .cal-dow-row { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; margin: 10px 0 6px; }
+    .cal-dow { font-size: 0.67rem; font-weight: 800; color: var(--text-2); padding: 4px 0; border-radius: 8px; }
+    .cal-dow.sun { color: var(--err); }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+    .cal-cell {
+      position: relative; min-height: 54px; border-radius: 14px;
+      border: 1px solid var(--border); background: var(--subtle);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 4px 2px 6px; cursor: pointer;
+      transition: transform 0.13s var(--spring-bounce), background 0.14s, border-color 0.14s;
+    }
+    .cal-cell:active { transform: scale(0.91); }
+    .cal-cell.blank { visibility: hidden; pointer-events: none; }
+    .cal-cell.sun .cal-en { color: var(--err); }
+    .cal-cell.sat24 { background: rgba(14, 165, 233, 0.08); }
+    .cal-cell.hol-g { background: rgba(225, 29, 72, 0.11); border-color: rgba(225, 29, 72, 0.30); }
+    .cal-cell.hol-g .cal-en { color: var(--accent); }
+    .cal-cell.today { border: 1.8px solid var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+    .cal-cell.selected {
+      background: var(--ai-grad) !important; border-color: transparent !important;
+      box-shadow: 0 8px 20px -8px rgba(255, 79, 109, 0.65);
+    }
+    .cal-cell.selected .cal-en, .cal-cell.selected .cal-as, .cal-cell.selected .cal-moon { color: #fff !important; }
+    .cal-en { font-size: 0.92rem; font-weight: 800; line-height: 1.1; color: var(--text); }
+    .cal-as { font-size: 0.68rem; font-weight: 700; color: var(--text-2); margin-top: 2px; line-height: 1.1; }
+    .cal-moon { position: absolute; top: 2px; right: 3px; font-size: 0.56rem; line-height: 1; opacity: 0.92; }
+    .cal-dots { position: absolute; bottom: 3px; left: 50%; transform: translateX(-50%); display: flex; gap: 2.5px; }
+    .cal-dots i { display: block; width: 4.5px; height: 4.5px; border-radius: 50%; }
+    .cal-dots i.dg { background: #f43f5e; }
+    .cal-dots i.db { background: #0ea5e9; }
+    .cal-dots i.dr { background: #f59e0b; }
+    .cal-dots i.dn { background: #a855f7; }
+    .cal-cell.selected .cal-dots i { background: #fff; }
+    .panjika-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+    .pj-tile { background: var(--subtle); border: 1px solid var(--border); border-radius: 15px; padding: 9px 11px; }
+    .pj-tile span { display: block; font-size: 0.66rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-2); }
+    .pj-tile strong { display: block; font-size: 0.88rem; font-weight: 700; color: var(--text); margin-top: 2px; line-height: 1.38; }
+    .pj-tile small { display: block; font-size: 0.71rem; color: var(--accent); font-weight: 600; margin-top: 1px; }
+    .cal-legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; font-size: 0.7rem; color: var(--text-2); font-weight: 700; justify-content: center; }
+    .cal-legend span { display: inline-flex; align-items: center; gap: 4px; }
+    .cal-legend i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; }
+    .hol-badge-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+    .h-tag { font-size: 0.66rem; font-weight: 800; padding: 2px 7px; border-radius: 999px; }
+    .h-tag.g { background: rgba(244, 63, 94, 0.16); color: #f43f5e; }
+    .h-tag.b { background: rgba(14, 165, 233, 0.16); color: #0284c7; }
+    .h-tag.r { background: rgba(245, 158, 11, 0.16); color: #d97706; }
+    .h-tag.h { background: rgba(168, 85, 247, 0.16); color: #9333ea; }
+    .h-tag.f { background: rgba(22, 163, 74, 0.15); color: var(--ok); }
   </style>
 </head>
 <body>
@@ -1008,11 +1060,12 @@
           <div class="app-emblem" id="appEmblem"><span>অ</span><i>✦</i></div>
           <div class="brand">
             <h1>অভিধান AI Pro</h1>
-            <small id="verBadge">v5.0.1 • Coral Studio Glass</small>
+            <small id="verBadge">v5.2.0 • Assamese Panjika Pro</small>
           </div>
         </div>
         <div class="hdr-actions">
           <button class="pill" id="otaPill" style="display:none;"></button>
+          <button class="pill" id="calHeaderBtn" title="Assamese Calendar & Panjika">📅 পঞ্জিকা</button>
           <button class="pill" id="themeBtn"></button>
         </div>
       </div>
@@ -1029,7 +1082,7 @@
           <button class="s5-pill" id="micBtn" title="Voice Lookup"><span class="s5-ic" id="micIc"></span><span>Voice</span></button>
           <button class="s5-pill" id="phoneticToggle" title="Phonetic Assamese (morom -> মৰম)"><span class="s5-ic">A→অ</span><span>Phonetic</span></button>
           <button class="s5-pill" id="kbToggle" title="Assamese Virtual Keyboard"><span class="s5-ic">অ</span><span>Keys</span></button>
-          <button class="s5-pill" id="quickReaderPill" title="Tap-to-Define Reader"><span class="s5-ic" id="rdIc"></span><span>Reader</span></button>
+          <button class="s5-pill" id="quickCalPill" title="Assamese Calendar & Panjika"><span class="s5-ic">📅</span><span>পঞ্জিকা</span></button>
         </div>
         <div class="phonetic-strip" id="phoneticStrip"></div>
         <div class="suggest-box" id="suggestBox"></div>
@@ -1106,7 +1159,7 @@
     (function () {
       localStorage.removeItem("abhidhan_ota_boot_guard");
 
-      const APP_VERSION = "5.0.1";
+      const APP_VERSION = "5.2.0";
       const BOOT_INFO = window.__ABHIDHAN_BOOT__ || { apkVersion: APP_VERSION, defaultRepo: "__GITHUB_REPO__", source: "bundled", activeVersion: APP_VERSION };
       const EFFECTIVE_VERSION = BOOT_INFO.activeVersion || APP_VERSION;
 
@@ -1247,6 +1300,272 @@
       let idiomsSubTab = "as";
       let idiomsFilter = "";
       let trDraftText = "";
+
+      // =========================================================================
+      // v5.2.0 OFFICIAL ASSAMESE CALENDAR & ASTRONOMICAL PANJIKA ENGINE
+      // Bhaskarabda 1432-1435 • Saka Era • Lahiri Ayanamsa (Guwahati, Assam)
+      // =========================================================================
+      const AS_MONTH_NAMES = ["ব'হাগ","জেঠ","আহাৰ","শাওণ","ভাদ","আহিন","কাতি","আঘোণ","পুহ","মাঘ","ফাগুন","চ'ত"];
+      const AS_MONTH_EN = ["Bohag","Jeth","Ahar","Saon","Bhada","Ahin","Kati","Aghon","Puh","Magh","Phagun","Chot"];
+      const AS_SEASONS = ["বসন্ত ঋতু","গ্ৰীষ্ম ঋতু","বৰ্ষা ঋতু","বৰ্ষা ঋতু","শৰৎ ঋতু","শৰৎ ঋতু","হেমন্ত ঋতু","হেমন্ত ঋতু","শীত ঋতু","শীত ঋতু","বসন্ত ঋতু","বসন্ত ঋতু"];
+      const AS_WEEKDAYS = ["দেওবাৰ","সোমবাৰ","মঙলবাৰ","বুধবাৰ","বৃহস্পতিবাৰ","শুকুৰবাৰ","শনিবাৰ"];
+      const AS_WEEKDAYS_SHORT = ["দেও","সোম","মঙল","বুধ","বৃহ","শুক্ৰ","শনি"];
+      const EN_MONTH_NAMES = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+      const SAKA_MONTHS = ["চৈত্ৰ","বৈশাখ","জ্যৈষ্ঠ","আষাঢ়","শ্ৰাৱণ","ভাদ্ৰ","আশ্বিন","কাৰ্তিক","অগ্ৰহায়ণ","পৌষ","মাঘ","ফাল্গুন"];
+      const AS_TITHIS = [
+        "প্ৰতিপদ","দ্বিতীয়া","তৃতীয়া","চতুৰ্থী","পঞ্চমী","ষষ্ঠী","সপ্তমী","অষ্টমী","নৱমী","দশমী","একাদশী","দ্বাদশী","ত্ৰয়োদশী","চতুৰ্দশী","পূৰ্ণিমা",
+        "প্ৰতিপদ","দ্বিতীয়া","তৃতীয়া","চতুৰ্থী","পঞ্চমী","ষষ্ঠী","সপ্তমী","অষ্টমী","নৱমী","দশমী","একাদশী","দ্বাদশী","ত্ৰয়োদশী","চতুৰ্দশী","অমাৱস্যা"
+      ];
+      const AS_NAKSHATRAS = [
+        "অশ্বিনী","ভৰণী","কৃত্তিকা","ৰোহিণী","মৃগশিৰা","আৰ্দ্ৰা","পুনৰ্বসু","পুষ্যা","অশ্লেষা",
+        "মঘা","পূৰ্বফল্গুনী","উত্তৰফল্গুনী","হস্তা","চিত্ৰা","স্বাতী","বিশাখা","অনুৰাধা","জ্যেষ্ঠা",
+        "মূলা","পূৰ্বাষাঢ়া","উত্তৰাষাঢ়া","শ্ৰৱণা","ধনিষ্ঠা","শতভিষা","পূৰ্বভাদ্ৰপদ","উত্তৰভাদ্ৰপদ","ৰেৱতী"
+      ];
+      const AS_YOGAS = [
+        "বিষ্কুম্ভ","প্ৰীতি","আয়ুষ্মান","সৌভাগ্য","শোভন","অতিগণ্ড","সুকৰ্মা","ধৃতি","শূল",
+        "গণ্ড","বৃদ্ধি","ধ্ৰুৱ","ব্যাঘাত","হৰ্ষণ","বজ্ৰ","সিদ্ধি","ব্যতীপাত","বৰীয়ান",
+        "পৰিঘ","শিৱ","সিদ্ধ","সাধ্য","শুভ","শুক্ল","ব্ৰহ্ম","ইন্দ্ৰ","বৈধৃতি"
+      ];
+      const AS_KARANAS_REPEAT = ["বৱ","বালৱ","কৌলৱ","তৈতিল","গৰ","বণিজ","বিষ্টি (ভদ্ৰা)"];
+      const AS_RASHIS = ["মেষ","বৃষ","মিথুন","কৰ্কট","সিংহ","কন্যা","তুলা","বৃশ্চিক","ধনু","মকৰ","কুম্ভ","মীন"];
+      const AS_MONTH_STARTS = [["2025-04-15", 0, 1432], ["2025-05-16", 1, 1432], ["2025-06-16", 2, 1432], ["2025-07-18", 3, 1432], ["2025-08-18", 4, 1432], ["2025-09-18", 5, 1432], ["2025-10-18", 6, 1432], ["2025-11-17", 7, 1432], ["2025-12-17", 8, 1432], ["2026-01-15", 9, 1432], ["2026-02-14", 10, 1432], ["2026-03-16", 11, 1432], ["2026-04-15", 0, 1433], ["2026-05-16", 1, 1433], ["2026-06-16", 2, 1433], ["2026-07-18", 3, 1433], ["2026-08-19", 4, 1433], ["2026-09-19", 5, 1433], ["2026-10-19", 6, 1433], ["2026-11-18", 7, 1433], ["2026-12-17", 8, 1433], ["2027-01-16", 9, 1433], ["2027-02-14", 10, 1433], ["2027-03-16", 11, 1433], ["2027-04-15", 0, 1434], ["2027-05-16", 1, 1434], ["2027-06-16", 2, 1434], ["2027-07-18", 3, 1434], ["2027-08-19", 4, 1434], ["2027-09-19", 5, 1434], ["2027-10-19", 6, 1434], ["2027-11-18", 7, 1434], ["2027-12-17", 8, 1434], ["2028-01-16", 9, 1434], ["2028-02-14", 10, 1434], ["2028-03-15", 11, 1434], ["2028-04-14", 0, 1435]];
+      const ASSAM_HOLIDAYS = [["2026-01-01", "New Year's Day", "ইংৰাজী নৱবৰ্ষ", "R"], ["2026-01-14", "Magh Bihu & Tusu Puja", "মাঘ বিহু ও টুচু পূজা", "GBF"], ["2026-01-15", "Magh Bihu & Tusu Puja", "মাঘ বিহু (পহিলা মাঘ)", "GF"], ["2026-01-17", "Silpi Divas", "শিল্পী দিৱস", "R"], ["2026-01-23", "Netaji's Birthday / Saraswati Puja", "নেতাজীৰ জন্মদিন / সৰস্বতী পূজা", "GF"], ["2026-01-26", "Republic Day", "গণৰাজ্য দিৱস", "GB"], ["2026-01-27", "Gwthar Bathou San", "গৌথাৰ বাথৌ চান", "G"], ["2026-01-31", "Me-Dam-Me-Phi", "মে-ডাম-মে-ফি", "GF"], ["2026-02-01", "Bir Chilaray Divas", "বীৰ চিলাৰায় দিৱস", "G"], ["2026-02-04", "Shab-E-Barat", "চব-ই-বৰাত", "R"], ["2026-02-15", "Mahashivaratri", "মহাশিৱৰাত্ৰি", "RF"], ["2026-02-17", "Karbi-Dehal-Kachir Dom", "কাৰ্বি-দেহাল-কাচিৰ ডম", "R"], ["2026-02-18", "Ali-Aye-Ligang", "আলি-আয়ে-লৃগাং", "RF"], ["2026-03-03", "Dol Jatra (Holi)", "দৌল যাত্ৰা / ফাকুৱা", "GBF"], ["2026-03-21", "Id-ul-Fitr", "ঈদ-উল-ফিতৰ", "GBF"], ["2026-03-31", "Mahabir Jayanti", "মহাবীৰ জয়ন্তী", "R"], ["2026-04-01", "Annual Closing of Bank Accounts", "বেংকৰ বাৰ্ষিক হিচাপ বন্ধ", "B"], ["2026-04-03", "Good Friday", "গুড ফ্ৰাইডে", "GB"], ["2026-04-14", "Bohag Bihu (Goru Bihu)", "ব'হাগ বিহু (গৰু বিহু)", "GBF"], ["2026-04-15", "Bohag Bihu (Manuh Bihu • 1st Bohag 1433)", "ব'হাগ বিহু (পহিলা ব'হাগ ১৪৩৩)", "GBF"], ["2026-04-16", "Bohag Bihu (Gosai Bihu)", "ব'হাগ বিহু (গোঁসাই বিহু)", "GBF"], ["2026-04-18", "Tithi of Damodar Deva", "শ্ৰীশ্ৰীদামোদৰদেৱৰ তিথি", "G"], ["2026-04-21", "Sati Sadhani Divas", "সতী সাধনী দিৱস", "G"], ["2026-04-22", "Tithi of Gopal Dev", "শ্ৰীশ্ৰীগোপালদেৱৰ তিথি", "R"], ["2026-05-01", "May Day & Buddha Purnima", "মে' দিৱস ও বুদ্ধ পূৰ্ণিমা", "GBF"], ["2026-05-27", "Id-ul-Zuha", "ঈদ-উল-জোহা", "GBF"], ["2026-06-01", "Janmotsav of Sri Sri Madhabdeva", "শ্ৰীশ্ৰীমাধৱদেৱৰ জন্মোৎসৱ", "GF"], ["2026-06-20", "Bishnu Prasad Rabha Divas", "ৰাভা দিৱস", "R"], ["2026-06-22", "Ambubachi Prabritti (Kamakhya)", "অম্বুবাচী প্ৰবৃত্তি (কামাখ্যা)", "F"], ["2026-06-26", "Ambubachi Nibritti", "অম্বুবাচী নিবৃত্তি", "F"], ["2026-08-15", "Independence Day", "স্বাধীনতা দিৱস", "GB"], ["2026-09-01", "Tirubhav Tithi of Sri Sri Madhabdeva", "শ্ৰীশ্ৰীমাধৱদেৱৰ তিৰোভাৱ তিথি", "GF"], ["2026-09-04", "Janmashtami", "শ্ৰীকৃষ্ণ জন্মাষ্টমী", "GBF"], ["2026-09-12", "Tirubhav Tithi of Srimanta Sankardeva", "মহাপুৰুষ শ্ৰীমন্ত শংকৰদেৱৰ তিৰোভাৱ তিথি", "GBF"], ["2026-09-17", "Vishwakarma Puja", "বিশ্বকৰ্মা পূজা", "F"], ["2026-09-21", "Janmotsav of Srimanta Sankardeva", "মহাপুৰুষ শ্ৰীমন্ত শংকৰদেৱৰ জন্মোৎসৱ", "GBF"], ["2026-09-22", "Karam Puja", "কৰম পূজা", "GF"], ["2026-10-02", "Birthday of Mahatma Gandhi", "গান্ধী জয়ন্তী", "GB"], ["2026-10-18", "Kati Bihu & Durga Puja (Saptami)", "কাতি বিহু ও দুৰ্গা পূজা (সপ্তমী)", "GBF"], ["2026-10-19", "Durga Puja (Ashtami)", "দুৰ্গা পূজা (মহাষ্টমী)", "GBF"], ["2026-10-20", "Durga Puja (Navami)", "দুৰ্গা পূজা (মহানৱমী)", "GBF"], ["2026-10-21", "Vijoya Dashomi", "বিজয়া দশমী", "GBF"], ["2026-10-25", "Lakshmi Puja (Half Holiday 1 PM)", "লক্ষ্মী পূজা (আধা ছুটী)", "HF"], ["2026-11-08", "Kali Puja & Diwali", "কালী পূজা ও দীপাৱলী", "GBF"], ["2026-11-11", "Bhatri Dwitiya", "ভাতৃ দ্বিতীয়া", "GF"], ["2026-11-15", "Chhath Puja", "ষট্ পূজা", "GF"], ["2026-11-24", "Guru Nanak's Birthday & Lachit Divas", "গুৰু নানক জয়ন্তী ও লাচিত দিৱস", "GBF"], ["2026-12-02", "Asom Divas (Su-ka-Pha Divas)", "অসম দিৱস (চুকাফা দিৱস)", "GF"], ["2026-12-25", "Christmas Day", "বৰদিন", "GBF"], ["2027-01-01", "New Year's Day", "ইংৰাজী নৱবৰ্ষ", "R"], ["2027-01-05", "Rongker Karkli", "ৰংকেৰ কাৰ্কলি", "R"], ["2027-01-14", "Uruka of Magh Bihu", "মাঘ বিহুৰ উৰুকা", "RF"], ["2027-01-15", "Magh Bihu & Tusu Puja (Makar Sankranti)", "মাঘ বিহু ও টুচু পূজা (মকৰ সংক্ৰান্তি)", "GBF"], ["2027-01-16", "Magh Bihu (1st Magh 1433)", "মাঘ বিহু (পহিলা মাঘ ১৪৩৩)", "GF"], ["2027-01-17", "Silpi Divas", "শিল্পী দিৱস", "R"], ["2027-01-23", "Netaji's Birthday", "নেতাজী সুভাষ চন্দ্ৰ বসুৰ জন্মদিন", "G"], ["2027-01-24", "Shab-E-Barat", "চব-ই-বৰাত", "R"], ["2027-01-26", "Republic Day / Gwthar Bathou San", "গণৰাজ্য দিৱস / গৌথাৰ বাথৌ চান", "GB"], ["2027-01-27", "Busu Dima Festival", "বুচু ডিমা উৎসৱ", "R"], ["2027-01-31", "Me-Dam-Me-Phi", "মে-ডাম-মে-ফি", "GF"], ["2027-02-11", "Saraswati Puja (Vasant Panchami)", "সৰস্বতী পূজা (বসন্ত পঞ্চমী)", "F"], ["2027-02-16", "Karbi-Dehal-Kachir Dom", "কাৰ্বি-দেহাল-কাচিৰ ডম", "R"], ["2027-02-17", "Ali-Aye-Ligang", "আলি-আয়ে-লৃগাং", "GF"], ["2027-02-20", "Bir Chilaray Divas", "বীৰ চিলাৰায় দিৱস", "G"], ["2027-03-06", "Mahashivaratri", "মহাশিৱৰাত্ৰি", "RF"], ["2027-03-07", "Lailatur Qadar", "লাইলাতুৰ কদৰ", "R"], ["2027-03-10", "Id-ul-Fitr*", "ঈদ-উল-ফিতৰ*", "GBF"], ["2027-03-13", "Baha Parab", "বাহা পৰব", "R"], ["2027-03-15", "Khring Khring Baithow Puja", "খ্ৰিং খ্ৰিং বাথৌ পূজা", "R"], ["2027-03-22", "Dol Jatra (Holi / Phalguna Purnima)", "দৌল যাত্ৰা / ফাকুৱা", "GBF"], ["2027-03-24", "Tora Chira Bihu", "তৰা চিৰা বিহু", "R"], ["2027-03-26", "Good Friday", "গুড ফ্ৰাইডে", "G"], ["2027-03-27", "Easter Saturday", "ইষ্টাৰ শনিবাৰ", "R"], ["2027-04-01", "Annual Closing of Bank Accounts (No Public Txn)", "বেংকৰ বাৰ্ষিক হিচাপ বন্ধ", "B"], ["2027-04-14", "Bohag Bihu (Goru Bihu / Chot Sankranti)", "ব'হাগ বিহু (গৰু বিহু / চ'ত সংক্ৰান্তি)", "GBF"], ["2027-04-15", "Bohag Bihu (Manuh Bihu • 1st Bohag 1434) / Ram Navami", "পহিলা ব'হাগ ১৪৩৪ (মানুহ বিহু) / ৰাম নৱমী", "GBF"], ["2027-04-16", "Bohag Bihu (Gosai Bihu)", "ব'হাগ বিহু (গোঁসাই বিহু)", "GBF"], ["2027-04-18", "Birthday of Gurudev Kalicharan Brahma", "গুৰুদেৱ কালীচৰণ ব্ৰহ্মৰ জন্মদিন", "R"], ["2027-04-19", "Mahabir Jayanti", "মহাবীৰ জয়ন্তী", "R"], ["2027-04-21", "Sati Sadhani Divas / Deuri Bihu", "সতী সাধনী দিৱস / দেউৰী বিহু", "GRF"], ["2027-04-22", "Moran Bihu", "মৰাণ বিহু", "RF"], ["2027-05-01", "May Day", "মে' দিৱস (শ্ৰমিক দিৱস)", "GB"], ["2027-05-07", "Tithi of Damodar Deva", "শ্ৰীশ্ৰীদামোদৰদেৱৰ তিথি", "GF"], ["2027-05-11", "Tithi of Gopal Dev", "শ্ৰীশ্ৰীগোপালদেৱৰ তিথি", "R"], ["2027-05-17", "Id-ul-Zuha*", "ঈদ-উল-জোহা*", "GBF"], ["2027-05-20", "Buddha Purnima / Sati Radhika Utsav / Baikhowa", "বুদ্ধ পূৰ্ণিমা / সতী ৰাধিকা উৎসৱ / বাইখো", "GRF"], ["2027-05-21", "Janmotsav of Sri Sri Madhabdeva", "শ্ৰীশ্ৰীমাধৱদেৱৰ জন্মোৎসৱ", "GF"], ["2027-05-24", "Swargadeo Sarbananda Singha Divas", "স্বৰ্গদেউ সৰ্বানন্দ সিংহ দিৱস", "R"], ["2027-06-04", "Tithi of Hari Dev", "শ্ৰীশ্ৰীহৰিদেৱৰ তিথি", "R"], ["2027-06-11", "Birthday of Sri Sri Krishnaguru", "শ্ৰীশ্ৰীকৃষ্ণগুৰুৰ জন্মদিন", "R"], ["2027-06-15", "Muharram*", "মহৰম*", "F"], ["2027-06-20", "Death Anniversary of Bishnu Prasad Rabha", "কলাগুৰু বিষ্ণুপ্ৰসাদ ৰাভা দিৱস", "R"], ["2027-06-22", "Ambubachi Prabritti (Kamakhya Temple)", "অম্বুবাচী প্ৰবৃত্তি (কামাখ্যা ধাম)", "F"], ["2027-06-26", "Ambubachi Nibritti (Kamakhya Doors Reopen)", "অম্বুবাচী নিবৃত্তি", "F"], ["2027-06-30", "Hul Divas", "হুল দিৱস", "R"], ["2027-07-05", "Rath Yatra", "ৰথ যাত্ৰা", "RF"], ["2027-07-13", "Birthday of Poet Bhanu Bhakta Acharya", "কবি ভানুভক্ত আচাৰ্যৰ জন্মদিন", "R"], ["2027-07-18", "Guru Purnima", "গুৰু পূৰ্ণিমা", "F"], ["2027-08-13", "Death Anniversary of Bir Tikendrajit", "বীৰ টিকেন্দ্ৰজিৎ দিৱস", "R"], ["2027-08-15", "Independence Day / Fateha-e-Dwaz-Daham", "স্বাধীনতা দিৱস / ফাতেহা-ই-দোৱাজ-দহম", "GBR"], ["2027-08-22", "Tirubhav Tithi of Sri Sri Madhabdeva", "শ্ৰীশ্ৰীমাধৱদেৱৰ তিৰোভাৱ তিথি", "GF"], ["2027-08-25", "Janmashtami", "শ্ৰীকৃষ্ণ জন্মাষ্টমী", "GF"], ["2027-09-02", "Tirubhav Tithi of Srimanta Sankardeva", "মহাপুৰুষ শ্ৰীমন্ত শংকৰদেৱৰ তিৰোভাৱ তিথি", "GBF"], ["2027-09-04", "Ganesh Chaturthi", "গণেশ চতুৰ্থী", "F"], ["2027-09-05", "Nau Khai Festival", "নৌ খাই উৎসৱ", "R"], ["2027-09-11", "Karam Puja", "কৰম পূজা", "GF"], ["2027-09-16", "Birthday of Sri Sri Thakur Anukul Chandra", "শ্ৰীশ্ৰীঠাকুৰ অনুকূলচন্দ্ৰৰ জন্মদিন", "R"], ["2027-09-17", "Vishwakarma Puja", "বিশ্বকৰ্মা পূজা", "F"], ["2027-10-02", "Birthday of Mahatma Gandhi", "মহাত্মা গান্ধী জয়ন্তী", "GB"], ["2027-10-06", "Durga Puja (Maha Sasthi)", "দুৰ্গা পূজা (মহাষষ্ঠী)", "F"], ["2027-10-07", "Durga Puja (Maha Saptami)", "দুৰ্গা পূজা (মহাসপ্তমী)", "GBF"], ["2027-10-08", "Durga Puja (Maha Ashtami)", "দুৰ্গা পূজা (মহাষ্টমী)", "GBF"], ["2027-10-09", "Durga Puja (Maha Navami)", "দুৰ্গা পূজা (মহানৱমী)", "GBF"], ["2027-10-10", "Vijoya Dashomi / Janmotsav of Srimanta Sankardeva", "বিজয়া দশমী / শ্ৰীমন্ত শংকৰদেৱৰ জন্মোৎসৱ", "GBF"], ["2027-10-15", "Lakshmi Puja (Half Holiday from 1:00 PM)", "লক্ষ্মী পূজা (আধা ছুটী ১:০০ বজাৰ পৰা)", "HF"], ["2027-10-18", "Kati Bihu (Kongali Bihu • Ahin Sankranti)", "কাতি বিহু (কঙালী বিহু)", "GBF"], ["2027-10-28", "Kali Puja & Diwali", "কালী পূজা ও দীপাৱলী", "GBF"], ["2027-10-31", "Bhatri Dwitiya / Bhubaneswar Sadhu Thakur / Langkhon", "ভাতৃ দ্বিতীয়া / লাংখোন উৎসৱ", "GRF"], ["2027-11-01", "Kuki Chavang Kut", "কুকি চাভাং কুট", "R"], ["2027-11-04", "Chhath Puja", "ষট্ পূজা", "GF"], ["2027-11-07", "Wangala Festival", "ৱাংগালা উৎসৱ", "R"], ["2027-11-14", "Guru Nanak's Birthday", "গুৰু নানক জয়ন্তী", "GF"], ["2027-11-19", "Bir Raghav Moran Divas", "বীৰ ৰাঘৱ মৰাণ দিৱস", "R"], ["2027-11-24", "Lachit Divas / Guru Teg Bahadur Martyrdom", "লাচিত দিৱস / গুৰু টেগ বাহাদুৰ দিৱস", "GRF"], ["2027-12-02", "Asom Divas (Su-ka-Pha Divas)", "অসম দিৱস (চুকাফা দিৱস)", "GF"], ["2027-12-05", "Sikpui Ruoi (Hmar Harvest Festival)", "চিকপুই ৰুই উৎসৱ", "R"], ["2027-12-10", "Martyr's Day (Swahid Divas)", "শ্বহীদ দিৱস", "R"], ["2027-12-12", "Gaan Ngai", "গান গাই উৎসৱ", "R"], ["2027-12-24", "Christmas Eve", "বৰদিনৰ আগদিনা", "R"], ["2027-12-25", "Christmas Day", "বৰদিন", "GBF"]];
+      const AS_AUSPICIOUS_2027 = {"marriage": [{"m": "মাঘ / ফাগুন (Jan–Feb 2027)", "dates": "জানুৱাৰী: ১৪, ১৫, ২৩, ২৫, ২৮  •  ফেব্ৰুৱাৰী: ১২, ১৯, ২০, ২৬"}, {"m": "ফাগুন / চ'ত (Mar 2027)", "dates": "মাৰ্চ: ৫, ১৮, ১৯, ২৫ (চ'ত মাহত বিবাহ নিষিদ্ধ, পঞ্জিকা অনুসৰি সূক্ষ্ম বিচাৰ্য)"}, {"m": "ব'হাগ / জেঠ (Apr–May 2027)", "dates": "এপ্ৰিল: ২১, ২২, ২৫, ২৮, ২৯  •  মে': ৪, ৬, ১১, ১৪, ২৩, ২৫, ২৮"}, {"m": "আহাৰ (Jun 2027)", "dates": "জুন: ৪, ৬, ১১, ১৩, ১৮ (অম্বুবাচী ২২–২৬ জুন নিষিদ্ধ)"}, {"m": "আঘোণ (Nov–Dec 2027)", "dates": "নৱেম্বৰ: ২১, ২২, ২৫, ২৬, ২৯  •  ডিচেম্বৰ: ৩, ৫, ১০, ১২"}], "sat_bihu": [["১৪ এপ্ৰিল ২০২৭ (৩০ চ'ত)", "গৰু বিহু (Goru Bihu)", "পশুধনক মাহ-হালধিৰে নোৱাই নতুন পঘা পিন্ধোৱা দিন।"], ["১৫ এপ্ৰিল ২০২৭ (১ ব'হাগ ১৪৩৪)", "মানুহ বিহু (Manuh Bihu)", "অসমীয়া নৱবৰ্ষ ১৪৩৪ ভাস্কৰাব্দ; জ্যেষ্ঠজনক সেৱা ও বিহুৱান গামোচা অৰ্পণ।"], ["১৬ এপ্ৰিল ২০২৭ (২ ব'হাগ)", "গোঁসাই বিহু (Gosai Bihu)", "নামঘৰত নাম-প্ৰসংগ ও আধ্যাত্মিক প্ৰাৰ্থনা।"], ["১৭ এপ্ৰিল ২০২৭ (৩ ব'হাগ)", "তাঁত বিহু (Tant Bihu)", "তাঁতশাল আৰু শিপিনীৰ শ্ৰমৰ সন্মান।"], ["১৮ এপ্ৰিল ২০২৭ (৪ ব'হাগ)", "নাঙল বিহু (Nangol Bihu)", "কৃষি সঁজুলি ও ধৰিত্ৰীৰ প্ৰতি কৃতজ্ঞতা।"], ["১৯ এপ্ৰিল ২০২৭ (৫ ব'হাগ)", "জীয়ৰী / চেনেহী বিহু (Jiyori Bihu)", "বিবাহিত জীয়ৰী পিতৃগৃহলৈ অহা আনন্দময় দিন।"], ["২০ এপ্ৰিল ২০২৭ (৬ ব'হাগ)", "চেৰা বিহু (Sera Bihu)", "সাতবিহুৰ সামৰণি ও ১০১ বিধ শাক খোৱাৰ পৰম্পৰা।"]], "highlights": [["১৫–১৬ জানুৱাৰী ২০২৭", "ভোগালী বিহু (মাঘ বিহু)", "১৪ জানুৱাৰী উৰুকা • ১৫ জানুৱাৰী মেজি জ্বলোৱা ও মকৰ সংক্ৰান্তি"], ["১১ ফেব্ৰুৱাৰী ২০২৭", "সৰস্বতী পূজা (বসন্ত পঞ্চমী)", "মাঘ শুক্ল পঞ্চমী — বিদ্যাৰ অধিষ্ঠাত্ৰী দেৱী সৰস্বতীৰ আৰাধনা"], ["২২ মাৰ্চ ২০২৭", "দৌল যাত্ৰা (ফাকুৱা)", "বৰপেটা সত্ৰৰ ঐতিহাসিক দৌল উৎসৱ ও ফাগুন পূৰ্ণিমা"], ["২২–২৬ জুন ২০২৭", "অম্বুবাচী মেলা (কামাখ্যা ধাম)", "আহাৰ মাহৰ ৭–১১ তাৰিখ — নীলাচল পাহাৰৰ মহা অম্বুবাচী যোগ"], ["৬–১০ অক্টোবৰ ২০২৭", "শাৰদীয় দুৰ্গা পূজা ও বিজয়া দশমী", "৬ মহাষষ্ঠী • ৭ সপ্তমী • ৮ অষ্টমী • ৯ নৱমী • ১০ দশমী ও শংকৰদেৱ জন্মোৎসৱ"], ["১৮ অক্টোবৰ ২০২৭", "কঙালী বিহু (কাতি বিহু)", "তুলসী তলত চাকি ও ধাননি পথাৰত আকাশবন্তি প্ৰজ্বলন"], ["২৮ অক্টোবৰ ২০২৭", "কালী পূজা ও দীপাৱলী", "কাতি অমাৱস্যা — পোহৰৰ উৎসৱ দীপাৱলী"]]};
+
+      const HOLIDAY_MAP = new Map();
+      for (const h of ASSAM_HOLIDAYS) {
+        if (!HOLIDAY_MAP.has(h[0])) HOLIDAY_MAP.set(h[0], []);
+        HOLIDAY_MAP.get(h[0]).push({ date: h[0], en: h[1], as: h[2], types: h[3] });
+      }
+
+      const AS_DIGITS = ["০","১","২","৩","৪","৫","৬","৭","৮","৯"];
+      function toAsNum(n) { return String(n).replace(/[0-9]/g, (d) => AS_DIGITS[Number(d)]); }
+      function fmtIsoDate(y, m, d) { return `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`; }
+      function parseIsoDate(iso) { const [y, m, d] = String(iso).split("-").map(Number); return { y, m, d }; }
+
+      const _nowInit = new Date();
+      let calViewYear = _nowInit.getFullYear();
+      let calViewMonth = _nowInit.getMonth() + 1;
+      let calMode = "greg";
+      let calAsIdx = 0;
+      let calSelectedIso = fmtIsoDate(_nowInit.getFullYear(), _nowInit.getMonth() + 1, _nowInit.getDate());
+      let calSubTab = "holidays";
+      let calHolFilter = "all";
+      let calHolSearch = "";
+      let calEventsMap = safeReadJSON("abhidhan_cal_events", {});
+      const panjikaMemo = new Map();
+
+      function saveCalEvents() {
+        saveMegaCollection("cal_events", calEventsMap);
+        safeSaveJSON("abhidhan_cal_events", calEventsMap);
+      }
+
+      function calcJulianDay(y, m, d, hourUtc = 0) {
+        let yy = y, mm = m;
+        if (mm <= 2) { yy -= 1; mm += 12; }
+        const A = Math.floor(yy / 100);
+        const B = 2 - A + Math.floor(A / 4);
+        return Math.floor(365.25 * (yy + 4716)) + Math.floor(30.6001 * (mm + 1)) + d + hourUtc / 24 + B - 1524.5;
+      }
+      function norm360(x) { return ((x % 360) + 360) % 360; }
+      function calcSunTropical(jd) {
+        const T = (jd - 2451545.0) / 36525.0;
+        const L0 = norm360(280.46646 + 36000.76983 * T + 0.0003032 * T * T);
+        const M = norm360(357.52911 + 35999.05029 * T - 0.0001537 * T * T) * Math.PI / 180;
+        const C = (1.914602 - 0.004817 * T - 0.000014 * T * T) * Math.sin(M)
+          + (0.019993 - 0.000101 * T) * Math.sin(2 * M)
+          + 0.000289 * Math.sin(3 * M);
+        const om = (125.04 - 1934.136 * T) * Math.PI / 180;
+        return norm360(L0 + C - 0.00569 - 0.00478 * Math.sin(om));
+      }
+      function calcMoonTropical(jd) {
+        const T = (jd - 2451545.0) / 36525.0;
+        const L1 = norm360(218.3164477 + 481267.88123421 * T - 0.0015786 * T * T);
+        const D = norm360(297.8501921 + 445267.1114034 * T - 0.0018819 * T * T) * Math.PI / 180;
+        const M = norm360(357.5291092 + 35999.0502909 * T - 0.0001536 * T * T) * Math.PI / 180;
+        const Mp = norm360(134.9633964 + 477198.8675055 * T + 0.0087414 * T * T) * Math.PI / 180;
+        const F = norm360(93.2720950 + 483202.0175233 * T - 0.0036539 * T * T) * Math.PI / 180;
+        const dL = 6.288774 * Math.sin(Mp) + 1.274027 * Math.sin(2 * D - Mp) + 0.658314 * Math.sin(2 * D)
+          + 0.213618 * Math.sin(2 * Mp) - 0.185116 * Math.sin(M) - 0.114332 * Math.sin(2 * F)
+          + 0.058793 * Math.sin(2 * D - 2 * Mp) + 0.057066 * Math.sin(2 * D - M - Mp)
+          + 0.053322 * Math.sin(2 * D + Mp) + 0.045758 * Math.sin(2 * D - M)
+          - 0.040923 * Math.sin(M - Mp) - 0.034720 * Math.sin(D) - 0.030383 * Math.sin(M + Mp)
+          + 0.015327 * Math.sin(2 * D - 2 * F) - 0.012528 * Math.sin(Mp + 2 * F)
+          + 0.010980 * Math.sin(Mp - 2 * F) + 0.010675 * Math.sin(4 * D - Mp) + 0.010034 * Math.sin(3 * Mp);
+        return norm360(L1 + dL);
+      }
+      function calcLahiriAyan(jd) { return 23.85472 + 1.396971 * ((jd - 2451545.0) / 36525.0); }
+
+      function calcSunriseSunsetGuwahati(y, m, d) {
+        const lat = 26.1445 * Math.PI / 180, lon = 91.7362;
+        const n = Math.floor((Date.UTC(y, m - 1, d) - Date.UTC(y, 0, 1)) / 86400000) + 1;
+        const B = (360 / 365) * (n - 81) * Math.PI / 180;
+        const eot = 9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B);
+        const decl = 23.44 * Math.sin((360 / 365) * (284 + n) * Math.PI / 180) * Math.PI / 180;
+        const cosH = Math.max(-1, Math.min(1, (Math.cos(90.833 * Math.PI / 180) - Math.sin(lat) * Math.sin(decl)) / (Math.cos(lat) * Math.cos(decl))));
+        const haDeg = Math.acos(cosH) * 180 / Math.PI;
+        const noonMin = 720 - 4 * lon - eot + 330;
+        return { srMin: noonMin - 4 * haDeg, ssMin: noonMin + 4 * haDeg, noonMin };
+      }
+
+      function fmtIstClock(totalMin) {
+        let m = Math.round(totalMin);
+        const nextDay = m >= 1440;
+        m = ((m % 1440) + 1440) % 1440;
+        const h24 = Math.floor(m / 60), mm = m % 60;
+        const h12 = h24 % 12 || 12;
+        const per = h24 < 5 ? "নিশা" : h24 < 12 ? "পুৱা" : h24 < 16 ? "দুপৰীয়া" : h24 < 19 ? "আবেলি" : "নিশা";
+        return `${toAsNum(String(h12).padStart(2, "0"))}:${toAsNum(String(mm).padStart(2, "0"))} ${per}${nextDay ? " (পিছদিনা)" : ""}`;
+      }
+
+      function findEndTimeIst(jdStart, evalIdxFn, targetIdx, srMin) {
+        let lo = 0, hi = 1.15;
+        if (evalIdxFn(jdStart + hi) === targetIdx) hi = 1.35;
+        for (let k = 0; k < 12; k++) {
+          const mid = (lo + hi) / 2;
+          if (evalIdxFn(jdStart + mid) === targetIdx) lo = mid; else hi = mid;
+        }
+        return fmtIstClock(srMin + ((lo + hi) / 2) * 1440);
+      }
+
+      function getAssameseDate(y, m, d) {
+        const targetUtc = Date.UTC(y, m - 1, d);
+        let chosen = null, chosenIdx = -1;
+        for (let i = 0; i < AS_MONTH_STARTS.length; i++) {
+          const [sy, sm, sd] = AS_MONTH_STARTS[i][0].split("-").map(Number);
+          const sUtc = Date.UTC(sy, sm - 1, sd);
+          if (sUtc <= targetUtc) { chosen = { sUtc, mIdx: AS_MONTH_STARTS[i][1], year: AS_MONTH_STARTS[i][2] }; chosenIdx = i; }
+          else break;
+        }
+        if (chosen) {
+          const day = Math.floor((targetUtc - chosen.sUtc) / 86400000) + 1;
+          if (day <= 33) {
+            let nextSUtc = null;
+            if (chosenIdx + 1 < AS_MONTH_STARTS.length) {
+              const [ny, nm, nd] = AS_MONTH_STARTS[chosenIdx + 1][0].split("-").map(Number);
+              nextSUtc = Date.UTC(ny, nm - 1, nd);
+            }
+            const isSankranti = nextSUtc !== null && (nextSUtc - targetUtc) === 86400000;
+            return {
+              day, mIdx: chosen.mIdx, month: AS_MONTH_NAMES[chosen.mIdx], monthEn: AS_MONTH_EN[chosen.mIdx],
+              year: chosen.year, season: AS_SEASONS[chosen.mIdx], isSankranti, isPohila: day === 1, startIdx: chosenIdx
+            };
+          }
+        }
+        const jd = calcJulianDay(y, m, d, 0.5);
+        const sSid = norm360(calcSunTropical(jd) - calcLahiriAyan(jd));
+        const mIdx = Math.floor(sSid / 30);
+        const day = Math.max(1, Math.min(32, Math.floor((sSid % 30) / 0.9856) + 1));
+        const bYear = (m > 4 || (m === 4 && d >= 15)) ? (y - 593) : (y - 594);
+        return {
+          day, mIdx, month: AS_MONTH_NAMES[mIdx], monthEn: AS_MONTH_EN[mIdx],
+          year: bYear, season: AS_SEASONS[mIdx], isSankranti: day >= 30 && ((sSid % 30) > 29.0), isPohila: day === 1, startIdx: -1
+        };
+      }
+
+      function getSakaDate(y, m, d) {
+        const isLeap = (y % 4 === 0 && y % 100 !== 0) || (y % 400 === 0);
+        const chaitraStart = Date.UTC(y, 2, isLeap ? 21 : 22);
+        const target = Date.UTC(y, m - 1, d);
+        let diff = Math.floor((target - chaitraStart) / 86400000);
+        let sakaYear = y - 78;
+        if (diff < 0) {
+          const prevLeap = ((y - 1) % 4 === 0 && (y - 1) % 100 !== 0) || ((y - 1) % 400 === 0);
+          diff = Math.floor((target - Date.UTC(y - 1, 2, prevLeap ? 21 : 22)) / 86400000);
+          sakaYear = y - 79;
+        }
+        const lens = [isLeap && diff >= 0 ? 31 : 30, 31, 31, 31, 31, 31, 30, 30, 30, 30, 30, 30];
+        let smIdx = 0;
+        while (smIdx < 11 && diff >= lens[smIdx]) { diff -= lens[smIdx]; smIdx++; }
+        return { day: diff + 1, month: SAKA_MONTHS[smIdx], year: sakaYear };
+      }
+
+      function isSecondOrFourthSat(y, m, d) {
+        const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+        if (dow !== 6) return false;
+        const nth = Math.ceil(d / 7);
+        return nth === 2 || nth === 4;
+      }
+
+      function getKaranaName(kIdx) {
+        if (kIdx === 0) return "কিন্তুঘ্ন";
+        if (kIdx === 57) return "শকুনি";
+        if (kIdx === 58) return "চতুষ্পদ";
+        if (kIdx === 59) return "নাগ";
+        return AS_KARANAS_REPEAT[(kIdx - 1) % 7];
+      }
+
+      function getFullPanjika(y, m, d) {
+        const iso = fmtIsoDate(y, m, d);
+        if (panjikaMemo.has(iso)) return panjikaMemo.get(iso);
+        const asDate = getAssameseDate(y, m, d);
+        const saka = getSakaDate(y, m, d);
+        const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+        const { srMin, ssMin, noonMin } = calcSunriseSunsetGuwahati(y, m, d);
+        const jdSr = calcJulianDay(y, m, d, (srMin - 330) / 60);
+
+        const evalTithi = (j) => Math.floor(norm360(calcMoonTropical(j) - calcSunTropical(j)) / 12);
+        const evalNak = (j) => Math.floor(norm360(calcMoonTropical(j) - calcLahiriAyan(j)) / (360 / 27));
+
+        const ayan = calcLahiriAyan(jdSr);
+        const sunSid = norm360(calcSunTropical(jdSr) - ayan);
+        const moonSid = norm360(calcMoonTropical(jdSr) - ayan);
+        const diff = norm360(moonSid - sunSid);
+        const tithiIdx = Math.floor(diff / 12);
+        const nakIdx = Math.floor(moonSid / (360 / 27));
+        const yogaIdx = Math.floor(norm360(sunSid + moonSid) / (360 / 27));
+        const karanaIdx = Math.floor(diff / 6);
+        const sunRashi = AS_RASHIS[Math.floor(sunSid / 30)];
+        const moonRashi = AS_RASHIS[Math.floor(moonSid / 30)];
+
+        const tithiEnd = findEndTimeIst(jdSr, evalTithi, tithiIdx, srMin);
+        const nakEnd = findEndTimeIst(jdSr, evalNak, nakIdx, srMin);
+
+        const rahuSegs = [7, 1, 6, 4, 5, 3, 2];
+        const segLen = (ssMin - srMin) / 8;
+        const rkStart = srMin + rahuSegs[dow] * segLen;
+        const rkEnd = rkStart + segLen;
+        const abhStart = noonMin - 24, abhEnd = noonMin + 24;
+
+        const paksha = tithiIdx < 15 ? "শুক্ল পক্ষ" : "কৃষ্ণ পক্ষ";
+        const isEkadashi = tithiIdx === 10 || tithiIdx === 25;
+        const isPurnima = tithiIdx === 14;
+        const isAmavasya = tithiIdx === 29;
+        const holidays = HOLIDAY_MAP.get(iso) || [];
+        const sat24 = isSecondOrFourthSat(y, m, d);
+
+        const rec = {
+          iso, y, m, d, dow, weekdayAs: AS_WEEKDAYS[dow],
+          asDate, saka, tithiIdx, tithiName: AS_TITHIS[tithiIdx], paksha, tithiEnd,
+          nakIdx, nakName: AS_NAKSHATRAS[nakIdx], nakEnd,
+          yogaName: AS_YOGAS[yogaIdx], karanaName: getKaranaName(karanaIdx),
+          sunRashi, moonRashi,
+          sunrise: fmtIstClock(srMin), sunset: fmtIstClock(ssMin),
+          rahuKaal: `${fmtIstClock(rkStart).replace(/ [^ ]+$/, "")} – ${fmtIstClock(rkEnd)}`,
+          abhijit: `${fmtIstClock(abhStart).replace(/ [^ ]+$/, "")} – ${fmtIstClock(abhEnd)}`,
+          isEkadashi, isPurnima, isAmavasya, holidays, sat24
+        };
+        if (panjikaMemo.size > 450) panjikaMemo.clear();
+        panjikaMemo.set(iso, rec);
+        return rec;
+      }
+
+      function getNextUpcomingAssamHoliday(fromIso) {
+        for (const h of ASSAM_HOLIDAYS) {
+          if (h[0] >= fromIso && (h[3].includes("G") || h[3].includes("B") || h[3].includes("F"))) {
+            const a = Date.UTC(...fromIso.split("-").map((v, i) => i === 1 ? Number(v) - 1 : Number(v)));
+            const b = Date.UTC(...h[0].split("-").map((v, i) => i === 1 ? Number(v) - 1 : Number(v)));
+            const days = Math.round((b - a) / 86400000);
+            return { date: h[0], en: h[1], as: h[2], types: h[3], days };
+          }
+        }
+        return null;
+      }
+
+      (function syncInitialAsMonthIdx() {
+        const p = getAssameseDate(_nowInit.getFullYear(), _nowInit.getMonth() + 1, _nowInit.getDate());
+        if (p.startIdx >= 0) calAsIdx = p.startIdx;
+      })();
 
       function attachCardSwipe(el, onNext, onPrev) {
         if (!el) return;
@@ -1422,8 +1741,8 @@
       const cardModal = document.getElementById("cardModal");
       const cardPreviewImg = document.getElementById("cardPreviewImg");
       document.getElementById("camIc").innerHTML = SVG_ICONS.camera;
-      document.getElementById("rdIc").innerHTML = SVG_ICONS.cards;
-      document.getElementById("quickReaderPill").onclick = () => { haptic(8); learnPillar = "academy"; learnTrack = "reader"; setTab("ai"); };
+      document.getElementById("quickCalPill").onclick = () => { haptic(8); setTab("calendar"); };
+      document.getElementById("calHeaderBtn").onclick = () => { haptic(8); setTab(activeTab === "calendar" ? "lookup" : "calendar"); };
       document.getElementById("closeCardModal").innerHTML = SVG_ICONS.clear;
       const defineSheet = document.getElementById("defineSheet");
       const defineSheetBody = document.getElementById("defineSheetBody");
@@ -4156,6 +4475,34 @@ Return ONLY valid JSON with these exact keys:
             <div class="stat-tile"><strong>${masteredSet.size}</strong><span>Mastered</span></div>
           </div>
 
+          ${(() => {
+            const tn = new Date();
+            const tp = getFullPanjika(tn.getFullYear(), tn.getMonth() + 1, tn.getDate());
+            const nextH = getNextUpcomingAssamHoliday(tp.iso);
+            const todayHol = tp.holidays.length ? tp.holidays.map((h) => h.as).join(" • ") : "";
+            return `
+              <div class="card ai-glow cal-hero-mini" id="homePanjikaCard">
+                <div class="row-center">
+                  <span class="badge ai">📅 অসমীয়া পঞ্জিকা • আজি</span>
+                  <span class="badge">${esc(tp.weekdayAs)} • ${esc(tp.asDate.season)}</span>
+                </div>
+                <div class="row-between" style="margin-top:8px;align-items:center;">
+                  <div>
+                    <div class="as-hero" lang="as" style="font-size:1.28rem;margin:0;">${toAsNum(tp.asDate.day)} ${esc(tp.asDate.month)}, ${toAsNum(tp.asDate.year)} ভাস্কৰাব্দ</div>
+                    <div style="font-size:0.8rem;color:var(--text-2);margin-top:2px;font-weight:600;">
+                      ${esc(tp.paksha)} ${esc(tp.tithiName)} • ${esc(tp.nakName)} নক্ষত্ৰ
+                    </div>
+                  </div>
+                  <button class="pill" style="height:30px;font-size:0.72rem;background:var(--ai-grad);color:#fff;border:none;">পঞ্জিকা →</button>
+                </div>
+                <div style="display:flex;justify-content:space-between;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid var(--border);font-size:0.75rem;color:var(--text-2);font-weight:600;">
+                  <span>🌅 ${esc(tp.sunrise)}</span>
+                  <span>🌇 ${esc(tp.sunset)}</span>
+                  <span>${todayHol ? "🎉 " + esc(todayHol.slice(0, 22)) : (nextH ? `⏳ ${nextH.days === 0 ? "আজি" : toAsNum(nextH.days) + " দিনত"}: ${esc(nextH.as.slice(0, 20))}` : "")}</span>
+                </div>
+              </div>`;
+          })()}
+
           <div class="card">
             <div class="row-center">
               <span class="badge">Daily 5-Min Fluency Mission</span>
@@ -4256,6 +4603,8 @@ Return ONLY valid JSON with these exact keys:
 
         const bInst = document.getElementById("bannerInstallBtn");
         if (bInst) bInst.onclick = () => installOtaUpdate();
+        const hpCard = document.getElementById("homePanjikaCard");
+        if (hpCard) hpCard.onclick = () => { haptic(8); setTab("calendar"); };
         document.getElementById("wotdTapArea").onclick = () => lookupWord(wotd.en);
         document.getElementById("wotdPrev").onclick = () => { haptic(6); wotdOffset--; renderLookupTab(); };
         document.getElementById("wotdNext").onclick = () => { haptic(6); wotdOffset++; renderLookupTab(); };
@@ -6382,7 +6731,7 @@ Return strictly valid JSON:
 
         document.getElementById("expProfileBtn").onclick = () => {
           const data = {
-            version: APP_VERSION, bookmarks, customFolders, wordNotesMap, savedArticles,
+            version: APP_VERSION, bookmarks, customFolders, wordNotesMap, savedArticles, calEventsMap,
             sm2Map, mastered: [...masteredSet], completedLessons: [...completedLessons],
             userStats, userXP, dailyMission, transHistory
           };
@@ -6401,6 +6750,7 @@ Return strictly valid JSON:
             if (Array.isArray(d.bookmarks)) { bookmarks = d.bookmarks; saveAllBookmarks(); }
             if (Array.isArray(d.customFolders)) { customFolders = d.customFolders; safeSaveJSON("abhidhan_custom_folders", customFolders); saveMegaCollection("custom_folders", customFolders); }
             if (d.wordNotesMap && typeof d.wordNotesMap === "object") { wordNotesMap = { ...wordNotesMap, ...d.wordNotesMap }; saveWordNotes(); }
+            if (d.calEventsMap && typeof d.calEventsMap === "object") { calEventsMap = { ...calEventsMap, ...d.calEventsMap }; saveCalEvents(); }
             if (Array.isArray(d.savedArticles)) { savedArticles = d.savedArticles.slice(0, 100); saveSavedArticles(); }
             if (Array.isArray(d.transHistory)) { transHistory = d.transHistory.slice(0, 200); saveTransHistory(); }
             if (d.sm2Map && typeof d.sm2Map === "object") { sm2Map = d.sm2Map; safeSaveJSON("abhidhan_sm2", sm2Map); }
@@ -6439,6 +6789,506 @@ Return strictly valid JSON:
         dockSlider.style.transform = `translate3d(${idx * 100}%, 0, 0)`;
       }
 
+      function renderCalendarTab() {
+        const todayNow = new Date();
+        const todayIso = fmtIsoDate(todayNow.getFullYear(), todayNow.getMonth() + 1, todayNow.getDate());
+        const sel = parseIsoDate(calSelectedIso);
+        const selP = getFullPanjika(sel.y, sel.m, sel.d);
+
+        let gridTitleMain = "", gridTitleSub = "", cells = [];
+        if (calMode === "greg") {
+          const daysInMon = new Date(Date.UTC(calViewYear, calViewMonth, 0)).getUTCDate();
+          const firstDow = new Date(Date.UTC(calViewYear, calViewMonth - 1, 1)).getUTCDay();
+          const pFirst = getAssameseDate(calViewYear, calViewMonth, 1);
+          const pLast = getAssameseDate(calViewYear, calViewMonth, daysInMon);
+          gridTitleMain = `${EN_MONTH_NAMES[calViewMonth - 1]} ${calViewYear}`;
+          gridTitleSub = pFirst.month === pLast.month
+            ? `${pFirst.month} ${toAsNum(pFirst.year)} ভাস্কৰাব্দ`
+            : `${pFirst.month} – ${pLast.month} ${toAsNum(pLast.year)} ভাস্কৰাব্দ`;
+          for (let b = 0; b < firstDow; b++) cells.push(null);
+          for (let d = 1; d <= daysInMon; d++) cells.push(getFullPanjika(calViewYear, calViewMonth, d));
+        } else {
+          calAsIdx = Math.max(0, Math.min(AS_MONTH_STARTS.length - 2, calAsIdx));
+          const [sy, sm, sd] = AS_MONTH_STARTS[calAsIdx][0].split("-").map(Number);
+          const [ny, nm, nd] = AS_MONTH_STARTS[calAsIdx + 1][0].split("-").map(Number);
+          const startUtc = Date.UTC(sy, sm - 1, sd);
+          const endUtc = Date.UTC(ny, nm - 1, nd);
+          const totalDays = Math.round((endUtc - startUtc) / 86400000);
+          const mIdx = AS_MONTH_STARTS[calAsIdx][1];
+          const bYr = AS_MONTH_STARTS[calAsIdx][2];
+          const firstDow = new Date(startUtc).getUTCDay();
+          const endDateObj = new Date(endUtc - 86400000);
+          gridTitleMain = `${AS_MONTH_NAMES[mIdx]} ${toAsNum(bYr)} ভাস্কৰাব্দ`;
+          gridTitleSub = `${EN_MONTH_NAMES[sm - 1].slice(0, 3)} ${sd} – ${EN_MONTH_NAMES[endDateObj.getUTCMonth()].slice(0, 3)} ${endDateObj.getUTCDate()}, ${endDateObj.getUTCFullYear()}`;
+          for (let b = 0; b < firstDow; b++) cells.push(null);
+          for (let off = 0; off < totalDays; off++) {
+            const dt = new Date(startUtc + off * 86400000);
+            cells.push(getFullPanjika(dt.getUTCFullYear(), dt.getUTCMonth() + 1, dt.getUTCDate()));
+          }
+        }
+
+        const selNote = calEventsMap[selP.iso] || "";
+        const activeListYear = calMode === "greg" ? calViewYear : selP.y;
+
+        const renderDayCell = (p) => {
+          if (!p) return `<div class="cal-cell blank"></div>`;
+          const isToday = p.iso === todayIso;
+          const isSel = p.iso === calSelectedIso;
+          const hasG = p.holidays.some((h) => h.types.includes("G"));
+          const hasB = p.holidays.some((h) => h.types.includes("B"));
+          const hasR = p.holidays.some((h) => h.types.includes("R") || h.types.includes("H"));
+          const hasNote = Boolean(calEventsMap[p.iso]);
+          const moonIc = p.isPurnima ? "🌕" : p.isAmavasya ? "🌑" : p.isEkadashi ? "✦" : p.asDate.isPohila ? "☀" : "";
+          const cls = [
+            "cal-cell",
+            p.dow === 0 ? "sun" : "",
+            p.sat24 ? "sat24" : "",
+            hasG ? "hol-g" : "",
+            isToday ? "today" : "",
+            isSel ? "selected" : ""
+          ].filter(Boolean).join(" ");
+          const primaryNum = calMode === "assamese" ? toAsNum(p.asDate.day) : String(p.d);
+          const secondaryNum = calMode === "assamese" ? `${p.d}/${p.m}` : toAsNum(p.asDate.day);
+          return `
+            <button class="${cls}" data-calday="${p.iso}">
+              ${moonIc ? `<span class="cal-moon">${moonIc}</span>` : ""}
+              <span class="cal-en">${primaryNum}</span>
+              <span class="cal-as">${secondaryNum}</span>
+              ${(hasG || hasB || hasR || hasNote) ? `
+                <span class="cal-dots">
+                  ${hasG ? `<i class="dg"></i>` : ""}
+                  ${hasB ? `<i class="db"></i>` : ""}
+                  ${hasR ? `<i class="dr"></i>` : ""}
+                  ${hasNote ? `<i class="dn"></i>` : ""}
+                </span>` : ""}
+            </button>`;
+        };
+
+        mainView.innerHTML = `
+          <div class="card ai-glow swipe-deck" id="calMonthCard">
+            <div class="row-center">
+              <div style="display:flex;align-items:center;gap:7px;">
+                <span class="badge ai">📅 অসমীয়া পঞ্জিকা</span>
+                <button class="pill" id="calTodayBtn" style="height:26px;font-size:0.7rem;padding:0 10px;">আজি (Today)</button>
+              </div>
+              <div class="icon-row">
+                <button class="c-btn sm" id="calPrevBtn" title="Previous Month">${SVG_ICONS.chevL}</button>
+                <button class="c-btn sm" id="calNextBtn" title="Next Month">${SVG_ICONS.chevR}</button>
+              </div>
+            </div>
+
+            <div class="seg two" style="margin-top:9px;">
+              <button class="seg-b ${calMode === "greg" ? "active" : ""}" data-calmode="greg">ইংৰাজী মাহ (Jan–Dec)</button>
+              <button class="seg-b ${calMode === "assamese" ? "active" : ""}" data-calmode="assamese">অসমীয়া মাহ (ব'হাগ–চ'ত)</button>
+            </div>
+
+            <div style="text-align:center;margin-top:10px;">
+              <div class="word-h" lang="as" style="font-size:1.34rem;">${esc(gridTitleMain)}</div>
+              <div style="font-size:0.8rem;color:var(--accent);font-weight:700;margin-top:2px;">${esc(gridTitleSub)}</div>
+            </div>
+
+            <div class="cal-dow-row">
+              ${AS_WEEKDAYS_SHORT.map((wd, idx) => `<div class="cal-dow ${idx === 0 ? "sun" : ""}">${wd}</div>`).join("")}
+            </div>
+
+            <div class="cal-grid">
+              ${cells.map(renderDayCell).join("")}
+            </div>
+
+            <div class="cal-legend">
+              <span><i style="background:#f43f5e;"></i>চৰকাৰী ছুটী</span>
+              <span><i style="background:#0ea5e9;"></i>বেংক (NI Act)</span>
+              <span><i style="background:#f59e0b;"></i>সীমিত (RH)</span>
+              <span>🌕 পূৰ্ণিমা</span>
+              <span>🌑 অমাৱস্যা</span>
+              <span>✦ একাদশী</span>
+            </div>
+          </div>
+
+          <div class="card" id="calDayDetailCard">
+            <div class="row-between">
+              <div>
+                <div class="badges" style="margin-top:0;">
+                  <span class="badge ai">${esc(selP.weekdayAs)}</span>
+                  <span class="badge">${esc(selP.asDate.season)}</span>
+                  ${selP.isEkadashi ? `<span class="badge ok">✦ একাদশী</span>` : ""}
+                  ${selP.isPurnima ? `<span class="badge ok">🌕 পূৰ্ণিমা</span>` : ""}
+                  ${selP.isAmavasya ? `<span class="badge warn">🌑 অমাৱস্যা</span>` : ""}
+                  ${selP.asDate.isPohila ? `<span class="badge ok">☀ পহিলা ${esc(selP.asDate.month)}</span>` : ""}
+                  ${selP.asDate.isSankranti ? `<span class="badge warn">সংক্ৰান্তি</span>` : ""}
+                </div>
+                <div class="as-hero" lang="as" style="font-size:1.34rem;margin:7px 0 2px;">${toAsNum(selP.asDate.day)} ${esc(selP.asDate.month)}, ${toAsNum(selP.asDate.year)} ভাস্কৰাব্দ</div>
+                <div style="font-size:0.81rem;color:var(--text-2);font-weight:600;">
+                  ${selP.d} ${EN_MONTH_NAMES[selP.m - 1]} ${selP.y} • ${toAsNum(selP.saka.day)} ${esc(selP.saka.month)} ${toAsNum(selP.saka.year)} শকাব্দ
+                </div>
+              </div>
+              <div class="icon-row">
+                <button class="c-btn sm" id="calShareCardBtn" title="Share Panjika Card">${SVG_ICONS.imgCard}</button>
+                <button class="c-btn sm" id="calSpeakDayBtn" title="Listen in Assamese">${SVG_ICONS.voiceAs}</button>
+              </div>
+            </div>
+
+            ${selP.holidays.length || selP.sat24 || selP.dow === 0 ? `
+              <div class="box-list" style="margin-top:10px;">
+                ${selP.holidays.map((h) => `
+                  <div class="box-item">
+                    <div style="font-weight:800;color:var(--accent);font-size:0.95rem;" lang="as">${esc(h.as)}</div>
+                    <div style="font-size:0.82rem;font-weight:700;margin-top:2px;">${esc(h.en)}</div>
+                    <div class="hol-badge-row">
+                      ${h.types.includes("G") ? `<span class="h-tag g">Assam Govt Full</span>` : ""}
+                      ${h.types.includes("B") ? `<span class="h-tag b">Bank Closed (NI Act)</span>` : ""}
+                      ${h.types.includes("H") ? `<span class="h-tag h">Half Holiday (1 PM)</span>` : ""}
+                      ${h.types.includes("R") ? `<span class="h-tag r">Restricted (RH)</span>` : ""}
+                      ${h.types.includes("F") ? `<span class="h-tag f">পঞ্জিকা উৎসৱ</span>` : ""}
+                    </div>
+                  </div>
+                `).join("")}
+                ${selP.sat24 ? `<div class="box-item" style="font-size:0.81rem;"><strong>২য় / ৪ৰ্থ শনিবাৰ (2nd/4th Saturday):</strong> অসম চৰকাৰী কাৰ্যালয় ও বেংক বন্ধ।</div>` : ""}
+              </div>` : ""}
+
+            <div class="panjika-grid">
+              <div class="pj-tile">
+                <span>তিথি ও পক্ষ (Tithi)</span>
+                <strong lang="as">${esc(selP.paksha)} ${esc(selP.tithiName)}</strong>
+                <small>${esc(selP.tithiEnd)} লৈকে</small>
+              </div>
+              <div class="pj-tile">
+                <span>নক্ষত্ৰ (Nakshatra)</span>
+                <strong lang="as">${esc(selP.nakName)}</strong>
+                <small>${esc(selP.nakEnd)} লৈকে</small>
+              </div>
+              <div class="pj-tile">
+                <span>যোগ ও কৰণ</span>
+                <strong lang="as">${esc(selP.yogaName)} • ${esc(selP.karanaName)}</strong>
+                <small>গুৱাহাটী (অসম) মান সময়</small>
+              </div>
+              <div class="pj-tile">
+                <span>চন্দ্ৰ ও সূৰ্য ৰাশি</span>
+                <strong lang="as">চন্দ্ৰ: ${esc(selP.moonRashi)} • সূৰ্য: ${esc(selP.sunRashi)}</strong>
+                <small>লাহিড়ী অয়নাংশ</small>
+              </div>
+              <div class="pj-tile">
+                <span>সূৰ্যোদয় ও সূৰ্যাস্ত</span>
+                <strong lang="as">🌅 ${esc(selP.sunrise)}</strong>
+                <small>🌇 ${esc(selP.sunset)}</small>
+              </div>
+              <div class="pj-tile">
+                <span>শুভ অভিজিৎ ও ৰাহু কাল</span>
+                <strong style="color:var(--ok);">অভিজিৎ: ${esc(selP.abhijit)}</strong>
+                <small style="color:var(--err);">ৰাহু: ${esc(selP.rahuKaal)}</small>
+              </div>
+            </div>
+
+            ${selNote ? `<div class="note-box"><strong>📌 দিনটোৰ টোকা (Reminder):</strong> ${esc(selNote)}</div>` : ""}
+            <div style="display:flex;gap:7px;margin-top:10px;">
+              <input id="calNoteInp" class="field" style="margin-top:0;padding:8px 12px;font-size:0.84rem;" placeholder="Add personal reminder or note for ${selP.d} ${EN_MONTH_NAMES[selP.m - 1]}..." value="${esc(selNote)}" />
+              <button class="go-btn" id="saveCalNoteBtn" style="height:38px;padding:0 13px;">Save</button>
+            </div>
+          </div>
+
+          <div class="card" style="padding:12px;">
+            <div class="seg four" style="margin-top:0;">
+              <button class="seg-b ${calSubTab === "holidays" ? "active" : ""}" data-cst="holidays">ছুটী (${activeListYear})</button>
+              <button class="seg-b ${calSubTab === "tithi" ? "active" : ""}" data-cst="tithi">তিথি/একাদশী</button>
+              <button class="seg-b ${calSubTab === "auspicious" ? "active" : ""}" data-cst="auspicious">শুভ দিন</button>
+              <button class="seg-b ${calSubTab === "convert" ? "active" : ""}" data-cst="convert">পৰিৱৰ্তন</button>
+            </div>
+          </div>
+          <div id="calSubHost"></div>
+        `;
+
+        const goPrevMonth = () => {
+          haptic(6);
+          if (calMode === "greg") {
+            calViewMonth--; if (calViewMonth < 1) { calViewMonth = 12; calViewYear--; }
+          } else { calAsIdx = Math.max(0, calAsIdx - 1); }
+          renderCalendarTab();
+        };
+        const goNextMonth = () => {
+          haptic(6);
+          if (calMode === "greg") {
+            calViewMonth++; if (calViewMonth > 12) { calViewMonth = 1; calViewYear++; }
+          } else { calAsIdx = Math.min(AS_MONTH_STARTS.length - 2, calAsIdx + 1); }
+          renderCalendarTab();
+        };
+        document.getElementById("calPrevBtn").onclick = goPrevMonth;
+        document.getElementById("calNextBtn").onclick = goNextMonth;
+        attachCardSwipe(document.getElementById("calMonthCard"), goNextMonth, goPrevMonth);
+
+        document.getElementById("calTodayBtn").onclick = () => {
+          haptic(8);
+          const n = new Date();
+          calViewYear = n.getFullYear(); calViewMonth = n.getMonth() + 1;
+          calSelectedIso = todayIso;
+          const ad = getAssameseDate(calViewYear, calViewMonth, n.getDate());
+          if (ad.startIdx >= 0) calAsIdx = ad.startIdx;
+          renderCalendarTab();
+        };
+        mainView.querySelectorAll("[data-calmode]").forEach((b) => {
+          b.onclick = () => {
+            haptic(6);
+            calMode = b.dataset.calmode;
+            if (calMode === "assamese") {
+              const p = getAssameseDate(sel.y, sel.m, sel.d);
+              if (p.startIdx >= 0) calAsIdx = p.startIdx;
+            } else { calViewYear = sel.y; calViewMonth = sel.m; }
+            renderCalendarTab();
+          };
+        });
+        mainView.querySelectorAll("[data-calday]").forEach((btn) => {
+          btn.onclick = () => { haptic(5); calSelectedIso = btn.dataset.calday; renderCalendarTab(); };
+        });
+
+        document.getElementById("calSpeakDayBtn").onclick = (ev) => {
+          const holTxt = selP.holidays.length ? ` আজি ${selP.holidays[0].as}।` : "";
+          const spoken = `আজি ${selP.asDate.day} ${selP.asDate.month}, ${selP.asDate.year} ভাস্কৰাব্দ, ${selP.weekdayAs}। ${selP.paksha} ${selP.tithiName}, ${selP.nakName} নক্ষত্ৰ।${holTxt}`;
+          playPronunciation("", spoken, "as", ev.currentTarget);
+        };
+        document.getElementById("calShareCardBtn").onclick = () => {
+          const holStr = selP.holidays.length ? selP.holidays.map((h) => h.as).join(" • ") : `${selP.paksha} ${selP.tithiName} • ${selP.nakName} নক্ষত্ৰ`;
+          openStyledWordCardModal({
+            title: `${selP.d} ${EN_MONTH_NAMES[selP.m - 1]} ${selP.y}`,
+            subtitle: `${selP.weekdayAs} • ${selP.asDate.season}`,
+            asText: `${toAsNum(selP.asDate.day)} ${selP.asDate.month}, ${toAsNum(selP.asDate.year)} ভাস্কৰাব্দ`,
+            bodyText: `${holStr} | সূৰ্যোদয়: ${selP.sunrise}`,
+            badgeText: "অসমীয়া পঞ্জিকা • অভিধান AI Pro",
+            filename: `abhidhan-panjika-${selP.iso}.png`
+          });
+        };
+
+        document.getElementById("saveCalNoteBtn").onclick = () => {
+          const val = document.getElementById("calNoteInp").value.trim();
+          if (val) calEventsMap[selP.iso] = val; else delete calEventsMap[selP.iso];
+          saveCalEvents();
+          toast(val ? "Calendar reminder saved" : "Reminder cleared");
+          renderCalendarTab();
+        };
+
+        mainView.querySelectorAll("[data-cst]").forEach((b) => {
+          b.onclick = () => { haptic(5); calSubTab = b.dataset.cst; renderCalendarTab(); };
+        });
+
+        const subHost = document.getElementById("calSubHost");
+        const yrPref = activeListYear === 2026 || activeListYear === 2027 ? String(activeListYear) : "2027";
+
+        if (calSubTab === "holidays") {
+          const yrHols = ASSAM_HOLIDAYS
+            .filter((h) => h[0].startsWith(yrPref))
+            .map((h) => ({ date: h[0], en: h[1], as: h[2], types: h[3] }));
+          const cntG = yrHols.filter((h) => h.types.includes("G")).length;
+          const cntB = yrHols.filter((h) => h.types.includes("B")).length;
+          const cntR = yrHols.filter((h) => h.types.includes("R")).length;
+
+          subHost.innerHTML = `
+            <div class="card">
+              <div class="row-center">
+                <span class="badge ai">অসম চৰকাৰী ছুটী তালিকা (${yrPref})</span>
+                <div class="icon-row">
+                  <button class="pill ${yrPref === "2026" ? "ota-alert" : ""}" data-calyr="2026" style="height:26px;font-size:0.7rem;padding:0 10px;">2026</button>
+                  <button class="pill ${yrPref === "2027" ? "ota-alert" : ""}" data-calyr="2027" style="height:26px;font-size:0.7rem;padding:0 10px;">2027</button>
+                </div>
+              </div>
+              <div class="folder-strip" style="margin-top:9px;">
+                <button class="folder-chip ${calHolFilter === "all" ? "active" : ""}" data-hf="all">All (${yrHols.length})</button>
+                <button class="folder-chip ${calHolFilter === "G" ? "active" : ""}" data-hf="G">Govt Full (${cntG})</button>
+                <button class="folder-chip ${calHolFilter === "B" ? "active" : ""}" data-hf="B">Bank NI (${cntB})</button>
+                <button class="folder-chip ${calHolFilter === "R" ? "active" : ""}" data-hf="R">Restricted (${cntR})</button>
+                <button class="folder-chip ${calHolFilter === "F" ? "active" : ""}" data-hf="F">Bihu & Puja</button>
+              </div>
+              <input id="calHolSearchInp" class="field" style="margin-top:8px;" placeholder="Search Bihu, Puja, Sankardeva, Bank, Diwali..." value="${esc(calHolSearch)}" />
+              <div id="calHolListBox" class="box-list" style="margin-top:10px;"></div>
+            </div>
+          `;
+
+          const renderHolList = () => {
+            const lb = document.getElementById("calHolListBox");
+            if (!lb) return;
+            const qf = calHolSearch.trim().toLowerCase();
+            const list = yrHols.filter((h) => {
+              const tOk = calHolFilter === "all" || h.types.includes(calHolFilter);
+              const sOk = !qf || (h.en + " " + h.as + " " + h.date).toLowerCase().includes(qf);
+              return tOk && sOk;
+            });
+            lb.innerHTML = list.length ? list.map((h) => {
+              const { y, m, d } = parseIsoDate(h.date);
+              const ad = getAssameseDate(y, m, d);
+              const wd = AS_WEEKDAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
+              return `
+                <div class="box-item" style="cursor:pointer;" data-jumpcal="${h.date}">
+                  <div class="row-between">
+                    <div style="flex:1;">
+                      <div style="font-weight:800;color:var(--accent);font-size:0.93rem;" lang="as">${esc(h.as)}</div>
+                      <div style="font-size:0.82rem;font-weight:700;margin-top:1px;">${esc(h.en)}</div>
+                      <div style="font-size:0.74rem;color:var(--text-2);margin-top:2px;">
+                        ${d} ${EN_MONTH_NAMES[m - 1].slice(0, 3)} ${y} (${wd}) • ${toAsNum(ad.day)} ${ad.month} ${toAsNum(ad.year)}
+                      </div>
+                    </div>
+                  </div>
+                  <div class="hol-badge-row">
+                    ${h.types.includes("G") ? `<span class="h-tag g">Govt Full</span>` : ""}
+                    ${h.types.includes("B") ? `<span class="h-tag b">Bank (NI)</span>` : ""}
+                    ${h.types.includes("H") ? `<span class="h-tag h">Half (1 PM)</span>` : ""}
+                    ${h.types.includes("R") ? `<span class="h-tag r">Restricted</span>` : ""}
+                    ${h.types.includes("F") ? `<span class="h-tag f">উৎসৱ</span>` : ""}
+                  </div>
+                </div>`;
+            }).join("") : `<div class="empty" style="padding:14px;">No matching holidays found.</div>`;
+
+            lb.querySelectorAll("[data-jumpcal]").forEach((el) => {
+              el.onclick = () => {
+                haptic(6);
+                const jp = parseIsoDate(el.dataset.jumpcal);
+                calViewYear = jp.y; calViewMonth = jp.m; calSelectedIso = el.dataset.jumpcal;
+                const ad = getAssameseDate(jp.y, jp.m, jp.d);
+                if (ad.startIdx >= 0) calAsIdx = ad.startIdx;
+                renderCalendarTab();
+                mainScroller.scrollTo({ top: 0, behavior: "smooth" });
+              };
+            });
+          };
+
+          renderHolList();
+          subHost.querySelectorAll("[data-calyr]").forEach((b) => {
+            b.onclick = () => { calViewYear = Number(b.dataset.calyr); calMode = "greg"; renderCalendarTab(); };
+          });
+          subHost.querySelectorAll("[data-hf]").forEach((b) => {
+            b.onclick = () => { haptic(5); calHolFilter = b.dataset.hf; renderCalendarTab(); };
+          });
+          document.getElementById("calHolSearchInp").oninput = (ev) => { calHolSearch = ev.target.value; renderHolList(); };
+          return;
+        }
+
+        if (calSubTab === "tithi") {
+          const scanYr = activeListYear;
+          const tithiEvents = [];
+          const startUtc = Date.UTC(scanYr, 0, 1);
+          const totalD = ((scanYr % 4 === 0 && scanYr % 100 !== 0) || scanYr % 400 === 0) ? 366 : 365;
+          let prevT = -1;
+          for (let i = 0; i < totalD; i++) {
+            const dt = new Date(startUtc + i * 86400000);
+            const p = getFullPanjika(dt.getUTCFullYear(), dt.getUTCMonth() + 1, dt.getUTCDate());
+            const tags = [];
+            if (p.isPurnima && prevT !== 14) tags.push({ lbl: "🌕 পূৰ্ণিমা (Purnima)", cls: "g" });
+            if (p.isAmavasya && prevT !== 29) tags.push({ lbl: "🌑 অমাৱস্যা (Amavasya)", cls: "h" });
+            if (p.isEkadashi && prevT !== p.tithiIdx) tags.push({ lbl: `✦ ${p.paksha} একাদশী`, cls: "f" });
+            if (p.asDate.isSankranti) tags.push({ lbl: `☀ ${p.asDate.month} সংক্ৰান্তি`, cls: "r" });
+            prevT = p.tithiIdx;
+            if (tags.length) tithiEvents.push({ p, tags });
+          }
+
+          subHost.innerHTML = `
+            <div class="card">
+              <div class="row-center">
+                <span class="badge ai">একাদশী, পূৰ্ণিমা, অমাৱস্যা ও সংক্ৰান্তি (${scanYr})</span>
+                <div class="icon-row">
+                  <button class="pill ${scanYr === 2026 ? "ota-alert" : ""}" data-tyr="2026" style="height:26px;font-size:0.7rem;padding:0 9px;">2026</button>
+                  <button class="pill ${scanYr === 2027 ? "ota-alert" : ""}" data-tyr="2027" style="height:26px;font-size:0.7rem;padding:0 9px;">2027</button>
+                  <button class="pill ${scanYr === 2028 ? "ota-alert" : ""}" data-tyr="2028" style="height:26px;font-size:0.7rem;padding:0 9px;">2028</button>
+                </div>
+              </div>
+              <div class="box-list" style="margin-top:10px;">
+                ${tithiEvents.map(({ p, tags }) => `
+                  <div class="box-item" style="cursor:pointer;" data-jumpt="${p.iso}">
+                    <div class="row-between">
+                      <div>
+                        <div style="font-weight:800;font-size:0.9rem;" lang="as">${toAsNum(p.asDate.day)} ${esc(p.asDate.month)} ${toAsNum(p.asDate.year)} • ${esc(p.weekdayAs)}</div>
+                        <div style="font-size:0.76rem;color:var(--text-2);margin-top:2px;">${p.d} ${EN_MONTH_NAMES[p.m - 1].slice(0, 3)} ${p.y} • ${esc(p.tithiEnd)} লৈকে</div>
+                      </div>
+                    </div>
+                    <div class="hol-badge-row">${tags.map((t) => `<span class="h-tag ${t.cls}">${esc(t.lbl)}</span>`).join("")}</div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          `;
+          subHost.querySelectorAll("[data-tyr]").forEach((b) => {
+            b.onclick = () => { calViewYear = Number(b.dataset.tyr); calMode = "greg"; renderCalendarTab(); };
+          });
+          subHost.querySelectorAll("[data-jumpt]").forEach((el) => {
+            el.onclick = () => {
+              const jp = parseIsoDate(el.dataset.jumpt);
+              calViewYear = jp.y; calViewMonth = jp.m; calSelectedIso = el.dataset.jumpt;
+              renderCalendarTab(); mainScroller.scrollTo({ top: 0, behavior: "smooth" });
+            };
+          });
+          return;
+        }
+
+        if (calSubTab === "auspicious") {
+          subHost.innerHTML = `
+            <div class="card ai-glow">
+              <span class="badge ai">💍 ২০২৭ চনৰ বিবাহৰ শুভ দিন (Marriage Muhurat)</span>
+              <p style="font-size:0.78rem;color:var(--text-2);margin-top:5px;">অসমীয়া পঞ্জিকা অনুসৰি ২০২৭ চনৰ প্ৰধান বিবাহৰ শুভ তাৰিখসমূহ:</p>
+              <div class="box-list" style="margin-top:8px;">
+                ${AS_AUSPICIOUS_2027.marriage.map((r) => `
+                  <div class="box-item">
+                    <strong style="color:var(--accent);" lang="as">${esc(r.m)}</strong>
+                    <div style="font-size:0.84rem;margin-top:3px;line-height:1.5;" lang="as">${esc(r.dates)}</div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+
+            <div class="card">
+              <span class="badge ok">🌿 ৰঙালী বিহুৰ সাতবিহুৰ দিনপঞ্জী (১৪৩৪ ভাস্কৰাব্দ)</span>
+              <div class="box-list" style="margin-top:9px;">
+                ${AS_AUSPICIOUS_2027.sat_bihu.map(([dt, title, desc]) => `
+                  <div class="box-item">
+                    <div class="row-between">
+                      <strong style="color:var(--accent);" lang="as">${esc(title)}</strong>
+                      <span class="badge">${esc(dt)}</span>
+                    </div>
+                    <div style="font-size:0.8rem;color:var(--text-2);margin-top:3px;" lang="as">${esc(desc)}</div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+
+            <div class="card">
+              <span class="badge">🪔 ২০২৭ চনৰ প্ৰধান পঞ্জিকা উৎসৱ ও মেলা</span>
+              <div class="box-list" style="margin-top:9px;">
+                ${AS_AUSPICIOUS_2027.highlights.map(([dt, title, desc]) => `
+                  <div class="box-item">
+                    <div class="row-between">
+                      <strong lang="as">${esc(title)}</strong>
+                      <span class="badge ok">${esc(dt)}</span>
+                    </div>
+                    <div style="font-size:0.8rem;color:var(--text-2);margin-top:3px;" lang="as">${esc(desc)}</div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        subHost.innerHTML = `
+          <div class="card ai-glow">
+            <span class="badge ai">🔄 তাৰিখ পৰিৱৰ্তন (English ↔ অসমীয়া ভাস্কৰাব্দ)</span>
+            <p style="font-size:0.81rem;color:var(--text-2);margin-top:5px;">Select any English date to instantly calculate its Assamese Bhaskarabda date, Saka date, Tithi, Nakshatra & holidays.</p>
+            <div style="display:flex;gap:8px;margin-top:10px;align-items:center;">
+              <input id="convDateInp" type="date" class="field" style="margin-top:0;" value="${esc(calSelectedIso)}" />
+              <button class="go-btn" id="convGoBtn" style="height:42px;padding:0 15px;">Convert</button>
+            </div>
+            <div class="box-item" style="margin-top:11px;">
+              <div class="as-hero" lang="as" style="font-size:1.22rem;margin:0;">${toAsNum(selP.asDate.day)} ${esc(selP.asDate.month)}, ${toAsNum(selP.asDate.year)} ভাস্কৰাব্দ</div>
+              <div style="font-size:0.82rem;margin-top:4px;font-weight:700;">${esc(selP.weekdayAs)} • ${toAsNum(selP.saka.day)} ${esc(selP.saka.month)} ${toAsNum(selP.saka.year)} শকাব্দ</div>
+              <div style="font-size:0.8rem;color:var(--text-2);margin-top:3px;">${esc(selP.paksha)} ${esc(selP.tithiName)} • ${esc(selP.nakName)} নক্ষত্ৰ • ${esc(selP.yogaName)} যোগ</div>
+            </div>
+          </div>
+        `;
+        document.getElementById("convGoBtn").onclick = () => {
+          const val = document.getElementById("convDateInp").value;
+          if (!val) return;
+          const jp = parseIsoDate(val);
+          calViewYear = jp.y; calViewMonth = jp.m; calSelectedIso = val;
+          const ad = getAssameseDate(jp.y, jp.m, jp.d);
+          if (ad.startIdx >= 0) calAsIdx = ad.startIdx;
+          renderCalendarTab();
+          toast("Date converted to Assamese Panjika");
+        };
+      }
+
       function setTab(tab, doRender = true, tapEvent = null) {
         if (commutePlaying && tab !== "study") { commutePlaying = false; clearTimeout(commuteTimer); stopAudio(); }
         tabScrollPos[activeTab] = mainScroller.scrollTop;
@@ -6467,6 +7317,9 @@ Return strictly valid JSON:
         else if (tab === "ai") renderAITab();
         else if (tab === "study") renderStudyTab();
         else if (tab === "settings") renderSettingsTab();
+        else if (tab === "calendar") renderCalendarTab();
+        const calHdr = document.getElementById("calHeaderBtn");
+        if (calHdr) calHdr.classList.toggle("ota-alert", tab === "calendar");
 
         const targetScroll = tabScrollPos[tab] || 0;
         mainScroller.scrollTop = targetScroll;
@@ -6636,13 +7489,14 @@ Return strictly valid JSON:
           } catch {}
           megaDb = await openMegaDb();
           // Hydrate larger collections from IndexedDB MegaStore (overcoming 5MB localStorage limits)
-          const [idbBk, idbNotes, idbArt, idbTr, idbChat, idbCF] = await Promise.all([
+          const [idbBk, idbNotes, idbArt, idbTr, idbChat, idbCF, idbCal] = await Promise.all([
             readMegaCollection("bookmarks"),
             readMegaCollection("word_notes"),
             readMegaCollection("articles"),
             readMegaCollection("trans_hist"),
             readMegaCollection("chat_log"),
-            readMegaCollection("custom_folders")
+            readMegaCollection("custom_folders"),
+            readMegaCollection("cal_events")
           ]);
           if (Array.isArray(idbBk) && idbBk.length > bookmarks.length) bookmarks = idbBk;
           if (idbNotes && Object.keys(idbNotes).length > Object.keys(wordNotesMap).length) wordNotesMap = idbNotes;
@@ -6650,6 +7504,7 @@ Return strictly valid JSON:
           if (Array.isArray(idbTr) && idbTr.length > transHistory.length) transHistory = idbTr;
           if (Array.isArray(idbChat) && idbChat.length > chatLog.length) chatLog = idbChat;
           if (Array.isArray(idbCF) && idbCF.length > customFolders.length) customFolders = idbCF;
+          if (idbCal && Object.keys(idbCal).length > Object.keys(calEventsMap).length) calEventsMap = idbCal;
 
           // One-time migration of existing localStorage lookupCache into 5,000-word IndexedDB Lookup Vault
           megaLookupCount = await countMegaLookups();

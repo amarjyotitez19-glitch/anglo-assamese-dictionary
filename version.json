@@ -1,11 +1,12 @@
 {
-  "version": "5.0.1",
+  "version": "5.2.0",
   "minApkVersion": "2.6.0",
   "releasedAt": "2026-12-31",
   "file": "app.html",
   "changelog": [
-    "Fixed silent Assamese voice-switching bug inherited from v4.8.0: stopped permanently pinning the fallback 'gen_prebuilt' (Zephyr) route after a single temporary network/API hiccup",
-    "Stopped caching empty fallback voice lookups for 30 days (retries Native Assamese voice recovery after 10 minutes instead)",
-    "Automatically unsticks any trapped 'gen_prebuilt' (Zephyr) route on boot while keeping v4.8.0 voice synthesis, prompts, and cached clips 100% intact"
+    "Assamese, English & Hindi pronunciation engine kept 100% locked & byte-for-byte identical to v5.0.1 / v4.8.0",
+    "New Complete Assamese Calendar & Panjika Suite (অসমীয়া পঞ্জিকা — Bhaskarabda 1432-1435 & Saka Era) in Coral-Studio Liquid Glass: 1-tap access from Top Header, 5-Pill Strip, and live Today's Panjika widget on Home",
+    "Official Assam Govt Holidays (2026 & 2027 GAD Notification E-file No. 221561/445): all 37 Full Gazetted Holidays, 19 Bank NI Act Holidays + Apr 1 Annual Bank Closing + 2nd/4th Saturday offs, 1 Half-Holiday (Lakshmi Puja 1 PM), 39 Restricted Holidays (RH), and major Assam festivals",
+    "High-Precision Astronomical Panchang Engine (Guwahati/Assam, Lahiri Ayanamsa): exact Tithi & Nakshatra with IST end times, Paksha, Yoga, Karana, Chandra/Surya Rashi, Sunrise/Sunset, Rahu Kaal, Abhijit Muhurta, full-year Ekadashi/Purnima/Amavasya/Sankranti directory, 2027 Marriage Muhurats & Sat-Bihu guide, English<->Bhaskarabda Date Converter, Assamese audio readout, PNG Panjika cards, and IndexedDB personal reminders"
   ]
 }
