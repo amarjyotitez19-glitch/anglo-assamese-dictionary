@@ -1,12 +1,11 @@
 {
-  "version": "5.4.0",
+  "version": "5.4.1",
   "minApkVersion": "2.6.0",
   "releasedAt": "2026-12-31",
   "file": "app.html",
   "changelog": [
-    "Assamese, English & Hindi pronunciation engine kept 100% locked & byte-for-byte identical to v5.0.1 / v4.8.0",
-    "Interactive Deep-Detail Knowledge & News Sheet (#kbDetailSheet): tap ANY card across Live News, Axomiya Xahitya, History, Geography, 35 Assam Districts, or Polity/Finance to open full bilingual Assamese + English details, Key Exam Facts, Listen (AS/EN), Live Wikipedia Encyclopedia (as.wikipedia.org + en.wikipedia.org, 0 quota), AI Deep Study Notes, Tap-to-Define Reader, Copy & PNG Card",
-    "Expanded Live Breaking News to 10 real-time channels (Assam Assamese, Assam & NE EN, India National, Political, Finance/Markets, World, Current Affairs, Science & AI, Sports, Assam Tea & Agriculture) + Live Custom Topic News Search bar",
-    "Massively expanded offline data: 24 Iconic Assamese Writers & 5 Literary Eras, 20 Assam/India/World History chapters, 10 Geography chapters + searchable 35 Assam Districts directory (with HQ & region), 7 Polity/RBI/BNS/Geopolitics chapters, and 32 category-filtered GK Quiz questions + AI generator"
+    "Installed the new glossy Trilingual (অ A अ + glowing open book) App Icon across Android Adaptive & Legacy launchers, Splash Screen, and In-App Header Emblem",
+    "Fixed Capacitor 6 MainActivity.java compilation cleanly (zero deprecated overrides; native WebView Live Mic via RECORD_AUDIO + modern ActivityResultLauncher Google Voice bridge)",
+    "Kept v5.0.1 / v4.8.0 Assamese, English & Hindi pronunciation engine 100% locked & untouched alongside all v5.4.0 Deep Encyclopedia, 10-Channel Live News & Assamese Panjika features"
   ]
 }
