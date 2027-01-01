@@ -1,6 +1,10 @@
 {
-  "version": "23.8",
-  "build": 82,
-  "notes": "v23.8 Ultra Stable Swipe & Layout Cure (Instant OTA): 1) Fixed Play Card swipe bugs \u2014 removed deckEl opacity:0 blanking so title/artist/buttons NEVER disappear during swipes, switched to atomic animate-first cover landing with target-track art verification (eliminating wrong-cover flashes), and added instant scrubber/duration reset on track switch; 2) Fixed FM Radio Play Card swipe & layout \u2014 added flex-shrink:0 to .sheet-scroll children so Guwahati & Assam Tuner Presets stay 100% visible, redesigned FM swipe as a zero-clip inner dial transition with 180ms rapid-surf debounce, and removed the redundant tuning toast overlapping the header; 3) Hardened Mini-Player swipe, closeSheet() transform cleanup, and stale artImg load guards.",
-  "url": "index.html"
+  "version": "6.3.1",
+  "minApkVersion": "2.6.0",
+  "releasedAt": "2027-01-01",
+  "file": "app.html",
+  "changelog": [
+    "Fixed top bar turning black while scrolling: removed opaque header.scrolled background scrim and padding jump so the status bar and header stay 100% transparent over the ambient mesh gradient with only the subtle glowing hairline divider",
+    "Kept all v6.3.0 scrollable quick-strip, 120Hz touch optimizations, async race guards, and v6.2.2 Assamese /x/ IPA pronunciation intact"
+  ]
 }
