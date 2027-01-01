@@ -1,12 +1,11 @@
 {
-  "version": "6.2.1",
+  "version": "6.2.2",
   "minApkVersion": "2.6.0",
   "releasedAt": "2027-01-01",
   "file": "app.html",
   "changelog": [
-    "Fixed Assamese standalone sibilant /x/ pronunciation drift (e.g. সৰু সৰু -> xoru xoru instead of soru soru; সুৰক্ষিত -> xurokhit instead of surokhit) by adding dynamic word-level Assamese /x/ articulatory cues strictly inside Gemini TTS speech_metadata.style while keeping spoken text 100% pure Assamese script",
-    "Preserved true /s/ clusters (স্ত, স্থ, স্ক, স্প, শ্ৰ, ষ্ট, ষ্ঠ, স্ম — e.g. নমস্কাৰ, স্থিৰ, স্মৃতি) and ক্ষ (ক্ষমা) so they are never over-converted",
-    "Smart selective audio cache refresh (v621x prefix strictly for Assamese words with standalone শ/ষ/স) so previously mispronounced clips like সৰু সৰু & সুৰক্ষিত automatically regenerate once without wiping other cached Assamese clips",
-    "Expanded AS_IPA_DICT with সৰু, সুৰক্ষিতভাৱে & 50+ Assamese /x/ words and added a 1-tap '↻ AS Voice' button in System to rebuild the Upper Assamese voice persona if needed"
+    "Fixed সুস্থ (xustha -> sustha), শুভ (xubha -> subha), সৰু সৰু (xoru xoru), and সুৰক্ষিত (xurokhit) at the phoneme level using Gemini 3.8 Flash TTS official surgical inline /IPA/ syntax strictly for words with standalone Assamese শ/ষ/স (/xustʰɔ/, /xubʰɔ/, /xɔɾu/, /xuɾɔkkʰitɔ/) while keeping all other Assamese words as pure native script",
+    "Added explicit language: 'as-IN' + text_normalization: 'disabled' to the Gemini Interactions API speech_config (fixing Bengali auto-detection on words without ৰ/ৱ like সুস্থ & শুভ) and shortened speech_metadata.style per Gemini 3.8 guidelines to prevent accent drift",
+    "Upgraded IPA lexicon (335+ words) from American English ɹ to authentic Assamese alveolar tap ɾ, prioritized official Extended Voice Library as-IN voices, bumped /x/-word cache to v622x for instant regeneration, and added an Assamese /x/ Mode toggle in System"
   ]
 }

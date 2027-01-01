@@ -1321,7 +1321,7 @@
           <div class="app-emblem" id="appEmblem"><span>অ</span><i>✦</i></div>
           <div class="brand">
             <h1>অভিধান AI Pro</h1>
-            <small id="verBadge">v6.2.1 • Pure Assamese /x/ Audio</small>
+            <small id="verBadge">v6.2.2 • Exact Assamese /x/ IPA</small>
           </div>
         </div>
         <div class="hdr-actions">
@@ -1458,7 +1458,7 @@
     (function () {
       localStorage.removeItem("abhidhan_ota_boot_guard");
 
-      const APP_VERSION = "6.2.1";
+      const APP_VERSION = "6.2.2";
       const BOOT_INFO = window.__ABHIDHAN_BOOT__ || { apkVersion: APP_VERSION, defaultRepo: "__GITHUB_REPO__", source: "bundled", activeVersion: APP_VERSION };
       const EFFECTIVE_VERSION = BOOT_INFO.activeVersion || APP_VERSION;
 
@@ -4543,25 +4543,25 @@ Return strictly valid JSON:
       // Deterministic phoneme-level lock for Gemini 3.8 Flash TTS inline /IPA/
       // Eliminates Bengali /ʃ/, /tʃ/, /dʒ/, /b/ drift permanently!
       // =========================================================================
-      const AS_IPA_DICT = {"অসম": "ɔxɔm", "অসমীয়া": "ɔxɔmija", "অসমৰ": "ɔxɔmɔɹ", "অসমত": "ɔxɔmɔt", "অসমলৈ": "ɔxɔmɔlɔi", "নমস্কাৰ": "nɔmɔskaɹ", "স্বাগতম": "xwaɡɔtɔm", "ধন্যবাদ": "dʰɔnjɔbad", "সুপ্ৰভাত": "xupɹɔbʰat", "চাহ": "sah", "চৰাই": "sɔɹai", "চহৰ": "sɔhɔɹ", "ছাত্ৰ": "satɹɔ", "ছোৱালী": "suwali", "ছবি": "sɔbi", "সময়": "xɔmɔj", "সময়মতে": "xɔmɔjmɔte", "শান্তি": "xanti", "শান্তিদায়ক": "xantidajɔk", "সাহস": "xahɔx", "সাহসী": "xahɔxi", "শক্তি": "xɔkti", "শিক্ষা": "xikkʰa", "শিক্ষক": "xikkʰɔk", "শিশু": "xixu", "শব্দ": "xɔbdɔ", "শৰীৰ": "xɔɹiɹ", "শীত": "xit", "শীতকাল": "xitkal", "শীতল": "xitɔl", "শস্য": "xɔsxɔ", "শাক": "xak", "সেউজীয়া": "xeuzija", "সেৱা": "xewa", "সপোন": "xɔpun", "সঁচা": "xɔ̃sa", "সত্য": "xɔtjɔ", "সততা": "xɔtɔta", "সদায়": "xɔdaj", "সন্ধিয়া": "xɔndʰija", "সফলতা": "xɔpʰɔlɔta", "সমাজ": "xɔmaz", "সমস্যা": "xɔmɔsxa", "সমাধান": "xɔmadʰan", "সম্পদ": "xɔmpɔd", "সম্পূৰ্ণ": "xɔmpuɹnɔ", "সন্মান": "xɔnman", "সতেজ": "xɔtez", "সহায়": "xɔhaj", "সহজ": "xɔhɔz", "সুখ": "xukʰ", "সুখী": "xukʰi", "সুন্দৰ": "xundɔɹ", "সৌন্দৰ্য": "xɔundɔɹzɔ", "সুস্থ": "xustʰɔ", "স্বাস্থ্য": "xastʰjɔ", "স্বাধীনতা": "xadʰinɔta", "সূৰ্য": "xuɹzɔ", "সূৰ্যোদয়": "xuɹzɔdɔj", "সংস্কৃতি": "xɔŋskɹiti", "সংগীত": "xɔŋɡit", "সকলো": "xɔkɔlu", "সকলোৰে": "xɔkɔluɹe", "বৰষুণ": "bɔɹɔxun", "ঔষধ": "ɔuxɔdʰ", "বিষ": "bix", "বিশেষ": "bixex", "বিশাল": "bixal", "বিশ্বাস": "biswax", "বিচক্ষণ": "bisɔkkʰɔn", "বিখ্যাত": "bikkʰjatɔ", "বিজ্ঞান": "biɡjan", "জোন": "zun", "জীৱন": "ziwɔn", "জীৱনশৈলী": "ziwɔnxɔili", "জ্বৰ": "zɔɹ", "জল": "zɔl", "যাত্ৰা": "zatɹa", "যোৱা": "zuwa", "যায়": "zaj", "যাম": "zam", "যদি": "zɔdi", "যি": "zi", "যিমান": "ziman", "যত্ন": "zɔtnɔ", "জুই": "zui", "জয়": "zɔj", "জাননী": "zanɔni", "জৰুৰী": "zɔɹuɹi", "খোৱা": "kʰuwa", "হোৱা": "huwa", "পোৱা": "puwa", "কোৱা": "kuwa", "লোৱা": "luwa", "দিয়া": "dija", "আছে": "ase", "আছোঁ": "asɔ̃", "আছা": "asa", "হৈছে": "hɔise", "কৰিছে": "kɔɹise", "কৰিছোঁ": "kɔɹisɔ̃", "পঢ়িছে": "pɔɹʰise", "বুলি": "buli", "আজি": "azi", "আজিৰ": "aziɹ", "কাইলৈ": "kailɔi", "যোৱাকালি": "zuwakali", "ভালপোৱা": "bʰalpuwa", "ভালপাওঁ": "bʰalpaɔ̃", "ভালদৰে": "bʰaldɔɹe", "ভাত": "bʰat", "ভাষা": "bʰaxa", "পুৱা": "puwa", "গাঁও": "ɡão", "গাঁৱৰ": "ɡãwɔɹ", "গাঁওবোৰ": "ɡãobuɹ", "বজাৰ": "bɔzaɹ", "বজাৰবোৰ": "bɔzaɹbuɹ", "বাগিচা": "baɡisa", "বাগিচাত": "baɡisat", "ব্ৰহ্মপুত্ৰ": "bɹɔhmɔputɹɔ", "কাজিৰঙা": "kaziɹɔŋa", "তেজপুৰ": "tezpuɹ", "গুৱাহাটী": "ɡuwahati", "ক্ষমা": "kʰɔma", "ক্ষণস্থায়ী": "kʰɔnɔstʰaji", "জ্ঞান": "ɡjan", "শ্ৰদ্ধা": "sɹɔddʰa", "শ্ৰমিক": "sɹɔmik", "প্ৰকৃতি": "pɹɔkɹiti", "প্ৰাকৃতিক": "pɹakɹitik", "প্ৰেম": "pɹem", "প্ৰতিদিনে": "pɹɔtidine", "চিকিৎসা": "sikitsa", "চিকিৎসালয়": "sikitsalɔj", "চিকিৎসক": "sikitsɔk", "হিচাপ": "hisap", "সজাগ": "xɔzaɡ", "সজাগতা": "xɔzaɡɔta", "সাৱধান": "xawɔdʰan", "বসন্ত": "bɔxɔntɔ", "আকাশ": "akax", "পৰিৱেশ": "pɔɹiwex", "পৰিষ্কাৰ": "pɔɹiskaɹ", "খবৰ": "kʰɔbɔɹ", "কেনে": "kene", "আপুনি": "apuni", "আপোনাৰ": "apunaɹ", "অনুগ্ৰহ": "ɔnuɡɹɔh", "মৰম": "mɔɹɔm", "মৰমৰ": "mɔɹɔmɔɹ", "পানী": "pani", "মানুহ": "manuh", "মানুহবোৰে": "manuhbuɹe", "কুঁৱলী": "kũwɔli", "কুঁৱলীয়ে": "kũwɔlije", "কেঁচা": "kẽsa", "পাচলি": "pasɔli", "পাচলিৰে": "pasɔliɹe", "জিৰণি": "ziɹɔni", "বিশ্ৰাম": "bisɹam", "আৰোগ্য": "aɹoɡjɔ", "সংক্ৰমণ": "xɔŋkɹɔmɔn", "চাৰি": "saɹi", "পাঁচ": "pãs", "ছয়": "sɔj", "সাত": "xat", "বিছ": "bis", "ত্ৰিশ": "tɹix", "চল্লিশ": "sɔllix", "পঞ্চাশ": "pɔnsax", "ষাঠি": "xatʰi", "সত্তৰ": "xɔttɔɹ", "আশী": "axi", "এশ": "exɔ", "জতুৱা": "zɔtuwa", "সন্ধি": "xɔndʰi", "সমাস": "xɔmax", "বিশেষ্য": "bixexjɔ", "বিশেষণ": "bixexɔn", "সৰ্বনাম": "xɔɹbɔnam", "ৰাইজে": "ɹaize", "মাছত": "masɔt", "চেঙা": "seŋa", "চোৰে": "suɹe", "চোতালখন": "sutalkʰɔn", "অজগৰে": "ɔzɔɡɔɹe", "বজ্ৰপাত": "bɔzɹɔpat", "শুই": "xui", "শিয়ালে": "xijale", "স্থিতিস্থাপকতা": "stʰitistʰapɔkɔta", "সহনশীলতা": "xɔhɔnxilɔta", "সৌভাগ্যজনক": "xɔubʰaɡjɔzɔnɔk", "সমতা": "xɔmɔta", "সৰ্বব্যাপী": "xɔɹbɔbjapi", "অধ্যৱসায়": "ɔdʰjɔwɔxaj", "শ্ৰুতিমধুৰ": "sɹutimɔdʰuɹ", "ব্যৱহাৰিক": "bjɔwɔhaɹik", "বাস্তৱবাদী": "bastɔwbadi", "ফকৰা": "pʰɔkɔɹa", "যোজনা": "zuzɔna", "গামোচা": "ɡamusa", "বিহু": "bihu", "ৰঙালী": "ɹɔŋali", "পেলায়": "pelaj", "ভৰি": "bʰɔɹi", "পৰে": "pɔɹe", "চিন্তা": "sinta", "চিন্তাশীল": "sintaxil", "চেষ্টা": "sesta", "চুক্তি": "sukti", "চকু": "sɔku", "জন্ম": "zɔnmɔ", "জাগৰণ": "zaɡɔɹɔn", "জাতীয়": "zatijɔ", "জেষ্ঠ": "zestʰɔ", "জ্যেষ্ঠ": "zjestʰɔ", "যোগাযোগ": "zuɡazuɡ", "যোগ্য": "zuɡjɔ", "যোগ্যতা": "zuɡjɔta", "যুগ": "zuɡ", "যুদ্ধ": "zuddʰɔ", "শতিকা": "xɔtika", "শহৰ": "xɔhɔɹ", "শান্ত": "xantɔ", "শাসন": "xaxɔn", "শিল্প": "xilpɔ", "সঞ্চয়": "xɔnsɔj", "সন্তুষ্ট": "xɔntustɔ", "সন্মুখ": "xɔnmukʰ", "সপক্ষে": "xɔpɔkkʰe", "সম্বন্ধ": "xɔmbɔndʰɔ", "সৰল": "xɔɹɔl", "সৰ্বোত্তম": "xɔɹbottɔm", "সাক্ষী": "xakkʰi", "সাধাৰণ": "xadʰaɹɔn", "সাহিত্য": "xahitjɔ", "সিদ্ধান্ত": "xiddʰantɔ", "সুবিধা": "xubidʰa", "সুৰক্ষা": "xuɹɔkkʰa", "সুৰক্ষিত": "xuɹɔkkʰitɔ", "সৃষ্টি": "xɹisti", "সৌজন্য": "xɔuzɔnjɔ", "স্থিৰ": "stʰiɹ", "স্থিৰতা": "stʰiɹɔta", "স্বচ্ছ": "xɔssɔ", "স্বভাৱ": "xɔbʰaw", "স্বপ্ন": "xɔpnɔ", "স্মৃতি": "smɹiti", "হাস্পতাল": "haspatal", "হৃদয়": "hɹidɔj", "সৰু": "xɔɹu", "সৰুতে": "xɔɹute", "সৰু-সুৰা": "xɔɹu-xuɹa", "সুৰক্ষিতভাৱে": "xuɹɔkkʰitɔbʰawe", "সফল": "xɔpʰɔl", "সদস্য": "xɔdɔsxɔ", "সঠিক": "xɔtʰik", "সংবাদ": "xɔŋbad", "সংবিধান": "xɔŋbidʰan", "সতৰ্ক": "xɔtɔɹkɔ", "সতৰ্কতা": "xɔtɔɹkɔta", "সন্তান": "xɔntan", "সমৰ্থন": "xɔmɔɹtʰɔn", "সমৃদ্ধ": "xɔmɹiddʰɔ", "সমৃদ্ধি": "xɔmɹiddʰi", "সম্ভাৱনা": "xɔmbʰawɔna", "সৰস্বতী": "xɔɹɔswɔti", "সৰলতা": "xɔɹɔlɔta", "সাগৰ": "xaɡɔɹ", "সাধনা": "xadʰɔna", "সাধু": "xadʰu", "সামগ্ৰী": "xamɔɡɹi", "সামাজিক": "xamazik", "সামৰ্থ্য": "xamɔɹtʰjɔ", "সাৱধানতা": "xawɔdʰanɔta", "সাক্ষৰতা": "xakkʰɔɹɔta", "সাহাৰ্য": "xahaɹzɔ", "সুখদায়ক": "xukʰɔdajɔk", "সুৰ": "xuɹ", "সুযোগ": "xuzuɡ", "সেতু": "xetu", "সৈন্য": "xɔinjɔ", "সৌৰ": "xɔuɹɔ", "সোঁৱৰণ": "xɔ̃wɔɹɔn", "শপত": "xɔpɔt", "শৰৎ": "xɔɹɔt", "শাখা": "xakʰa", "শান্তিপূৰ্ণ": "xantipuɹnɔ", "শাৰীৰিক": "xaɹiɹik", "শিক্ষাৰ্থী": "xikkʰaɹtʰi", "শিখৰ": "xikʰɔɹ", "শিল": "xil", "শীতলতা": "xitɔlɔta", "শুদ্ধ": "xuddʰɔ", "শুভ": "xubʰɔ", "শুভকামনা": "xubʰɔkamɔna", "শেষ": "xex", "শোক": "xuk", "শোভা": "xubʰa", "সংৰক্ষণ": "xɔŋɹɔkkʰɔn", "সৰ্বসাধাৰণ": "xɔɹbɔxadʰaɹɔn", "সম্মান": "xɔnman"};
+      const AS_IPA_DICT = {"অসম": "ɔxɔm", "অসমীয়া": "ɔxɔmija", "অসমৰ": "ɔxɔmɔɾ", "অসমত": "ɔxɔmɔt", "অসমলৈ": "ɔxɔmɔlɔi", "নমস্কাৰ": "nɔmɔskaɾ", "স্বাগতম": "xwaɡɔtɔm", "ধন্যবাদ": "dʰɔnjɔbad", "সুপ্ৰভাত": "xupɾɔbʰat", "চাহ": "sah", "চৰাই": "sɔɾai", "চহৰ": "sɔhɔɾ", "ছাত্ৰ": "satɾɔ", "ছোৱালী": "suwali", "ছবি": "sɔbi", "সময়": "xɔmɔj", "সময়মতে": "xɔmɔjmɔte", "শান্তি": "xanti", "শান্তিদায়ক": "xantidajɔk", "সাহস": "xahɔx", "সাহসী": "xahɔxi", "শক্তি": "xɔkti", "শিক্ষা": "xikkʰa", "শিক্ষক": "xikkʰɔk", "শিশু": "xixu", "শব্দ": "xɔbdɔ", "শৰীৰ": "xɔɾiɾ", "শীত": "xit", "শীতকাল": "xitkal", "শীতল": "xitɔl", "শস্য": "xɔsxɔ", "শাক": "xak", "সেউজীয়া": "xeuzija", "সেৱা": "xewa", "সপোন": "xɔpun", "সঁচা": "xɔ̃sa", "সত্য": "xɔtjɔ", "সততা": "xɔtɔta", "সদায়": "xɔdaj", "সন্ধিয়া": "xɔndʰija", "সফলতা": "xɔpʰɔlɔta", "সমাজ": "xɔmaz", "সমস্যা": "xɔmɔsxa", "সমাধান": "xɔmadʰan", "সম্পদ": "xɔmpɔd", "সম্পূৰ্ণ": "xɔmpuɾnɔ", "সন্মান": "xɔnman", "সতেজ": "xɔtez", "সহায়": "xɔhaj", "সহজ": "xɔhɔz", "সুখ": "xukʰ", "সুখী": "xukʰi", "সুন্দৰ": "xundɔɾ", "সৌন্দৰ্য": "xɔundɔɾzɔ", "সুস্থ": "xustʰɔ", "স্বাস্থ্য": "xastʰjɔ", "স্বাধীনতা": "xadʰinɔta", "সূৰ্য": "xuɾzɔ", "সূৰ্যোদয়": "xuɾzɔdɔj", "সংস্কৃতি": "xɔŋskɾiti", "সংগীত": "xɔŋɡit", "সকলো": "xɔkɔlu", "সকলোৰে": "xɔkɔluɾe", "বৰষুণ": "bɔɾɔxun", "ঔষধ": "ɔuxɔdʰ", "বিষ": "bix", "বিশেষ": "bixex", "বিশাল": "bixal", "বিশ্বাস": "biswax", "বিচক্ষণ": "bisɔkkʰɔn", "বিখ্যাত": "bikkʰjatɔ", "বিজ্ঞান": "biɡjan", "জোন": "zun", "জীৱন": "ziwɔn", "জীৱনশৈলী": "ziwɔnxɔili", "জ্বৰ": "zɔɾ", "জল": "zɔl", "যাত্ৰা": "zatɾa", "যোৱা": "zuwa", "যায়": "zaj", "যাম": "zam", "যদি": "zɔdi", "যি": "zi", "যিমান": "ziman", "যত্ন": "zɔtnɔ", "জুই": "zui", "জয়": "zɔj", "জাননী": "zanɔni", "জৰুৰী": "zɔɾuɾi", "খোৱা": "kʰuwa", "হোৱা": "huwa", "পোৱা": "puwa", "কোৱা": "kuwa", "লোৱা": "luwa", "দিয়া": "dija", "আছে": "ase", "আছোঁ": "asɔ̃", "আছা": "asa", "হৈছে": "hɔise", "কৰিছে": "kɔɾise", "কৰিছোঁ": "kɔɾisɔ̃", "পঢ়িছে": "pɔɾʰise", "বুলি": "buli", "আজি": "azi", "আজিৰ": "aziɾ", "কাইলৈ": "kailɔi", "যোৱাকালি": "zuwakali", "ভালপোৱা": "bʰalpuwa", "ভালপাওঁ": "bʰalpaɔ̃", "ভালদৰে": "bʰaldɔɾe", "ভাত": "bʰat", "ভাষা": "bʰaxa", "পুৱা": "puwa", "গাঁও": "ɡão", "গাঁৱৰ": "ɡãwɔɾ", "গাঁওবোৰ": "ɡãobuɾ", "বজাৰ": "bɔzaɾ", "বজাৰবোৰ": "bɔzaɾbuɾ", "বাগিচা": "baɡisa", "বাগিচাত": "baɡisat", "ব্ৰহ্মপুত্ৰ": "bɾɔhmɔputɾɔ", "কাজিৰঙা": "kaziɾɔŋa", "তেজপুৰ": "tezpuɾ", "গুৱাহাটী": "ɡuwahati", "ক্ষমা": "kʰɔma", "ক্ষণস্থায়ী": "kʰɔnɔstʰaji", "জ্ঞান": "ɡjan", "শ্ৰদ্ধা": "sɾɔddʰa", "শ্ৰমিক": "sɾɔmik", "প্ৰকৃতি": "pɾɔkɾiti", "প্ৰাকৃতিক": "pɾakɾitik", "প্ৰেম": "pɾem", "প্ৰতিদিনে": "pɾɔtidine", "চিকিৎসা": "sikitsa", "চিকিৎসালয়": "sikitsalɔj", "চিকিৎসক": "sikitsɔk", "হিচাপ": "hisap", "সজাগ": "xɔzaɡ", "সজাগতা": "xɔzaɡɔta", "সাৱধান": "xawɔdʰan", "বসন্ত": "bɔxɔntɔ", "আকাশ": "akax", "পৰিৱেশ": "pɔɾiwex", "পৰিষ্কাৰ": "pɔɾiskaɾ", "খবৰ": "kʰɔbɔɾ", "কেনে": "kene", "আপুনি": "apuni", "আপোনাৰ": "apunaɾ", "অনুগ্ৰহ": "ɔnuɡɾɔh", "মৰম": "mɔɾɔm", "মৰমৰ": "mɔɾɔmɔɾ", "পানী": "pani", "মানুহ": "manuh", "মানুহবোৰে": "manuhbuɾe", "কুঁৱলী": "kũwɔli", "কুঁৱলীয়ে": "kũwɔlije", "কেঁচা": "kẽsa", "পাচলি": "pasɔli", "পাচলিৰে": "pasɔliɾe", "জিৰণি": "ziɾɔni", "বিশ্ৰাম": "bisɾam", "আৰোগ্য": "aɾoɡjɔ", "সংক্ৰমণ": "xɔŋkɾɔmɔn", "চাৰি": "saɾi", "পাঁচ": "pãs", "ছয়": "sɔj", "সাত": "xat", "বিছ": "bis", "ত্ৰিশ": "tɾix", "চল্লিশ": "sɔllix", "পঞ্চাশ": "pɔnsax", "ষাঠি": "xatʰi", "সত্তৰ": "xɔttɔɾ", "আশী": "axi", "এশ": "exɔ", "জতুৱা": "zɔtuwa", "সন্ধি": "xɔndʰi", "সমাস": "xɔmax", "বিশেষ্য": "bixexjɔ", "বিশেষণ": "bixexɔn", "সৰ্বনাম": "xɔɾbɔnam", "ৰাইজে": "ɾaize", "মাছত": "masɔt", "চেঙা": "seŋa", "চোৰে": "suɾe", "চোতালখন": "sutalkʰɔn", "অজগৰে": "ɔzɔɡɔɾe", "বজ্ৰপাত": "bɔzɾɔpat", "শুই": "xui", "শিয়ালে": "xijale", "স্থিতিস্থাপকতা": "stʰitistʰapɔkɔta", "সহনশীলতা": "xɔhɔnxilɔta", "সৌভাগ্যজনক": "xɔubʰaɡjɔzɔnɔk", "সমতা": "xɔmɔta", "সৰ্বব্যাপী": "xɔɾbɔbjapi", "অধ্যৱসায়": "ɔdʰjɔwɔxaj", "শ্ৰুতিমধুৰ": "sɾutimɔdʰuɾ", "ব্যৱহাৰিক": "bjɔwɔhaɾik", "বাস্তৱবাদী": "bastɔwbadi", "ফকৰা": "pʰɔkɔɾa", "যোজনা": "zuzɔna", "গামোচা": "ɡamusa", "বিহু": "bihu", "ৰঙালী": "ɾɔŋali", "পেলায়": "pelaj", "ভৰি": "bʰɔɾi", "পৰে": "pɔɾe", "চিন্তা": "sinta", "চিন্তাশীল": "sintaxil", "চেষ্টা": "sesta", "চুক্তি": "sukti", "চকু": "sɔku", "জন্ম": "zɔnmɔ", "জাগৰণ": "zaɡɔɾɔn", "জাতীয়": "zatijɔ", "জেষ্ঠ": "zestʰɔ", "জ্যেষ্ঠ": "zjestʰɔ", "যোগাযোগ": "zuɡazuɡ", "যোগ্য": "zuɡjɔ", "যোগ্যতা": "zuɡjɔta", "যুগ": "zuɡ", "যুদ্ধ": "zuddʰɔ", "শতিকা": "xɔtika", "শহৰ": "xɔhɔɾ", "শান্ত": "xantɔ", "শাসন": "xaxɔn", "শিল্প": "xilpɔ", "সঞ্চয়": "xɔnsɔj", "সন্তুষ্ট": "xɔntustɔ", "সন্মুখ": "xɔnmukʰ", "সপক্ষে": "xɔpɔkkʰe", "সম্বন্ধ": "xɔmbɔndʰɔ", "সৰল": "xɔɾɔl", "সৰ্বোত্তম": "xɔɾbottɔm", "সাক্ষী": "xakkʰi", "সাধাৰণ": "xadʰaɾɔn", "সাহিত্য": "xahitjɔ", "সিদ্ধান্ত": "xiddʰantɔ", "সুবিধা": "xubidʰa", "সুৰক্ষা": "xuɾɔkkʰa", "সুৰক্ষিত": "xuɾɔkkʰitɔ", "সৃষ্টি": "xɾisti", "সৌজন্য": "xɔuzɔnjɔ", "স্থিৰ": "stʰiɾ", "স্থিৰতা": "stʰiɾɔta", "স্বচ্ছ": "xɔssɔ", "স্বভাৱ": "xɔbʰaw", "স্বপ্ন": "xɔpnɔ", "স্মৃতি": "smɾiti", "হাস্পতাল": "haspatal", "হৃদয়": "hɾidɔj", "সৰু": "xɔɾu", "সৰুতে": "xɔɾute", "সৰু-সুৰা": "xɔɾu-xuɾa", "সুৰক্ষিতভাৱে": "xuɾɔkkʰitɔbʰawe", "সফল": "xɔpʰɔl", "সদস্য": "xɔdɔsxɔ", "সঠিক": "xɔtʰik", "সংবাদ": "xɔŋbad", "সংবিধান": "xɔŋbidʰan", "সতৰ্ক": "xɔtɔɾkɔ", "সতৰ্কতা": "xɔtɔɾkɔta", "সন্তান": "xɔntan", "সমৰ্থন": "xɔmɔɾtʰɔn", "সমৃদ্ধ": "xɔmɾiddʰɔ", "সমৃদ্ধি": "xɔmɾiddʰi", "সম্ভাৱনা": "xɔmbʰawɔna", "সৰস্বতী": "xɔɾɔswɔti", "সৰলতা": "xɔɾɔlɔta", "সাগৰ": "xaɡɔɾ", "সাধনা": "xadʰɔna", "সাধু": "xadʰu", "সামগ্ৰী": "xamɔɡɾi", "সামাজিক": "xamazik", "সামৰ্থ্য": "xamɔɾtʰjɔ", "সাৱধানতা": "xawɔdʰanɔta", "সাক্ষৰতা": "xakkʰɔɾɔta", "সাহাৰ্য": "xahaɾzɔ", "সুখদায়ক": "xukʰɔdajɔk", "সুৰ": "xuɾ", "সুযোগ": "xuzuɡ", "সেতু": "xetu", "সৈন্য": "xɔinjɔ", "সৌৰ": "xɔuɾɔ", "সোঁৱৰণ": "xɔ̃wɔɾɔn", "শপত": "xɔpɔt", "শৰৎ": "xɔɾɔt", "শাখা": "xakʰa", "শান্তিপূৰ্ণ": "xantipuɾnɔ", "শাৰীৰিক": "xaɾiɾik", "শিক্ষাৰ্থী": "xikkʰaɾtʰi", "শিখৰ": "xikʰɔɾ", "শিল": "xil", "শীতলতা": "xitɔlɔta", "শুদ্ধ": "xuddʰɔ", "শুভ": "xubʰɔ", "শুভকামনা": "xubʰɔkamɔna", "শেষ": "xex", "শোক": "xuk", "শোভা": "xubʰa", "সংৰক্ষণ": "xɔŋɾɔkkʰɔn", "সৰ্বসাধাৰণ": "xɔɾbɔxadʰaɾɔn", "সম্মান": "xɔnman", "সুস্থতা": "xustʰɔta", "অসুস্থ": "ɔxustʰɔ", "অসুস্থতা": "ɔxustʰɔta", "শুভৰাত্ৰি": "xubʰɔɾatɾi", "শুভপ্ৰভাত": "xubʰɔpɾɔbʰat", "শুভবাৰ্তা": "xubʰɔbaɾta", "শুভাৰম্ভ": "xubʰaɾɔmbʰɔ", "সৰুকৈ": "xɔɾukɔi", "সৰুবোৰ": "xɔɾubuɾ", "অসুৰক্ষিত": "ɔxuɾɔkkʰitɔ", "সুবাস": "xubax", "সুন্দৰকৈ": "xundɔɾkɔi", "অসুবিধা": "ɔxubidʰa", "সুকীয়া": "xukija", "সুনাম": "xunam", "সুলভ": "xulɔbʰ", "সুবৰ্ণ": "xubɔɾnɔ", "সুষম": "xuxɔm", "সুশৃংখল": "xusɾiŋkʰɔl", "শুদ্ধকৈ": "xuddʰɔkɔi", "অশুদ্ধ": "ɔxuddʰɔ", "শুকান": "xukan", "শুনা": "xuna", "শুনি": "xuni", "শুনক": "xunɔk", "শোৱা": "xuwa", "শীৰ্ষ": "xiɾxɔ", "শত": "xɔtɔ", "শত্ৰু": "xɔtɾu", "শক্তিশালী": "xɔktixali", "শোষণ": "xuxɔn", "সকলোৱে": "xɔkɔluwe", "সকলোবোৰ": "xɔkɔlubuɾ", "সাহিত্যিক": "xahitjik", "সংগঠন": "xɔŋɡɔtʰɔn", "সংযোগ": "xɔŋzuɡ", "সংগ্ৰাম": "xɔŋɡɾam"};
       const AS_IPA_SUFFIXES = [
-        ["বোৰৰ","buɹɔɹ"],["বোৰে","buɹe"],["বোৰ","buɹ"],["সকলে","xɔkɔle"],["সকলৰ","xɔkɔlɔɹ"],
-        ["খিনি","kʰini"],["গৰাকী","ɡɔɹaki"],["লৈকে","lɔike"],["ৰপৰা","ɹɔpɔɹa"],
-        ["খনৰ","kʰɔnɔɹ"],["খনত","kʰɔnɔt"],["খন","kʰɔn"],["টোৰ","tuɹ"],["টোক","tuk"],["টোত","tut"],["টো","tu"],
-        ["জনৰ","zɔnɔɹ"],["জনক","zɔnɔk"],["জনে","zɔne"],["জনী","zɔni"],["জন","zɔn"],
-        ["এৰে","eɹe"],["ৰে","ɹe"],["লৈ","lɔi"],["ৰ","ɔɹ"],["ত","ɔt"],["ক","ɔk"]
+        ["বোৰৰ","buɾɔɾ"],["বোৰে","buɾe"],["বোৰ","buɾ"],["সকলে","xɔkɔle"],["সকলৰ","xɔkɔlɔɾ"],
+        ["খিনি","kʰini"],["গৰাকী","ɡɔɾaki"],["লৈকে","lɔike"],["ৰপৰা","ɾɔpɔɾa"],
+        ["খনৰ","kʰɔnɔɾ"],["খনত","kʰɔnɔt"],["খন","kʰɔn"],["টোৰ","tuɾ"],["টোক","tuk"],["টোত","tut"],["টো","tu"],
+        ["জনৰ","zɔnɔɾ"],["জনক","zɔnɔk"],["জনে","zɔne"],["জনী","zɔni"],["জন","zɔn"],
+        ["এৰে","eɾe"],["ৰে","ɾe"],["লৈ","lɔi"],["ৰ","ɔɾ"],["ত","ɔt"],["ক","ɔk"]
       ];
-      const AS_IND_V = {"অ":"ɔ","আ":"a","ই":"i","ঈ":"i","উ":"u","ঊ":"u","ঋ":"ɹi","এ":"e","ঐ":"ɔi","ও":"o","ঔ":"ɔu"};
-      const AS_DEP_V = {"া":"a","ি":"i","ী":"i","ু":"u","ূ":"u","ৃ":"ɹi","ে":"e","ৈ":"ɔi","ো":"o","ৌ":"ɔu"};
+      const AS_IND_V = {"অ":"ɔ","আ":"a","ই":"i","ঈ":"i","উ":"u","ঊ":"u","ঋ":"ɾi","এ":"e","ঐ":"ɔi","ও":"o","ঔ":"ɔu"};
+      const AS_DEP_V = {"া":"a","ি":"i","ী":"i","ু":"u","ূ":"u","ৃ":"ɾi","ে":"e","ৈ":"ɔi","ো":"o","ৌ":"ɔu"};
       const AS_CONS = {
         "ক":"k","খ":"kʰ","গ":"ɡ","ঘ":"ɡʰ","ঙ":"ŋ",
         "চ":"s","ছ":"s","জ":"z","ঝ":"zʰ","ঞ":"n",
         "ট":"t","ঠ":"tʰ","ড":"d","ঢ":"dʰ","ণ":"n",
         "ত":"t","থ":"tʰ","দ":"d","ধ":"dʰ","ন":"n",
         "প":"p","ফ":"pʰ","ব":"b","ভ":"bʰ","ম":"m",
-        "য":"z","ৰ":"ɹ","ল":"l","ৱ":"w",
+        "য":"z","ৰ":"ɾ","ল":"l","ৱ":"w",
         "শ":"x","ষ":"x","স":"x","হ":"h",
-        "ড়":"ɹ","ঢ়":"ɹʰ","য়":"j","ৎ":"t"
+        "ড়":"ɾ","ঢ়":"ɾʰ","য়":"j","ৎ":"t"
       };
       const AS_SIB_CLUSTER = new Set(["ত","থ","ট","ঠ","ক","প","খ","ফ","ৰ","ল","ন","ণ","ম"]);
 
@@ -4581,41 +4581,30 @@ Return strictly valid JSON:
         return false;
       }
 
-      function ipaToAssameseXHint(ipa) {
-        return String(ipa || "")
-          .replace(/ɔ/g, "o")
-          .replace(/ɹ/g, "r")
-          .replace(/ɡ/g, "g")
-          .replace(/ŋ/g, "ng")
-          .replace(/ʰ/g, "h")
-          .replace(/j/g, "y")
-          .replace(/\u0303/g, "");
+      function getAssameseXMode() {
+        return localStorage.getItem("abhidhan_as_x_mode") || "ipa"; // "ipa" (Exact /x/ IPA Lock) | "script"
       }
 
-      // Build precision Assamese phonological director note strictly for `speech_metadata.style`
-      // (NEVER injected into spoken `text`, so slashes/English are NEVER read aloud!)
-      function buildAssamesePhoneticStyle(cleanText) {
-        const base = "Authentic Upper Assamese (Oxomiya) speaker from Jorhat/Guwahati, strictly Assamese phonology (never Bengali or Hindi).";
-        const tokens = canonicalizeAssameseUnicode(cleanText).split(/\s+/).filter(Boolean);
-        const xCues = [];
-        const seenW = new Set();
-        for (const tok of tokens) {
-          const w = tok.replace(/[^\u0980-\u09FF'\u2019-]/g, "");
-          if (!w || seenW.has(w) || !hasStandaloneAssameseX(w)) continue;
-          seenW.add(w);
-          const ipa = assameseWordToIPA(w);
+      // Official Gemini 3.8 Flash TTS Surgical Inline /IPA/ Lock:
+      // Replaces ONLY words containing standalone Assamese শ/ষ/স (/x/) with exact /IPA/ (e.g. সুস্থ -> /xustʰɔ/,
+      // শুভ -> /xubʰɔ/, সৰু -> /xɔɾu/, সুৰক্ষিত -> /xuɾɔkkʰitɔ/), keeping all other Assamese words as
+      // 100% pure native Assamese script so cadence stays completely natural and clusters (নমস্কাৰ, স্থিৰ) stay /s/!
+      function applySurgicalAssameseXIpa(cleanText) {
+        if (getAssameseXMode() !== "ipa") return { text: cleanText, usedIpa: false };
+        let usedIpa = false;
+        const transformed = String(cleanText || "").replace(/[\u0980-\u09FF'\u2019]+/g, (word) => {
+          const cw = canonicalizeAssameseUnicode(word);
+          if (!hasStandaloneAssameseX(cw)) return word;
+          const ipa = assameseWordToIPA(cw);
           if (ipa && ipa.includes("x")) {
-            const xHint = ipaToAssameseXHint(ipa);
-            const wrongS = xHint.replace(/x/g, "s");
-            xCues.push(`${w}=/${ipa}/ ("${xHint}", NOT "${wrongS}")`);
-            if (xCues.length >= 6) break;
+            usedIpa = true;
+            return `/${ipa}/`;
           }
-        }
-        if (xCues.length) {
-          return `${base} Pronounce every standalone শ, ষ, স strictly as the soft Assamese voiceless velar fricative /x/ (gentle throaty 'kh' like 'ch' in Scottish 'loch', NEVER 's' or 'sh'); pronounce চ, ছ as crisp 's' and জ, য as 'z'. Exact word cues: ${xCues.join("; ")}. Calm, natural dictionary narration.`;
-        }
-        return `${base} Pronounce চ, ছ as crisp 's', জ, য as 'z', and any standalone শ, ষ, স as soft velar fricative /x/ (never Bengali 'sh' or Hindi 's'). Calm, natural Assamese narration.`;
+          return word;
+        });
+        return { text: transformed, usedIpa };
       }
+
       const AS_BENGALI_TRAP_RX = /[শষসচছজঝযৱ]/;
 
       function assameseWordToIPA(rawWord) {
@@ -4688,7 +4677,8 @@ Return strictly valid JSON:
             i++;
             if (i < n && w[i] === "্") { i++; continue; }
             if (i < n && AS_DEP_V[w[i]]) { out.push(AS_DEP_V[w[i]]); i++; continue; }
-            if (i < n || out.length <= 1) out.push("ɔ");
+            const prevWasConj = (i >= 2 && w[i - 2] === "্");
+            if (i < n || out.length <= 1 || prevWasConj) out.push("ɔ");
             continue;
           }
           i++;
@@ -4734,12 +4724,12 @@ Return strictly valid JSON:
           return lc === "as" || lc.startsWith("as-") || meta.includes("assam") || meta.includes("oxomiya") || meta.includes("অসমীয়া");
         };
 
-        // Step 1 & 2: Check stored prompted voices & Extended Voice Library catalog
+        // Step 1 & 2: Prioritize Google's Official Native Assamese (`as-IN`) Catalog Voices, then stored Designed AS voices
         for (const q of [
-          { qs: "type=prompted&page_size=50", tag: "Designed AS" },
           { qs: "language_code=as-IN&page_size=100", tag: "Catalog AS" },
           { qs: "language_code=as&page_size=100", tag: "Catalog AS" },
-          { qs: "search=Assamese&page_size=50", tag: "Catalog AS" }
+          { qs: "search=Assamese&page_size=50", tag: "Catalog AS" },
+          { qs: "type=prompted&page_size=50", tag: "Designed AS" }
         ]) {
           try {
             const url = `https://generativelanguage.googleapis.com/v1beta/voices?${q.qs}&key=${encodeURIComponent(key)}`;
@@ -4832,7 +4822,11 @@ Return strictly valid JSON:
           : ["interactions", "gen_voice", "gen_prebuilt"];
 
         const langCode = lang === "as" ? "as-IN" : lang === "hi" ? "hi-IN" : "en-US";
-        const asNativeStyle = lang === "as" ? buildAssamesePhoneticStyle(cleanText) : "";
+        const asPrep = lang === "as" ? applySurgicalAssameseXIpa(cleanText) : { text: cleanText, usedIpa: false };
+        const ttsText = asPrep.text;
+        const usedInlineIpa = asPrep.usedIpa;
+        // Official Gemini 3.8 Flash TTS best practice: keep style short (long style paragraphs cause accent drift!)
+        const asNativeStyle = lang === "as" ? "calm, clear natural Assamese" : "";
 
         const trySinglePass = async () => {
           const now = Date.now();
@@ -4875,20 +4869,33 @@ Return strictly valid JSON:
                   if (route === "interactions") {
                     const url = `https://generativelanguage.googleapis.com/v1beta/interactions?key=${encodeURIComponent(key)}`;
                     const contentBlock = lang === "as"
-                      ? { type: "text", text: cleanText, annotations: [{ type: "speech_metadata", style: asNativeStyle }] }
-                      : { type: "text", text: cleanText };
-                    const body = {
+                      ? { type: "text", text: ttsText, annotations: [{ type: "speech_metadata", style: asNativeStyle }] }
+                      : { type: "text", text: ttsText };
+                    const speechCfg = { voice: voiceId, language: langCode };
+                    if (usedInlineIpa) speechCfg.text_normalization = "disabled";
+                    const makeBody = (cfg) => ({
                       model,
                       store: false,
                       input: [{ type: "user_input", content: [contentBlock] }],
                       response_format: { type: "audio" },
-                      generation_config: { speech_config: [{ voice: voiceId }] }
-                    };
-                    const data = await fetchJSON(url, {
-                      method: "POST",
-                      headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-                      body: JSON.stringify(body)
-                    }, 45000);
+                      generation_config: { speech_config: [cfg] }
+                    });
+                    let data = null;
+                    try {
+                      data = await fetchJSON(url, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+                        body: JSON.stringify(makeBody(speechCfg))
+                      }, 45000);
+                    } catch (eInt) {
+                      if (String(eInt.message || "").includes("HTTP 400")) {
+                        data = await fetchJSON(url, {
+                          method: "POST",
+                          headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+                          body: JSON.stringify(makeBody({ voice: voiceId }))
+                        }, 45000);
+                      } else throw eInt;
+                    }
                     audioObj = extractAudioFromInteraction(data);
                   } else {
                     const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
@@ -4896,8 +4903,8 @@ Return strictly valid JSON:
                       ? { voice: voiceId }
                       : { prebuiltVoiceConfig: { voiceName: "Zephyr" } };
                     const partObj = (route === "gen_voice" && lang === "as")
-                      ? { text: cleanText, speechMetadata: { style: asNativeStyle } }
-                      : { text: cleanText };
+                      ? { text: ttsText, speechMetadata: { style: asNativeStyle } }
+                      : { text: ttsText };
                     const body = {
                       contents: [{ role: "user", parts: [partObj] }],
                       generationConfig: {
@@ -5136,7 +5143,7 @@ Return strictly valid JSON:
       async function resolveSingleChunkAudio(chunkText, lang, audioUrl, mySeq = audioSeq, rate = 1.0) {
         const cleanChunk = String(chunkText || "").replace(/[*#\x60_~]/g, "").replace(/\s+/g, " ").trim();
         const isSingleEnWord = lang === "en" && /^[a-zA-Z'-]{2,28}$/.test(cleanChunk);
-        const cachePrefix = lang === "as" ? (hasStandaloneAssameseX(cleanChunk) ? "v621x" : "v480") : "v420";
+        const cachePrefix = lang === "as" ? (hasStandaloneAssameseX(cleanChunk) ? (getAssameseXMode() === "ipa" ? "v622x" : "v622s") : "v480") : "v420";
         const cacheKey = `${cachePrefix}|${lang}|${audioUrl || normalizeCacheText(cleanChunk, lang)}`;
 
         const cached = await getPersistentAudio(cacheKey);
@@ -9576,6 +9583,11 @@ Return strictly valid JSON array:
             <label style="display:flex;align-items:center;gap:9px;margin-top:10px;font-size:0.83rem;font-weight:600;">
               <input type="checkbox" id="autoAiChk" ${autoAI ? "checked" : ""} /> Auto-run AI Deep Analysis on every lookup
             </label>
+            <div class="sec-lbl" style="margin-top:10px;">Assamese শ/ষ/স (/x/) Phoneme Lock</div>
+            <div class="seg two" style="margin-top:4px;">
+              <button class="seg-b ${getAssameseXMode() === "ipa" ? "active" : ""}" data-asxm="ipa">Exact /x/ IPA Lock</button>
+              <button class="seg-b ${getAssameseXMode() === "script" ? "active" : ""}" data-asxm="script">Pure Script (as-IN)</button>
+            </div>
             <div class="diag-row" style="margin-top:10px;">
               <span>API Time & Daily Quota</span>
               <strong>${getTotalDailyTtsUsed()} / ${Math.max(1, getGeminiKeys().length) * 20} used • Resets ${getMinutesUntilQuotaReset()} • 45s max</strong>
@@ -9732,7 +9744,7 @@ Return strictly valid JSON array:
         if (rBtn) rBtn.onclick = factoryResetOta;
 
         document.getElementById("testEnAudioBtn").onclick = (ev) => playPronunciation("", "Welcome to Abhidhan AI Pro. Clear pronunciation makes fluency effortless.", "en", ev.currentTarget);
-        document.getElementById("testAsAudioBtn").onclick = (ev) => playPronunciation("", "নমস্কাৰ, অসমৰ সৰু সৰু গাঁও আৰু অসমীয়া ভাষা বৰ সুৰক্ষিত ও মৰমৰ।", "as", ev.currentTarget);
+        document.getElementById("testAsAudioBtn").onclick = (ev) => playPronunciation("", "শুভ ৰাতিপুৱা। অসমৰ সৰু সৰু গাঁওবোৰ সুস্থ আৰু সুৰক্ষিত।", "as", ev.currentTarget);
         document.getElementById("testHiAudioBtn").onclick = (ev) => playPronunciation("", "नमस्ते, अभिधान एआई प्रो में आपका स्वागत है। शुद्ध उच्चारण भाषा को सुंदर बनाता है।", "hi", ev.currentTarget);
 
         document.getElementById("runDiagBtn").onclick = async () => {
@@ -9766,6 +9778,7 @@ Return strictly valid JSON array:
         };
 
         mainView.querySelectorAll("[data-mod]").forEach((b) => { b.onclick = () => { localStorage.setItem("gemini_model", b.dataset.mod); renderSettingsTab(); }; });
+        mainView.querySelectorAll("[data-asxm]").forEach((b) => { b.onclick = () => { haptic(6); localStorage.setItem("abhidhan_as_x_mode", b.dataset.asxm); audioByteCache.clear(); toast(b.dataset.asxm === "ipa" ? "Exact Assamese /x/ IPA Lock active" : "Pure Assamese Script (as-IN) active"); renderSettingsTab(); }; });
         const keyInpEl = document.getElementById("apiKeyInp");
         const toggleVisBtn = document.getElementById("toggleKeyVisBtn");
         toggleVisBtn.onclick = () => {
@@ -9818,7 +9831,7 @@ Return strictly valid JSON array:
           }
           toast("Refreshed Assamese /x/ voice persona — testing now...");
           renderSettingsTab();
-          playPronunciation("", "সৰু সৰু, সুৰক্ষিত, অসম", "as");
+          playPronunciation("", "সুস্থ, শুভ, সৰু সৰু, সুৰক্ষিত", "as");
         };
         document.getElementById("clrAudioCacheBtn").onclick = async () => {
           audioByteCache.clear();
