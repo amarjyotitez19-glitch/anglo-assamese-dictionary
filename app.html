@@ -1277,7 +1277,7 @@
           <div class="app-emblem" id="appEmblem"><span>অ</span><i>✦</i></div>
           <div class="brand">
             <h1>অভিধান AI Pro</h1>
-            <small id="verBadge">v6.0.0 • Trilingual OS Edition</small>
+            <small id="verBadge">v6.1.0 • Fast & Polished Pro</small>
           </div>
         </div>
         <div class="hdr-actions">
@@ -1414,7 +1414,7 @@
     (function () {
       localStorage.removeItem("abhidhan_ota_boot_guard");
 
-      const APP_VERSION = "6.0.0";
+      const APP_VERSION = "6.1.0";
       const BOOT_INFO = window.__ABHIDHAN_BOOT__ || { apkVersion: APP_VERSION, defaultRepo: "__GITHUB_REPO__", source: "bundled", activeVersion: APP_VERSION };
       const EFFECTIVE_VERSION = BOOT_INFO.activeVersion || APP_VERSION;
 
@@ -1838,6 +1838,20 @@
       let wsTone = "formal";
       let wsPolishResult = null;
       let exploreCat = "all";
+      let exploreLimit = 60;
+      let lookupTrail = [];
+
+      // Pre-parsed 0ms in-memory index for all 2,595 offline trilingual core words (zero .split("|") per keystroke!)
+      const CORE_INDEX = CORE_LEXICON_RAW.map((ln) => {
+        const p = ln.split("|");
+        const en = p[0] || "", as = p[1] || "", hi = p[2] || "", pos = p[3] || "", def = p[4] || "";
+        return {
+          en, as, hi, pos, def,
+          enL: en.toLowerCase(),
+          ch0: en ? en[0].toUpperCase() : "",
+          hay: `${en} ${as} ${hi} ${def}`.toLowerCase()
+        };
+      });
       let gkSubMode = "practice";
       let mockSession = null;
 
@@ -2003,7 +2017,7 @@
           syncedAt: Date.now(),
           bookmarks, customFolders, wordNotesMap, savedArticles: savedArticles.slice(0, 60),
           calEventsMap, savedKbItems: savedKbItems.slice(0, 80), activityDays,
-          sm2State, completedLessons: Array.from(completedLessons),
+          sm2Map, completedLessons: Array.from(completedLessons),
           userXP, userStats, mastered: Array.from(masteredSet), recents: recents.slice(0, 40)
         };
       }
@@ -2063,7 +2077,8 @@
             Object.entries(d.activityDays).forEach(([k, v]) => { activityDays[k] = Math.max(activityDays[k] || 0, Number(v) || 0); });
             safeSaveJSON("abhidhan_activity_days", activityDays);
           }
-          if (d.sm2State && typeof d.sm2State === "object") { sm2State = { ...d.sm2State, ...sm2State }; safeSaveJSON("abhidhan_sm2", sm2State); }
+          const cloudSm2 = d.sm2Map || d.sm2State;
+          if (cloudSm2 && typeof cloudSm2 === "object") { sm2Map = { ...cloudSm2, ...sm2Map }; safeSaveJSON("abhidhan_sm2", sm2Map); }
           if (Array.isArray(d.completedLessons)) { d.completedLessons.forEach((id) => completedLessons.add(id)); safeSaveJSON("abhidhan_lessons_done", Array.from(completedLessons)); }
           if (typeof d.userXP === "number" && d.userXP > userXP) { userXP = d.userXP; localStorage.setItem("abhidhan_xp", String(userXP)); }
           if (Array.isArray(d.mastered)) { d.mastered.forEach((m) => masteredSet.add(m)); safeSaveJSON("abhidhan_mastered", Array.from(masteredSet)); }
@@ -2269,7 +2284,7 @@
       let worldSubTab = "news";
       let newsCategory = "assam_as";
       let newsCustomQuery = "";
-      let newsCache = {};
+      let newsCache = safeReadJSON("abhidhan_news_cache_v61", {});
       let newsLoading = false;
       let newsError = "";
       let histSub = "assam";
@@ -2376,7 +2391,20 @@
         newsLoading = false;
         if (parsed.length) {
           newsCache[cacheKey] = { ts: Date.now(), items: parsed };
+          try {
+            // Keep persisted offline news cache compact (max 8 channels, 15 headlines each)
+            const compact = {};
+            Object.entries(newsCache).slice(-8).forEach(([k, v]) => {
+              if (v && Array.isArray(v.items)) compact[k] = { ts: v.ts, items: v.items.slice(0, 15) };
+            });
+            safeSaveJSON("abhidhan_news_cache_v61", compact);
+          } catch {}
           return parsed;
+        }
+        // Offline fallback: return last cached headlines cleanly instead of an empty error!
+        if (cached && Array.isArray(cached.items) && cached.items.length) {
+          toast("Offline — showing last saved headlines");
+          return cached.items;
         }
         newsError = "Could not load live headlines — check internet & tap Refresh";
         return [];
@@ -4822,44 +4850,96 @@ Return strictly valid JSON:
 
         const mySugSeq = ++sugSeq;
         sugTimer = setTimeout(async () => {
+          const isAs = /[\u0980-\u09FF]/.test(q);
+          const isHi = /[\u0900-\u097F]/.test(q);
+          const ql = q.toLowerCase();
+
+          // 1. Instant 0ms matches from pre-parsed 2,595-word CORE_INDEX
+          const offlineHits = [];
+          for (let i = 0; i < CORE_INDEX.length && offlineHits.length < 5; i++) {
+            const it = CORE_INDEX[i];
+            if (!isAs && !isHi && it.enL.startsWith(ql)) offlineHits.push(it.en);
+            else if (isAs && it.as && it.as.includes(q)) offlineHits.push(it.as.split(",")[0].trim());
+            else if (isHi && it.hi && it.hi.includes(q)) offlineHits.push(it.hi.split(",")[0].trim());
+          }
+
+          // 2. Instant Universal App Shortcuts (Holidays, Assamese Writers, Districts, History, Science, Verbs)
+          const quickLinks = [];
+          if (q.length >= 2) {
+            const holHit = ASSAM_HOLIDAYS.find((h) => h[0].startsWith("2027") && (h[1] + " " + h[2]).toLowerCase().includes(ql));
+            if (holHit) quickLinks.push({ kind: "hol", tag: "পঞ্জিকা", label: `${holHit[2]} (${holHit[0].slice(5)})`, data: holHit[0] });
+            const wrHit = AXOMIYA_WRITERS.find((w) => (w.name + " " + w.works).toLowerCase().includes(ql));
+            if (wrHit) quickLinks.push({ kind: "writer", tag: "সাহিত্য", label: wrHit.name, data: wrHit.name });
+            const distHit = ASSAM_35_DISTRICTS.find((d) => (d[0] + " " + d[1]).toLowerCase().includes(ql));
+            if (distHit && quickLinks.length < 2) quickLinks.push({ kind: "dist", tag: "জিলা", label: `${distHit[0]} • ${distHit[1]}`, data: distHit[0] });
+            const vHit = TRILINGUAL_VERBS.find((v) => (v.en + " " + v.as + " " + v.hi).toLowerCase().includes(ql));
+            if (vHit && quickLinks.length < 2) quickLinks.push({ kind: "verb", tag: "Verb", label: `${vHit.en} • ${vHit.as}`, data: vHit.en });
+          }
+
+          if (offlineHits.length || quickLinks.length) renderSuggestions(offlineHits, quickLinks);
+
           try {
-            const isAs = /[\u0980-\u09FF]/.test(q);
-            const isHi = /[\u0900-\u097F]/.test(q);
-            const ql = q.toLowerCase();
-            // Instant 0ms offline matches from the 637-word Core Lexicon
-            const offlineHits = [];
-            for (let i = 0; i < CORE_LEXICON_RAW.length && offlineHits.length < 4; i++) {
-              const p = CORE_LEXICON_RAW[i].split("|");
-              if (!isAs && !isHi && p[0].toLowerCase().startsWith(ql)) offlineHits.push(p[0]);
-              else if (isAs && p[1] && p[1].includes(q)) offlineHits.push(p[1].split(",")[0].trim());
-              else if (isHi && p[2] && p[2].includes(q)) offlineHits.push(p[2].split(",")[0].trim());
-            }
-            if (offlineHits.length) renderSuggestions(offlineHits);
             let items = [];
             if (isAs) {
-              const res = await fetchJSON(`https://as.wiktionary.org/w/api.php?action=opensearch&search=${encodeURIComponent(q)}&limit=6&origin=*`, {}, 3800);
+              const res = await fetchJSON(`https://as.wiktionary.org/w/api.php?action=opensearch&search=${encodeURIComponent(q)}&limit=5&origin=*`, {}, 3500);
               items = Array.isArray(res[1]) ? res[1] : [];
             } else if (isHi) {
-              const res = await fetchJSON(`https://hi.wiktionary.org/w/api.php?action=opensearch&search=${encodeURIComponent(q)}&limit=6&origin=*`, {}, 3800);
+              const res = await fetchJSON(`https://hi.wiktionary.org/w/api.php?action=opensearch&search=${encodeURIComponent(q)}&limit=5&origin=*`, {}, 3500);
               items = Array.isArray(res[1]) ? res[1] : [];
             } else {
-              const res = await fetchJSON(`https://api.datamuse.com/sug?s=${encodeURIComponent(q)}&max=6`, {}, 3800);
+              const res = await fetchJSON(`https://api.datamuse.com/sug?s=${encodeURIComponent(q)}&max=5`, {}, 3500);
               items = (res || []).map((x) => x.word);
             }
             if (mySugSeq !== sugSeq || document.activeElement !== searchInput) return;
+            const mergedSug = [...new Set([...offlineHits, ...items])].slice(0, 6);
             if (sugCache.size > 100) sugCache.delete(sugCache.keys().next().value);
-            sugCache.set(cacheKey, items);
-            const mergedSug = [...new Set([...offlineHits, ...items])].slice(0, 6); renderSuggestions(mergedSug);
-          } catch { if (mySugSeq === sugSeq) suggestBox.classList.remove("open"); }
-        }, 160);
+            sugCache.set(cacheKey, mergedSug);
+            renderSuggestions(mergedSug, quickLinks);
+          } catch {
+            // Keep instant offline dictionary & app matches open cleanly even when offline!
+            if (mySugSeq === sugSeq && !offlineHits.length && !quickLinks.length) suggestBox.classList.remove("open");
+          }
+        }, 140);
       });
 
-      function renderSuggestions(items) {
-        if (!items || !items.length) { suggestBox.classList.remove("open"); return; }
-        suggestBox.innerHTML = items.map((w) => `<div class="suggest-item" data-s="${esc(w)}"><span>${esc(w)}</span><span style="opacity:.45">↗</span></div>`).join("");
+      function renderSuggestions(items, quickLinks = []) {
+        const hasWords = Array.isArray(items) && items.length > 0;
+        const hasQuick = Array.isArray(quickLinks) && quickLinks.length > 0;
+        if (!hasWords && !hasQuick) { suggestBox.classList.remove("open"); return; }
+        const wordRows = (items || []).map((w) => `<div class="suggest-item" data-s="${esc(w)}"><span>${esc(w)}</span><span style="opacity:.45">↗</span></div>`).join("");
+        const quickRows = (quickLinks || []).map((ql, qi) => `<div class="suggest-item" data-qlink="${qi}" style="background:var(--accent-soft);"><span style="font-weight:700;" lang="as">${esc(ql.label)}</span><span class="badge ai" style="font-size:0.65rem;padding:2px 7px;">${esc(ql.tag)}</span></div>`).join("");
+        suggestBox.innerHTML = wordRows + quickRows;
         suggestBox.classList.add("open");
-        suggestBox.querySelectorAll(".suggest-item").forEach((el) => {
+        suggestBox.querySelectorAll("[data-s]").forEach((el) => {
           el.onclick = () => { suggestBox.classList.remove("open"); lookupWord(el.dataset.s); };
+        });
+        suggestBox.querySelectorAll("[data-qlink]").forEach((el) => {
+          el.onclick = () => {
+            suggestBox.classList.remove("open");
+            const ql = quickLinks[Number(el.dataset.qlink)];
+            if (!ql) return;
+            haptic(7);
+            if (ql.kind === "hol") {
+              const jp = parseIsoDate(ql.data);
+              calViewYear = jp.y; calViewMonth = jp.m; calSelectedIso = ql.data;
+              const ad = getAssameseDate(jp.y, jp.m, jp.d);
+              if (ad.startIdx >= 0) calAsIdx = ad.startIdx;
+              setTab("calendar");
+            } else if (ql.kind === "writer") {
+              const w = AXOMIYA_WRITERS.find((x) => x.name === ql.data);
+              if (w) openKbDetailSheet({ badge: "✍ বৰেণ্য সাহিত্যিক", title: w.name, subtitle: w.title, works: w.works, asBody: w.note, facts: w.facts, wiki: w.wiki });
+            } else if (ql.kind === "dist") {
+              const d = ASSAM_35_DISTRICTS.find((x) => x[0] === ql.data);
+              if (d) {
+                const mEn = d[0].match(/\(([^)]+)\)/);
+                openKbDetailSheet({ badge: `📍 অসম জিলা • ${d[2]}`, title: d[0], subtitle: `সদৰ: ${d[1]} • ${d[2]}`, asBody: `${d[0]} অসমৰ ৩৫খন জিলাৰ ভিতৰত অন্যতম। সদৰ: ${d[1]}।`, enBody: `${d[0]} district, headquarters ${d[1]} (${d[2]}).`, facts: [`জিলা সদৰ: ${d[1]}`, `অঞ্চল: ${d[2]}`], wiki: (mEn ? mEn[1] : d[0]) + " district" });
+              }
+            } else if (ql.kind === "verb") {
+              const vIdx = TRILINGUAL_VERBS.findIndex((x) => x.en === ql.data);
+              verbSearchQ = ""; verbSelectedIdx = vIdx >= 0 ? vIdx : 0;
+              learnPillar = "academy"; learnTrack = "verbs"; setTab("ai");
+            }
+          };
         });
       }
       document.addEventListener("click", (e) => { if (!e.target.closest(".search-wrap")) suggestBox.classList.remove("open"); });
@@ -5139,7 +5219,17 @@ Return strictly valid JSON:
         const ants = [...new Set(e.meanings.flatMap((m) => m.ants || []))].slice(0, 9);
         const rels = (e.related || []).filter((r) => !syns.includes(r)).slice(0, 7);
 
+        if (e.en && lookupTrail[lookupTrail.length - 1] !== e.en) {
+          lookupTrail.push(e.en);
+          if (lookupTrail.length > 20) lookupTrail.shift();
+        }
+        const prevTrailWord = lookupTrail.length >= 2 ? lookupTrail[lookupTrail.length - 2] : "";
+
         mainView.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+            <button class="pill" id="lkHomeBackBtn" style="height:30px;font-size:0.74rem;padding:0 12px;">← Home</button>
+            ${prevTrailWord ? `<button class="pill" id="lkPrevWordBtn" style="height:30px;font-size:0.73rem;padding:0 11px;">↩ ${esc(prevTrailWord.slice(0, 18))}</button>` : `<span style="font-size:0.72rem;color:var(--text-2);font-weight:700;">Trilingual Lookup</span>`}
+          </div>
           <article class="card">
             <div class="row-between">
               <div>
@@ -5248,6 +5338,9 @@ Return strictly valid JSON:
           <div id="aiSlot"></div>
         `;
 
+        document.getElementById("lkHomeBackBtn").onclick = () => { haptic(6); currentEntry = null; lookupTrail = []; renderLookupTab(); };
+        const lkPrevBtn = document.getElementById("lkPrevWordBtn");
+        if (lkPrevBtn && prevTrailWord) lkPrevBtn.onclick = () => { haptic(6); lookupTrail.pop(); const target = lookupTrail.pop() || prevTrailWord; lookupWord(target); };
         const refBadge = document.getElementById("refreshLiveBadge");
         if (refBadge) refBadge.onclick = () => lookupWord(e.query || e.en, true);
         document.getElementById("speakEnBtn").onclick = (ev) => playPronunciation(e.audio, e.en, "en", ev.currentTarget);
@@ -6493,7 +6586,11 @@ Return strictly valid JSON:
                     ${d.as ? `<div style="color:var(--accent);font-weight:600;"><strong>অসমীয়া:</strong> ${esc(d.as)}</div>` : ""}
                     ${d.hi ? `<div style="color:var(--text-2);"><strong>हिन्दी:</strong> ${esc(d.hi)}</div>` : ""}
                   </div>
-                  <button class="btn-grad" data-coach="${idx}" style="margin-top:10px;">${SVG_ICONS.mic}<span>Record & Check Pronunciation</span></button>
+                  <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;">
+                    <button class="btn-grad" data-coach="${idx}" style="margin-top:0;flex:1;min-width:140px;">${SVG_ICONS.mic}<span>AI Coach Check</span></button>
+                    <button class="btn-soft ${shadowRecording && shadowForKey === "sp_" + idx ? "commute-active" : ""}" data-spsh="${idx}" style="margin-top:0;width:auto;font-size:0.76rem;padding:9px 11px;">${shadowRecording && shadowForKey === "sp_" + idx ? "⏹ Stop" : "🎙 Shadow"}</button>
+                    ${shadowAudioUrl && shadowForKey === "sp_" + idx ? `<button class="btn-soft" data-spcmp="${idx}" style="margin-top:0;width:auto;font-size:0.76rem;padding:9px 11px;">⇄ Compare</button>` : ""}
+                  </div>
                 </div>
               `).join("")}
             `;
@@ -6505,6 +6602,16 @@ Return strictly valid JSON:
             aBody.querySelectorAll("[data-sp-norm]").forEach((b) => { b.onclick = (ev) => playWithSpeed(drills[Number(b.dataset.spNorm)].line, 1.0, ev.currentTarget); });
             aBody.querySelectorAll("[data-coach]").forEach((b) => {
               b.onclick = () => runPronunciationCoach(drills[Number(b.dataset.coach)].line, learnLang, b);
+            });
+            aBody.querySelectorAll("[data-spsh]").forEach((b) => {
+              b.onclick = () => toggleShadowRecord("sp_" + b.dataset.spsh, () => renderAITab());
+            });
+            aBody.querySelectorAll("[data-spcmp]").forEach((b) => {
+              b.onclick = async (ev) => {
+                const idx = Number(b.dataset.spcmp);
+                await playPronunciation("", drills[idx].line, learnLang, ev.currentTarget);
+                setTimeout(() => playShadowRecording(), 450);
+              };
             });
             return;
           }
@@ -6715,14 +6822,8 @@ Return strictly valid JSON:
             return;
           }
 
-          // --- Track 1B: Interactive Trilingual Verb Conjugator & Tense Matrix ---
+          // --- Track 1B: Interactive Trilingual Verb Conjugator & Tense Matrix (Live Zero-Focus-Loss Search!) ---
           if (learnTrack === "verbs") {
-            const qf = verbSearchQ.trim().toLowerCase();
-            const vList = qf
-              ? TRILINGUAL_VERBS.filter((v) => (v.en + " " + v.as + " " + v.hi + " " + v.v2).toLowerCase().includes(qf))
-              : TRILINGUAL_VERBS;
-            const curV = vList[Math.max(0, Math.min(vList.length - 1, verbSelectedIdx))] || TRILINGUAL_VERBS[0];
-
             aBody.innerHTML = `
               <div class="card ai-glow">
                 <span class="badge ai">✦ Trilingual Verb Conjugator (EN • অসমীয়া • हिन्दी)</span>
@@ -6731,67 +6832,90 @@ Return strictly valid JSON:
                   <input id="verbSearchInp" class="field" style="margin-top:0;padding:8px 12px;font-size:0.84rem;" placeholder="Filter 20 offline verbs or type ANY verb for AI..." value="${esc(verbSearchQ)}" />
                   <button class="go-btn" id="verbAiConjBtn" style="height:38px;padding:0 12px;white-space:nowrap;">✦ AI Verb</button>
                 </div>
-                <div class="folder-strip" style="margin-top:9px;">
-                  ${vList.map((v, i) => `<button class="folder-chip ${v.en === curV.en ? "active" : ""}" data-vsel="${i}">${esc(v.en)} • ${esc(v.as)}</button>`).join("")}
-                </div>
+                <div class="folder-strip" style="margin-top:9px;" id="verbChipsHost"></div>
               </div>
-
-              ${verbAiResult ? `
-                <div class="card ai-glow">
-                  <div class="row-center">
-                    <span class="badge ai">✦ AI Conjugation: ${esc(verbAiResult.verb)}</span>
-                    <button class="c-btn sm" id="clrVerbAiBtn" title="Close">${SVG_ICONS.clear}</button>
-                  </div>
-                  <div class="md-body" lang="as" style="margin-top:8px;">${renderMD(verbAiResult.text)}</div>
-                </div>` : ""}
-
-              <div class="card">
-                <div class="row-between">
-                  <div>
-                    <div class="word-h" style="font-size:1.36rem;">${esc(curV.en)}</div>
-                    <div class="sub-line">V2: ${esc(curV.v2)} • V3: ${esc(curV.v3)} • -ing: ${esc(curV.ing)}</div>
-                  </div>
-                  <div class="icon-row">
-                    <button class="c-btn sm" id="vSpkEn" title="Listen EN">${SVG_ICONS.speaker}</button>
-                    <button class="c-btn sm" id="vSpkAs" title="Listen Assamese">${SVG_ICONS.voiceAs}</button>
-                  </div>
-                </div>
-                <div class="as-hero" lang="as" style="font-size:1.22rem;margin:6px 0 2px;">${esc(curV.as)} <span style="font-size:0.9rem;color:var(--text-2);font-weight:700;">• हिन्दी: ${esc(curV.hi)}</span></div>
-                ${curV.rows.map((r, rIdx) => `
-                  <div class="verb-row">
-                    <div class="verb-row-head">
-                      <span class="badge">${esc(r[0])}</span>
-                      <div class="icon-row">
-                        <button class="c-btn sm" data-vrspk-en="${rIdx}" title="EN">${SVG_ICONS.speaker}</button>
-                        <button class="c-btn sm" data-vrspk-as="${rIdx}" title="অসমীয়া">${SVG_ICONS.voiceAs}</button>
-                      </div>
-                    </div>
-                    <div style="font-size:0.84rem;font-weight:700;">${esc(r[1])}</div>
-                    <div style="font-size:0.92rem;font-weight:700;color:var(--accent);margin-top:3px;" lang="as">${esc(r[2])}</div>
-                    <div style="font-size:0.82rem;color:var(--text-2);margin-top:2px;">${esc(r[3])}</div>
-                  </div>
-                `).join("")}
-              </div>
+              <div id="verbAiSlot"></div>
+              <div id="verbCardHost"></div>
             `;
 
-            aBody.querySelectorAll("[data-vsel]").forEach((b) => { b.onclick = () => { haptic(5); verbSelectedIdx = Number(b.dataset.vsel); renderAITab(); }; });
-            document.getElementById("vSpkEn").onclick = (ev) => playPronunciation("", `${curV.en}, ${curV.v2}, ${curV.v3}`, "en", ev.currentTarget);
-            document.getElementById("vSpkAs").onclick = (ev) => playPronunciation("", curV.as, "as", ev.currentTarget);
-            aBody.querySelectorAll("[data-vrspk-en]").forEach((b) => {
-              b.onclick = (ev) => playPronunciation("", curV.rows[Number(b.dataset.vrspkEn)][1], "en", ev.currentTarget);
-            });
-            aBody.querySelectorAll("[data-vrspk-as]").forEach((b) => {
-              b.onclick = (ev) => playPronunciation("", curV.rows[Number(b.dataset.vrspkAs)][2].replace(/•/g, ","), "as", ev.currentTarget);
-            });
-            const clrVa = document.getElementById("clrVerbAiBtn");
-            if (clrVa) clrVa.onclick = () => { verbAiResult = null; renderAITab(); };
-            document.getElementById("verbSearchInp").oninput = (ev) => {
-              verbSearchQ = ev.target.value;
-              const matchIdx = TRILINGUAL_VERBS.findIndex((v) => (v.en + " " + v.as + " " + v.hi).toLowerCase().includes(verbSearchQ.trim().toLowerCase()));
-              if (matchIdx >= 0) verbSelectedIdx = 0;
+            const renderVerbDynamic = () => {
+              const qf = verbSearchQ.trim().toLowerCase();
+              const vList = qf
+                ? TRILINGUAL_VERBS.filter((v) => (v.en + " " + v.as + " " + v.hi + " " + v.v2 + " " + v.v3).toLowerCase().includes(qf))
+                : TRILINGUAL_VERBS;
+              const curV = vList[Math.max(0, Math.min(vList.length - 1, verbSelectedIdx))] || vList[0] || TRILINGUAL_VERBS[0];
+
+              const chipsEl = document.getElementById("verbChipsHost");
+              if (chipsEl) {
+                chipsEl.innerHTML = vList.length
+                  ? vList.map((v, i) => `<button class="folder-chip ${v.en === curV.en ? "active" : ""}" data-vsel="${i}">${esc(v.en)} • ${esc(v.as)}</button>`).join("")
+                  : `<span style="font-size:0.78rem;color:var(--text-2);padding:4px 2px;">Not in offline list — tap <strong>✦ AI Verb</strong> above to conjugate “${esc(verbSearchQ)}”</span>`;
+                chipsEl.querySelectorAll("[data-vsel]").forEach((b) => {
+                  b.onclick = () => { haptic(5); verbSelectedIdx = Number(b.dataset.vsel); renderVerbDynamic(); };
+                });
+              }
+
+              const aiSlot = document.getElementById("verbAiSlot");
+              if (aiSlot) {
+                aiSlot.innerHTML = verbAiResult ? `
+                  <div class="card ai-glow no-anim">
+                    <div class="row-center">
+                      <span class="badge ai">✦ AI Conjugation: ${esc(verbAiResult.verb)}</span>
+                      <button class="c-btn sm" id="clrVerbAiBtn" title="Close">${SVG_ICONS.clear}</button>
+                    </div>
+                    <div class="md-body" lang="as" style="margin-top:8px;">${renderMD(verbAiResult.text)}</div>
+                  </div>` : "";
+                const clrVa = document.getElementById("clrVerbAiBtn");
+                if (clrVa) clrVa.onclick = () => { verbAiResult = null; renderVerbDynamic(); };
+              }
+
+              const cardEl = document.getElementById("verbCardHost");
+              if (cardEl && curV) {
+                cardEl.innerHTML = `
+                  <div class="card no-anim">
+                    <div class="row-between">
+                      <div>
+                        <div class="word-h" style="font-size:1.36rem;">${esc(curV.en)}</div>
+                        <div class="sub-line">V2: ${esc(curV.v2)} • V3: ${esc(curV.v3)} • -ing: ${esc(curV.ing)}</div>
+                      </div>
+                      <div class="icon-row">
+                        <button class="c-btn sm" id="vSpkEn" title="Listen EN">${SVG_ICONS.speaker}</button>
+                        <button class="c-btn sm" id="vSpkAs" title="Listen Assamese">${SVG_ICONS.voiceAs}</button>
+                      </div>
+                    </div>
+                    <div class="as-hero" lang="as" style="font-size:1.22rem;margin:6px 0 2px;">${esc(curV.as)} <span style="font-size:0.9rem;color:var(--text-2);font-weight:700;">• हिन्दी: ${esc(curV.hi)}</span></div>
+                    ${curV.rows.map((r, rIdx) => `
+                      <div class="verb-row">
+                        <div class="verb-row-head">
+                          <span class="badge">${esc(r[0])}</span>
+                          <div class="icon-row">
+                            <button class="c-btn sm" data-vrspk-en="${rIdx}" title="EN">${SVG_ICONS.speaker}</button>
+                            <button class="c-btn sm" data-vrspk-as="${rIdx}" title="অসমীয়া">${SVG_ICONS.voiceAs}</button>
+                          </div>
+                        </div>
+                        <div style="font-size:0.84rem;font-weight:700;">${esc(r[1])}</div>
+                        <div style="font-size:0.92rem;font-weight:700;color:var(--accent);margin-top:3px;" lang="as">${esc(r[2])}</div>
+                        <div style="font-size:0.82rem;color:var(--text-2);margin-top:2px;">${esc(r[3])}</div>
+                      </div>
+                    `).join("")}
+                  </div>`;
+                document.getElementById("vSpkEn").onclick = (ev) => playPronunciation("", `${curV.en}, ${curV.v2}, ${curV.v3}`, "en", ev.currentTarget);
+                document.getElementById("vSpkAs").onclick = (ev) => playPronunciation("", curV.as, "as", ev.currentTarget);
+                cardEl.querySelectorAll("[data-vrspk-en]").forEach((b) => {
+                  b.onclick = (ev) => playPronunciation("", curV.rows[Number(b.dataset.vrspkEn)][1], "en", ev.currentTarget);
+                });
+                cardEl.querySelectorAll("[data-vrspk-as]").forEach((b) => {
+                  b.onclick = (ev) => playPronunciation("", curV.rows[Number(b.dataset.vrspkAs)][2].replace(/•/g, ","), "as", ev.currentTarget);
+                });
+              }
             };
+
+            renderVerbDynamic();
+            const vInp = document.getElementById("verbSearchInp");
+            vInp.oninput = () => { verbSearchQ = vInp.value; verbSelectedIdx = 0; renderVerbDynamic(); };
+            vInp.addEventListener("keydown", (e) => { if (e.key === "Enter") document.getElementById("verbAiConjBtn").click(); });
             document.getElementById("verbAiConjBtn").onclick = async () => {
-              const qv = (document.getElementById("verbSearchInp").value || "").trim();
+              const qv = (vInp.value || "").trim();
               if (!qv) { toast("Type any English, Assamese, or Hindi verb first"); return; }
               if (!getGeminiKey()) { toast("Add free Gemini API key in System for AI Verb Conjugator"); setTab("settings"); return; }
               setLoading(true);
@@ -6805,7 +6929,7 @@ Return strictly valid JSON:
                 const reply = await callGemini(prompt, false);
                 verbAiResult = { verb: qv, text: reply };
                 awardXP(10, "drills");
-                renderAITab();
+                renderVerbDynamic();
               } catch (e) { toast("AI Verb error: " + e.message); }
               finally { setLoading(false); }
             };
@@ -8312,18 +8436,18 @@ Return strictly valid JSON array:
             const lh = document.getElementById("exploreListHost");
             if (!lh) return;
             const q = exploreQuery.trim().toLowerCase();
-            const hits = [];
-            for (let i = 0; i < CORE_LEXICON_RAW.length; i++) {
-              const p = CORE_LEXICON_RAW[i].split("|");
-              const en = p[0] || "", as = p[1] || "", hi = p[2] || "", pos = p[3] || "", def = p[4] || "";
-              if (exploreLetter !== "All" && !en.toUpperCase().startsWith(exploreLetter)) continue;
-              if (!matchesExploreCategory(en, pos, def, exploreCat)) continue;
-              if (q && !(en + " " + as + " " + hi + " " + def).toLowerCase().includes(q)) continue;
-              hits.push({ en, as, hi, pos, def });
-              if (hits.length >= 60) break;
+            const allMatches = [];
+            for (let i = 0; i < CORE_INDEX.length; i++) {
+              const it = CORE_INDEX[i];
+              if (exploreLetter !== "All" && it.ch0 !== exploreLetter) continue;
+              if (!matchesExploreCategory(it.en, it.pos, it.def, exploreCat)) continue;
+              if (q && !it.hay.includes(q)) continue;
+              allMatches.push(it);
             }
-            lh.innerHTML = hits.length ? hits.map((it, idx) => {
-              const isSaved = bookmarks.some((b) => b.en.toLowerCase() === it.en.toLowerCase());
+            const shown = allMatches.slice(0, exploreLimit);
+            const countHdr = `<div style="font-size:0.74rem;font-weight:700;color:var(--text-2);padding:0 4px 8px;display:flex;justify-content:space-between;"><span>Showing ${shown.length} of ${allMatches.length.toLocaleString()} matches</span><span>Tap any word for full card</span></div>`;
+            lh.innerHTML = shown.length ? (countHdr + shown.map((it, idx) => {
+              const isSaved = bookmarks.some((b) => b.en.toLowerCase() === it.enL);
               return `
                 <article class="card lazy-item no-anim" style="cursor:pointer;" data-expopen="${esc(it.en)}">
                   <div class="row-between">
@@ -8331,6 +8455,7 @@ Return strictly valid JSON array:
                       <div class="word-h" style="font-size:1.14rem;">${esc(it.en)} ${it.pos ? `<span class="badge" style="vertical-align:middle;">${esc(it.pos)}</span>` : ""}</div>
                     </div>
                     <div class="icon-row">
+                      <button class="c-btn sm" data-expspken="${idx}" title="Listen English">${SVG_ICONS.speaker}</button>
                       <button class="c-btn sm" data-expspk="${idx}" title="Listen Assamese">${SVG_ICONS.voiceAs}</button>
                       <button class="c-btn sm" data-expstar="${idx}" style="color:${isSaved ? "#f59e0b" : "var(--text)"};" title="Save">${isSaved ? SVG_ICONS.starSolid : SVG_ICONS.starOutline}</button>
                     </div>
@@ -8339,33 +8464,38 @@ Return strictly valid JSON array:
                   ${it.hi ? `<div style="font-size:0.83rem;font-weight:600;">हिन्दी: ${esc(it.hi)}</div>` : ""}
                   ${it.def ? `<div style="font-size:0.8rem;color:var(--text-2);margin-top:2px;">${esc(it.def)}</div>` : ""}
                 </article>`;
-            }).join("") : `<div class="card empty">No matching offline words found.</div>`;
+            }).join("") + (allMatches.length > shown.length ? `<button class="btn-soft" id="expLoadMoreBtn" style="margin-top:4px;">Load More (+60 • ${allMatches.length - shown.length} remaining)</button>` : "")) : `<div class="card empty">No matching offline words found.</div>`;
 
             lh.querySelectorAll("[data-expopen]").forEach((el) => { el.onclick = () => lookupWord(el.dataset.expopen); });
+            lh.querySelectorAll("[data-expspken]").forEach((b) => {
+              b.onclick = (ev) => { ev.stopPropagation(); playPronunciation("", shown[Number(b.dataset.expspken)].en, "en", ev.currentTarget); };
+            });
             lh.querySelectorAll("[data-expspk]").forEach((b) => {
-              b.onclick = (ev) => { ev.stopPropagation(); playPronunciation("", hits[Number(b.dataset.expspk)].as, "as", ev.currentTarget); };
+              b.onclick = (ev) => { ev.stopPropagation(); playPronunciation("", shown[Number(b.dataset.expspk)].as, "as", ev.currentTarget); };
             });
             lh.querySelectorAll("[data-expstar]").forEach((b) => {
               b.onclick = (ev) => {
                 ev.stopPropagation(); haptic(6);
-                const it = hits[Number(b.dataset.expstar)];
-                const exIdx = bookmarks.findIndex((x) => x.en.toLowerCase() === it.en.toLowerCase());
+                const it = shown[Number(b.dataset.expstar)];
+                const exIdx = bookmarks.findIndex((x) => x.en.toLowerCase() === it.enL);
                 if (exIdx >= 0) { bookmarks.splice(exIdx, 1); toast("Removed from Vault"); }
                 else { bookmarks.unshift({ en: it.en, as: it.as, hi: it.hi, ipa: "", def: it.def, folder: "Favorites" }); toast("Saved to Vault"); }
                 saveAllBookmarks();
                 renderExploreList();
               };
             });
+            const lmBtn = document.getElementById("expLoadMoreBtn");
+            if (lmBtn) lmBtn.onclick = () => { haptic(5); exploreLimit += 60; renderExploreList(); };
           };
 
           renderExploreList();
           body.querySelectorAll("[data-az]").forEach((b) => {
-            b.onclick = () => { haptic(5); exploreLetter = b.dataset.az; renderStudyTab(); };
+            b.onclick = () => { haptic(5); exploreLetter = b.dataset.az; exploreLimit = 60; renderStudyTab(); };
           });
           body.querySelectorAll("[data-ecat]").forEach((b) => {
-            b.onclick = () => { haptic(5); exploreCat = b.dataset.ecat; renderStudyTab(); };
+            b.onclick = () => { haptic(5); exploreCat = b.dataset.ecat; exploreLimit = 60; renderStudyTab(); };
           });
-          document.getElementById("expSearchInp").oninput = (ev) => { exploreQuery = ev.target.value; renderExploreList(); };
+          document.getElementById("expSearchInp").oninput = (ev) => { exploreQuery = ev.target.value; exploreLimit = 60; renderExploreList(); };
         } else if (studyMode === "cards") {
           fcIndex = ((fcIndex % deck.length) + deck.length) % deck.length;
           const card = deck[fcIndex];
@@ -8999,7 +9129,7 @@ Return strictly valid JSON array:
           };
           const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
           const u = URL.createObjectURL(blob);
-          const a = document.createElement("a"); a.href = u; a.download = "abhidhan-v4.3-full-backup.json"; a.click();
+          const a = document.createElement("a"); a.href = u; a.download = "abhidhan-v6.1-full-backup.json"; a.click();
           setTimeout(() => URL.revokeObjectURL(u), 1000);
           toast("Full Hyper-Vault backup saved");
         };
@@ -9324,7 +9454,9 @@ Return strictly valid JSON array:
           const val = document.getElementById("calNoteInp").value.trim();
           if (val) calEventsMap[selP.iso] = val; else delete calEventsMap[selP.iso];
           saveCalEvents();
-          toast(val ? "Calendar reminder saved" : "Reminder cleared");
+          syncAndroidWidget();
+          if (localStorage.getItem("abhidhan_daily_notif") === "true") syncNativeDailyNotification(false);
+          toast(val ? "Calendar reminder saved & synced" : "Reminder cleared");
           renderCalendarTab();
         };
         document.getElementById("calNoteInp").addEventListener("keydown", (e) => { if (e.key === "Enter") document.getElementById("saveCalNoteBtn").click(); });
@@ -9556,6 +9688,7 @@ Return strictly valid JSON array:
 
       function setTab(tab, doRender = true, tapEvent = null) {
         if (commutePlaying && tab !== "study") { commutePlaying = false; clearTimeout(commuteTimer); stopAudio(); }
+        if (shadowRecording) stopShadowRecording();
         tabScrollPos[activeTab] = mainScroller.scrollTop;
         const changed = activeTab !== tab;
         activeTab = tab;
@@ -9989,6 +10122,7 @@ Return strictly valid JSON array:
         const capApp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
         if (capApp && typeof capApp.addListener === "function") {
           capApp.addListener("backButton", () => {
+            if (shadowRecording) { stopShadowRecording(); toast("Stopped shadowing recording"); return; }
             if (kbDetailSheet.classList.contains("open")) { kbDetailSheet.classList.remove("open"); return; }
             if (voiceSheet.classList.contains("open")) { closeVoiceSheetClean(); return; }
             if (defineSheet.classList.contains("open")) { defineSheet.classList.remove("open"); return; }

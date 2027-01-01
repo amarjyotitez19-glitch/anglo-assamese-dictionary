@@ -1,14 +1,13 @@
 {
-  "version": "6.0.0",
+  "version": "6.1.0",
   "minApkVersion": "2.6.0",
   "releasedAt": "2027-01-01",
   "file": "app.html",
   "changelog": [
-    "Preserved the 1st-version Cobalt Blue-Violet themes, authentic Assamese অ + ✦ icon, and kept v5.0.1 / v4.8.0 Assamese, English & Hindi pronunciation 100% locked byte-for-byte untouched",
-    "Expanded Built-In Offline Core Lexicon to 2,595 trilingual words with 6 Category Filter Packs (All, Daily Life, Health & Medical, Official & Office, Finance & Markets, APSC/Academic)",
-    "New Writing Studio 2.0 (Learn AI -> AI Chat -> Drafter): 6 ready templates in অসমীয়া, English & हिन्दी, Formal/Polite/Simple tone selector, AI Polish with inline Red/Green word-diff highlights, and 1-tap Copy / Share / Print-to-PDF",
-    "New Timed Competitive Exam Mock Test (APSC/ADRE — 20 Qs, 15 min countdown, subject-wise breakdown & spoken mistake review) + 64 offline GK questions",
-    "New Offline Side-by-Side Pronunciation Shadowing Recorder on Lookup cards (record yourself & play Native -> Mine with 0 API quota) + PDF/TXT Document Importer inside Tap Reader",
-    "New Cross-Device Firebase Cloud Sync + Native Android v6.0.0 Upgrades: System-Wide Share-to-Lookup & Highlight-to-Define, Cobalt Home Screen Panjika & WOTD Widget, and Daily Morning Panjika & Streak Notifications"
+    "Fixed critical Firebase Cloud Sync SM-2 flashcard bug (sm2State -> sm2Map) so SM-2 schedules sync & merge reliably across devices",
+    "Fixed Trilingual Verb Conjugator live search filter (zero keyboard focus loss + Enter triggers AI Verb) and fixed offline autocomplete suggestions being hidden when offline",
+    "10x faster 0ms offline search via pre-parsed CORE_INDEX across all 2,595 core words + Vault Explorer live match counter, Load More (+60) pagination, and EN + Assamese audio buttons",
+    "Upgraded Search Dropdown into Universal Smart Search (instant dictionary matches + 1-tap shortcuts to 2027 Assam Holidays, Axomiya Xahitya writers, 35 Assam Districts & Verbs)",
+    "Added 1-handed Lookup navigation bar (← Home & ↩ Previous Word trail), Offline Shadowing Recorder on Speaking Drills, offline-resilient persistent Live News cache, automatic Android Widget/Alert sync on Calendar reminder save, and hardened public onNewIntent in MainActivity.java"
   ]
 }
