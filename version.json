@@ -1,14 +1,14 @@
 {
-  "version": "5.6.1",
+  "version": "6.0.0",
   "minApkVersion": "2.6.0",
-  "releasedAt": "2026-12-31",
+  "releasedAt": "2027-01-01",
   "file": "app.html",
   "changelog": [
-    "Fixed APK home-screen launcher icon: replaced the mistaken Devanagari/Hindi curve in ic_abhidhan_fg.xml with the exact NotoSansBengali authentic Assamese 'অ' (U+0985) + '✦' vector on the 1st-version Cobalt Blue-Violet gradient",
-    "Preserved the 1st-version Cobalt Blue-Violet themes & অ + ✦ icons and kept v5.0.1 / v4.8.0 Assamese, English & Hindi pronunciation 100% locked untouched",
-    "Expanded Built-In Offline Core Lexicon from 1,091 to 1,528 trilingual words + added a dedicated 100% offline A-Z Dictionary Explorer (Vault -> 1,528 Core) and 7-Day Learning Activity Heatmap",
-    "New Academy Track: Interactive Trilingual Verb Conjugator & Tense Matrix (20 essential verbs across English, Assamese মই/তুমি/আপুনি & Hindi मैं/तुम/आप with per-tense audio + unlimited AI Verb Conjugator)",
-    "New Live Assam Weather (8 Assam towns incl. Dhekiajuli, Tezpur, Guwahati, Jorhat, Dibrugarh, Sivasagar, Silchar, Majuli — 5-day forecast, 0 API key) + Live Forex/Crypto Rates & INR Currency Converter",
-    "New Science, ISRO Space, Health, Physics & AI/Assam Semiconductor Hub + Offline Saved Knowledge Briefs bookmarking (☆ Save inside any News/Encyclopedia sheet) + 44-Question Categorized GK Quiz"
+    "Preserved the 1st-version Cobalt Blue-Violet themes, authentic Assamese অ + ✦ icon, and kept v5.0.1 / v4.8.0 Assamese, English & Hindi pronunciation 100% locked byte-for-byte untouched",
+    "Expanded Built-In Offline Core Lexicon to 2,595 trilingual words with 6 Category Filter Packs (All, Daily Life, Health & Medical, Official & Office, Finance & Markets, APSC/Academic)",
+    "New Writing Studio 2.0 (Learn AI -> AI Chat -> Drafter): 6 ready templates in অসমীয়া, English & हिन्दी, Formal/Polite/Simple tone selector, AI Polish with inline Red/Green word-diff highlights, and 1-tap Copy / Share / Print-to-PDF",
+    "New Timed Competitive Exam Mock Test (APSC/ADRE — 20 Qs, 15 min countdown, subject-wise breakdown & spoken mistake review) + 64 offline GK questions",
+    "New Offline Side-by-Side Pronunciation Shadowing Recorder on Lookup cards (record yourself & play Native -> Mine with 0 API quota) + PDF/TXT Document Importer inside Tap Reader",
+    "New Cross-Device Firebase Cloud Sync + Native Android v6.0.0 Upgrades: System-Wide Share-to-Lookup & Highlight-to-Define, Cobalt Home Screen Panjika & WOTD Widget, and Daily Morning Panjika & Streak Notifications"
   ]
 }

@@ -1,16 +1,15 @@
 #!/usr/bin/env python3
 """
-setup-android.py — Clean Capacitor 6 Android setup for Abhidhan AI Pro (v5.6.1)
-- Restores the classic 1st-version Cobalt Blue-Violet (অ + ✦) Adaptive Launcher Icon
-- Unlocks WebView live microphone natively via RECORD_AUDIO + Capacitor 6 BridgeWebChromeClient
-- Adds modern ActivityResultLauncher Google Speech bridge (AbhidhanNative.startNativeSpeech)
-- Preserves edge-to-edge transparent system bars and Android EN/HI TTS fallback
+setup-android.py — Clean Capacitor 6 Native Android v6.0.0 Setup for Abhidhan AI Pro
+- Authentic 1st-version Cobalt Blue-Violet Assamese (অ + ✦) Adaptive & Legacy Icon
+- System-Wide Share-to-Lookup & Highlight-to-Define (ACTION_SEND + ACTION_PROCESS_TEXT)
+- Resizable Cobalt Home Screen Widget (Bhaskarabda Panjika + Tithi + Holiday + WOTD)
+- Daily Local Morning Panjika & Streak Notifications (AlarmManager + NotificationChannel)
+- Native WebView Live Mic (RECORD_AUDIO) + ActivityResultLauncher Google Speech Bridge
 """
-import glob
 import json
 import os
 import re
-import shutil
 
 ANDROID_DIR = "android"
 APP_DIR = os.path.join(ANDROID_DIR, "app")
@@ -22,7 +21,11 @@ MAIN_ACTIVITY_TEMPLATE = r"""package __APP_ID__;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.AlarmManager;
+import android.app.PendingIntent;
+import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.os.Build;
@@ -45,16 +48,20 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.BridgeActivity;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Locale;
 import org.json.JSONObject;
 
 public class MainActivity extends BridgeActivity {
     private static final int REQ_AUDIO_PERM = 4011;
+    private static final int REQ_NOTIF_PERM = 4013;
+    private static final int ALARM_REQ_CODE = 6021;
 
     private TextToSpeech tts;
     private boolean ttsReady = false;
     private int insetTop = 28;
     private int insetBottom = 16;
+    private String pendingSharedText = "";
 
     private final ActivityResultLauncher<Intent> speechLauncher =
         registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
@@ -116,6 +123,40 @@ public class MainActivity extends BridgeActivity {
             ws.setDomStorageEnabled(true);
             wv.addJavascriptInterface(new AbhidhanNativeBridge(), "AbhidhanNative");
         }
+
+        extractSharedIntent(getIntent(), false);
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        extractSharedIntent(intent, true);
+    }
+
+    private void extractSharedIntent(Intent intent, boolean pushNow) {
+        if (intent == null) return;
+        String action = intent.getAction();
+        String text = null;
+        if (Intent.ACTION_SEND.equals(action) && "text/plain".equals(intent.getType())) {
+            text = intent.getStringExtra(Intent.EXTRA_TEXT);
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && Intent.ACTION_PROCESS_TEXT.equals(action)) {
+            CharSequence cs = intent.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT);
+            if (cs != null) text = cs.toString();
+        }
+        if (text != null && !text.trim().isEmpty()) {
+            pendingSharedText = text.trim();
+            if (pushNow) {
+                final String js = "if(window.__onAbhidhanSharedText){window.__onAbhidhanSharedText("
+                    + JSONObject.quote(pendingSharedText) + ");}";
+                pendingSharedText = "";
+                runOnUiThread(() -> {
+                    if (getBridge() != null && getBridge().getWebView() != null) {
+                        getBridge().getWebView().evaluateJavascript(js, null);
+                    }
+                });
+            }
+        }
     }
 
     private void pushInsetsToWeb() {
@@ -145,6 +186,74 @@ public class MainActivity extends BridgeActivity {
         @JavascriptInterface
         public void requestInsets() {
             pushInsetsToWeb();
+        }
+
+        @JavascriptInterface
+        public String consumePendingSharedText() {
+            String out = pendingSharedText;
+            pendingSharedText = "";
+            return out != null ? out : "";
+        }
+
+        @JavascriptInterface
+        public void updateWidgetData(final String jsonStr) {
+            if (jsonStr == null || jsonStr.trim().isEmpty()) return;
+            try {
+                JSONObject obj = new JSONObject(jsonStr);
+                SharedPreferences prefs = getSharedPreferences("abhidhan_widget", Context.MODE_PRIVATE);
+                prefs.edit()
+                    .putString("asDate", obj.optString("asDate", ""))
+                    .putString("tithi", obj.optString("tithi", ""))
+                    .putString("holiday", obj.optString("holiday", ""))
+                    .putString("wotdEn", obj.optString("wotdEn", ""))
+                    .putString("wotdAs", obj.optString("wotdAs", ""))
+                    .apply();
+                AbhidhanWidgetProvider.updateAllWidgets(MainActivity.this);
+            } catch (Exception ignored) {}
+        }
+
+        @JavascriptInterface
+        public void scheduleDailyAlert(final boolean enabled, final int hour, final int minute, final String title, final String body) {
+            try {
+                SharedPreferences prefs = getSharedPreferences("abhidhan_alerts", Context.MODE_PRIVATE);
+                prefs.edit()
+                    .putBoolean("enabled", enabled)
+                    .putInt("hour", hour)
+                    .putInt("minute", minute)
+                    .putString("title", title != null ? title : "Abhidhan AI Pro")
+                    .putString("body", body != null ? body : "")
+                    .apply();
+
+                if (enabled && Build.VERSION.SDK_INT >= 33) {
+                    if (ContextCompat.checkSelfPermission(MainActivity.this, "android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) {
+                        runOnUiThread(() -> ActivityCompat.requestPermissions(
+                            MainActivity.this,
+                            new String[]{ "android.permission.POST_NOTIFICATIONS" },
+                            REQ_NOTIF_PERM
+                        ));
+                    }
+                }
+
+                AlarmManager am = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
+                Intent intent = new Intent(MainActivity.this, AbhidhanNotificationReceiver.class);
+                intent.putExtra("title", title);
+                intent.putExtra("body", body);
+                int flags = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ? PendingIntent.FLAG_IMMUTABLE : 0);
+                PendingIntent pi = PendingIntent.getBroadcast(MainActivity.this, ALARM_REQ_CODE, intent, flags);
+                if (am == null) return;
+                if (!enabled) {
+                    am.cancel(pi);
+                    return;
+                }
+                Calendar cal = Calendar.getInstance();
+                cal.set(Calendar.HOUR_OF_DAY, Math.max(0, Math.min(23, hour)));
+                cal.set(Calendar.MINUTE, Math.max(0, Math.min(59, minute)));
+                cal.set(Calendar.SECOND, 0);
+                if (cal.getTimeInMillis() <= System.currentTimeMillis()) {
+                    cal.add(Calendar.DAY_OF_YEAR, 1);
+                }
+                am.setInexactRepeating(AlarmManager.RTC_WAKEUP, cal.getTimeInMillis(), AlarmManager.INTERVAL_DAY, pi);
+            } catch (Exception ignored) {}
         }
 
         @JavascriptInterface
@@ -223,6 +332,120 @@ public class MainActivity extends BridgeActivity {
 }
 """
 
+WIDGET_PROVIDER_TEMPLATE = r"""package __APP_ID__;
+
+import android.app.PendingIntent;
+import android.appwidget.AppWidgetManager;
+import android.appwidget.AppWidgetProvider;
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.os.Build;
+import android.widget.RemoteViews;
+
+public class AbhidhanWidgetProvider extends AppWidgetProvider {
+    @Override
+    public void onUpdate(Context context, AppWidgetManager appWidgetManager, int[] appWidgetIds) {
+        for (int appWidgetId : appWidgetIds) {
+            updateWidget(context, appWidgetManager, appWidgetId);
+        }
+    }
+
+    public static void updateAllWidgets(Context context) {
+        try {
+            AppWidgetManager mgr = AppWidgetManager.getInstance(context);
+            int[] ids = mgr.getAppWidgetIds(new ComponentName(context, AbhidhanWidgetProvider.class));
+            for (int id : ids) {
+                updateWidget(context, mgr, id);
+            }
+        } catch (Exception ignored) {}
+    }
+
+    private static void updateWidget(Context context, AppWidgetManager mgr, int widgetId) {
+        SharedPreferences prefs = context.getSharedPreferences("abhidhan_widget", Context.MODE_PRIVATE);
+        String asDate = prefs.getString("asDate", "\u0985\u09B8\u09AE\u09C0\u09AF\u09BC\u09BE \u09AA\u099E\u09CD\u099C\u09BF\u0995\u09BE");
+        String tithi = prefs.getString("tithi", "Open app to sync today's Tithi");
+        String holiday = prefs.getString("holiday", "Assam Holidays & Panjika");
+        String wotdEn = prefs.getString("wotdEn", "Resilience");
+        String wotdAs = prefs.getString("wotdAs", "\u09B8\u09CD\u09A5\u09BF\u09A4\u09BF\u09B8\u09CD\u09A5\u09BE\u09AA\u0995\u09A4\u09BE");
+
+        RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.abhidhan_widget);
+        views.setTextViewText(R.id.wAsDate, asDate);
+        views.setTextViewText(R.id.wTithi, tithi);
+        views.setTextViewText(R.id.wHoliday, holiday);
+        views.setTextViewText(R.id.wWotd, wotdEn + " \u2022 " + wotdAs);
+
+        Intent launch = new Intent(context, MainActivity.class);
+        launch.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        int flags = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ? PendingIntent.FLAG_IMMUTABLE : 0);
+        PendingIntent pi = PendingIntent.getActivity(context, 0, launch, flags);
+        views.setOnClickPendingIntent(R.id.widgetRoot, pi);
+
+        mgr.updateAppWidget(widgetId, views);
+    }
+}
+"""
+
+NOTIFICATION_RECEIVER_TEMPLATE = r"""package __APP_ID__;
+
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.os.Build;
+
+public class AbhidhanNotificationReceiver extends BroadcastReceiver {
+    private static final String CHANNEL_ID = "abhidhan_daily_panjika";
+
+    @Override
+    public void onReceive(Context context, Intent intent) {
+        try {
+            SharedPreferences prefs = context.getSharedPreferences("abhidhan_alerts", Context.MODE_PRIVATE);
+            String title = intent != null && intent.getStringExtra("title") != null
+                ? intent.getStringExtra("title")
+                : prefs.getString("title", "Abhidhan AI Pro");
+            String body = intent != null && intent.getStringExtra("body") != null
+                ? intent.getStringExtra("body")
+                : prefs.getString("body", "Check today's Assamese Panjika & daily fluency mission.");
+
+            NotificationManager nm = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm == null) return;
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                NotificationChannel ch = new NotificationChannel(CHANNEL_ID, "Daily Panjika & Streak", NotificationManager.IMPORTANCE_DEFAULT);
+                ch.setDescription("Morning Assamese Panjika, Holiday & Fluency Streak alerts");
+                nm.createNotificationChannel(ch);
+            }
+
+            Intent launch = new Intent(context, MainActivity.class);
+            launch.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            int flags = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ? PendingIntent.FLAG_IMMUTABLE : 0);
+            PendingIntent pi = PendingIntent.getActivity(context, 6022, launch, flags);
+
+            Notification.Builder nb = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
+                ? new Notification.Builder(context, CHANNEL_ID)
+                : new Notification.Builder(context);
+
+            Notification notif = nb
+                .setSmallIcon(R.mipmap.ic_launcher)
+                .setContentTitle(title)
+                .setContentText(body)
+                .setStyle(new Notification.BigTextStyle().bigText(body))
+                .setAutoCancel(true)
+                .setContentIntent(pi)
+                .build();
+
+            nm.notify(6022, notif);
+        } catch (Exception ignored) {}
+    }
+}
+"""
+
 def get_app_id():
     try:
         with open("capacitor.config.json", "r", encoding="utf-8") as f:
@@ -242,6 +465,7 @@ def patch_manifest():
         "android.permission.RECORD_AUDIO",
         "android.permission.MODIFY_AUDIO_SETTINGS",
         "android.permission.CAMERA",
+        "android.permission.POST_NOTIFICATIONS",
     ]
     insert_block = ""
     for p in perms:
@@ -260,17 +484,147 @@ def patch_manifest():
     if 'android:usesCleartextTraffic="true"' not in xml_txt:
         xml_txt = xml_txt.replace("<application", '<application android:usesCleartextTraffic="true"', 1)
 
+    # Add Share-to-Lookup (ACTION_SEND) & Highlight-to-Define (ACTION_PROCESS_TEXT) intent filters on MainActivity
+    if "android.intent.action.PROCESS_TEXT" not in xml_txt:
+        share_filters = """
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+            <intent-filter android:label="Lookup in Abhidhan AI">
+                <action android:name="android.intent.action.PROCESS_TEXT" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>"""
+        xml_txt = xml_txt.replace("</activity>", share_filters, 1)
+
+    # Register Home Screen Widget Provider & Daily Notification Receiver
+    if "AbhidhanWidgetProvider" not in xml_txt:
+        receivers_xml = """
+        <receiver
+            android:name=".AbhidhanWidgetProvider"
+            android:exported="true"
+            android:label="Abhidhan Panjika &amp; Word">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/abhidhan_widget_info" />
+        </receiver>
+        <receiver
+            android:name=".AbhidhanNotificationReceiver"
+            android:exported="false" />
+    </application>"""
+        xml_txt = xml_txt.replace("</application>", receivers_xml, 1)
+
     with open(MANIFEST_PATH, "w", encoding="utf-8") as f:
         f.write(xml_txt)
-    print("Patched AndroidManifest.xml with RECORD_AUDIO, MODIFY_AUDIO_SETTINGS, CAMERA & Speech queries.")
+    print("Patched AndroidManifest.xml with Share-to-Lookup, Widget, Notifications & Live Mic.")
 
-def write_main_activity():
+def write_java_sources():
     app_id = get_app_id()
-    target = os.path.join(MAIN_DIR, "java", *app_id.split("."), "MainActivity.java")
-    os.makedirs(os.path.dirname(target), exist_ok=True)
-    with open(target, "w", encoding="utf-8") as f:
-        f.write(MAIN_ACTIVITY_TEMPLATE.replace("__APP_ID__", app_id))
-    print(f"Wrote clean MainActivity.java ({app_id}): {target}")
+    pkg_dir = os.path.join(MAIN_DIR, "java", *app_id.split("."))
+    os.makedirs(pkg_dir, exist_ok=True)
+    for fname, tpl in (
+        ("MainActivity.java", MAIN_ACTIVITY_TEMPLATE),
+        ("AbhidhanWidgetProvider.java", WIDGET_PROVIDER_TEMPLATE),
+        ("AbhidhanNotificationReceiver.java", NOTIFICATION_RECEIVER_TEMPLATE),
+    ):
+        with open(os.path.join(pkg_dir, fname), "w", encoding="utf-8") as f:
+            f.write(tpl.replace("__APP_ID__", app_id))
+    print(f"Wrote v6.0.0 Java sources into {pkg_dir}")
+
+def write_widget_resources():
+    layout_dir = os.path.join(RES_DIR, "layout")
+    drawable_dir = os.path.join(RES_DIR, "drawable")
+    xml_dir = os.path.join(RES_DIR, "xml")
+    for d in (layout_dir, drawable_dir, xml_dir):
+        os.makedirs(d, exist_ok=True)
+
+    widget_bg = """<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient
+        android:angle="135"
+        android:startColor="#0EA5E9"
+        android:centerColor="#2563EB"
+        android:endColor="#7C3AED"
+        android:type="linear" />
+    <corners android:radius="22dp" />
+</shape>
+"""
+    widget_layout = """<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widgetRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/abhidhan_widget_bg"
+    android:orientation="vertical"
+    android:padding="14dp">
+
+    <TextView
+        android:id="@+id/wAsDate"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Abhidhan AI Pro"
+        android:textColor="#FFFFFF"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        android:maxLines="1"
+        android:ellipsize="end" />
+
+    <TextView
+        android:id="@+id/wTithi"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:textColor="#E0F2FE"
+        android:textSize="12sp"
+        android:maxLines="1"
+        android:ellipsize="end" />
+
+    <TextView
+        android:id="@+id/wHoliday"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:textColor="#FEF08A"
+        android:textSize="12sp"
+        android:textStyle="bold"
+        android:maxLines="1"
+        android:ellipsize="end" />
+
+    <TextView
+        android:id="@+id/wWotd"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:textColor="#FFFFFF"
+        android:textSize="12sp"
+        android:maxLines="1"
+        android:ellipsize="end" />
+</LinearLayout>
+"""
+    widget_info = """<?xml version="1.0" encoding="utf-8"?>
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="250dp"
+    android:minHeight="110dp"
+    android:targetCellWidth="4"
+    android:targetCellHeight="2"
+    android:updatePeriodMillis="7200000"
+    android:initialLayout="@layout/abhidhan_widget"
+    android:resizeMode="horizontal|vertical"
+    android:widgetCategory="home_screen" />
+"""
+    with open(os.path.join(drawable_dir, "abhidhan_widget_bg.xml"), "w", encoding="utf-8") as f:
+        f.write(widget_bg)
+    with open(os.path.join(layout_dir, "abhidhan_widget.xml"), "w", encoding="utf-8") as f:
+        f.write(widget_layout)
+    with open(os.path.join(xml_dir, "abhidhan_widget_info.xml"), "w", encoding="utf-8") as f:
+        f.write(widget_info)
+    print("Installed Cobalt Home Screen Widget layout & provider metadata.")
 
 def install_classic_cobalt_icons():
     drawable_dir = os.path.join(RES_DIR, "drawable")
@@ -282,7 +636,6 @@ def install_classic_cobalt_icons():
     if os.path.exists(nodpi_fg):
         os.remove(nodpi_fg)
 
-    # Original 1st-version Cobalt Blue-Violet Adaptive Vector Background (#0EA5E9 -> #2563EB -> #7C3AED)
     bg_xml = """<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt"
@@ -299,7 +652,6 @@ def install_classic_cobalt_icons():
     </path>
 </vector>
 """
-    # Exact NotoSansBengali-ExtraBold vector outline for authentic Assamese 'অ' (U+0985) + '✦'
     fg_xml = """<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
@@ -322,7 +674,6 @@ def install_classic_cobalt_icons():
     for name in ("ic_launcher.xml", "ic_launcher_round.xml"):
         with open(os.path.join(v26_dir, name), "w", encoding="utf-8") as f:
             f.write(adaptive_xml)
-    # Refresh legacy mipmap PNGs (Android 7 & fallback launchers) if authentic icon-512.png is present
     if os.path.exists("icon-512.png"):
         try:
             from PIL import Image, ImageDraw
@@ -346,15 +697,16 @@ def patch_gradle_version():
         return
     with open(bg, "r", encoding="utf-8") as f:
         txt = f.read()
-    txt = re.sub(r"versionCode\s+\d+", "versionCode 561", txt)
-    txt = re.sub(r'versionName\s+"[^"]+"', 'versionName "5.6.1"', txt)
+    txt = re.sub(r"versionCode\s+\d+", "versionCode 600", txt)
+    txt = re.sub(r'versionName\s+"[^"]+"', 'versionName "6.0.0"', txt)
     with open(bg, "w", encoding="utf-8") as f:
         f.write(txt)
-    print("Updated app/build.gradle to versionCode 561 / versionName 5.6.1.")
+    print("Updated app/build.gradle to versionCode 600 / versionName 6.0.0.")
 
 if __name__ == "__main__":
     patch_manifest()
-    write_main_activity()
+    write_java_sources()
+    write_widget_resources()
     install_classic_cobalt_icons()
     patch_gradle_version()
-    print("Android setup completed successfully!")
+    print("Android v6.0.0 setup completed successfully!")
