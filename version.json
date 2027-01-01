@@ -1,10 +1,11 @@
 {
-  "version": "6.3.1",
+  "version": "6.3.2",
   "minApkVersion": "2.6.0",
   "releasedAt": "2027-01-01",
   "file": "app.html",
   "changelog": [
-    "Fixed top bar turning black while scrolling: removed opaque header.scrolled background scrim and padding jump so the status bar and header stay 100% transparent over the ambient mesh gradient with only the subtle glowing hairline divider",
-    "Kept all v6.3.0 scrollable quick-strip, 120Hz touch optimizations, async race guards, and v6.2.2 Assamese /x/ IPA pronunciation intact"
+    "Added dedicated live feeds for The Assam Tribune (direct assamtribune.com/google_feeds.xml + Assam, Guwahati, North East, Editorial, National & Sports section chips) and major Assamese newspapers (Asomiya Pratidin, Niyomiya Barta, Dainik Asam, Dainik Janambhumi, Amar Asom, ETV Bharat Assam, News18 Assam, plus The Sentinel & Pratidin Time — 21 live channels total)",
+    "Added parallel multi-paper live feed merging (🗞 অসমীয়া কাকত) with chronological sorting, article thumbnails, full RSS excerpt reading inside #kbDetailSheet (with 1-tap Tap Reader & voice readout), and an official Assam Newspapers & ePapers quick-launch bar",
+    "Added 1-tap Home screen pills for 📰 Assam Tribune, 🗞 অসমীয়া কাকত, 🗞 প্ৰতিদিন, and 🗞 নিয়মীয়া বাৰ্তা while preserving v6.3.1 transparent scrolling header and v6.2.2 Assamese /x/ IPA pronunciation untouched"
   ]
 }
