@@ -1,12 +1,10 @@
 {
-  "version": "6.3.0",
+  "version": "6.3.1",
   "minApkVersion": "2.6.0",
   "releasedAt": "2027-01-01",
   "file": "app.html",
   "changelog": [
-    "Moved the 5-pill Studio Action Strip (Scan, Voice, Phonetic, Keys, পঞ্জিকা) and quick word chips into the main scroll container (#lookupQuickStrip) so they scroll smoothly away with the page, freeing ~112px of vertical reading space while keeping Search cleanly pinned",
-    "120Hz UI & touch optimization: removed per-scroll GPU backdrop-blur on in-scroll pills, added contain: layout style on cards, enabled friction-free pan-x pan-y touch physics across all horizontal chip/folder/A-Z strips, and refined pull-to-refresh touch exclusions",
-    "Fixed async stale-render race conditions across Live News (16 channels), Live Wikipedia Streams, On-This-Day, 195+ Countries, and 16-City Assam Weather/Markets using atomic request-sequence tokens",
-    "Fixed Calendar bottom-dock ghost slider highlight, added 1-tap '← Back' inside পঞ্জিকা, added native tap-active-tab-to-scroll-top UX, debounced heavy list search inputs (2,595 Core, Vault, 195+ Countries), and preserved v6.2.2 Assamese /x/ IPA pronunciation & 1st-version Cobalt অ + ✦ theme untouched"
+    "Fixed top bar turning black while scrolling: removed opaque header.scrolled background scrim and padding jump so the status bar and header stay 100% transparent over the ambient mesh gradient with only the subtle glowing hairline divider",
+    "Kept all v6.3.0 scrollable quick-strip, 120Hz touch optimizations, async race guards, and v6.2.2 Assamese /x/ IPA pronunciation intact"
   ]
 }
