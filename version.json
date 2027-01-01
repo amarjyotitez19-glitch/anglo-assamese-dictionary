@@ -1,13 +1,12 @@
 {
-  "version": "6.2.0",
+  "version": "6.2.1",
   "minApkVersion": "2.6.0",
   "releasedAt": "2027-01-01",
   "file": "app.html",
   "changelog": [
-    "Interactive Sub-Category Explorer + Live Online Bilingual Wikipedia Streams (as.wikipedia.org + en.wikipedia.org, 0 API quota) inside EVERY category: Axomiya Xahitya (5 sub-categories), History (5 sub-categories + Live On-This-Day feed), Geography (6 sub-categories + 35 Districts + Live 195+ World Countries Explorer), Polity & Finance (5 sub-categories), and Science & Health (6 sub-categories)",
-    "Tapping ANY sub-category displays a dedicated bilingual Sub-Category Overview Banner with audio & 1-tap Full Sub-Category Guide, filtered deep chapters, live online article stream with thumbnails & Load More (+8), and a live online search bar",
-    "Upgraded Deep-Detail Reader Sheet (#kbDetailSheet) with automatic live thumbnails, bilingual Assamese + English Wikipedia extracts, infinite Related Online Sub-Topics drill-down chips, and 1-tap Live Topic News inside every sheet",
-    "Expanded Live Breaking News from 10 to 16 Channels (adding Guwahati/Dispur, Upper Assam & Barak, Nifty/MCX Markets, Health, Education & APSC/ADRE, NE Environment) with clickable Sub-Topic Filter Chips inside every channel",
-    "Expanded Live Assam Weather from 8 to 16 Towns + Live US AQI, added Gold (oz & INR/10g) & Solana + 12-Currency Converter, added free unlimited 🌐 +10 Live Online GK Questions (Open Trivia DB), and kept v5.0.1/v4.8.0 pronunciation & 1st-version Cobalt অ + ✦ icon 100% locked"
+    "Fixed Assamese standalone sibilant /x/ pronunciation drift (e.g. সৰু সৰু -> xoru xoru instead of soru soru; সুৰক্ষিত -> xurokhit instead of surokhit) by adding dynamic word-level Assamese /x/ articulatory cues strictly inside Gemini TTS speech_metadata.style while keeping spoken text 100% pure Assamese script",
+    "Preserved true /s/ clusters (স্ত, স্থ, স্ক, স্প, শ্ৰ, ষ্ট, ষ্ঠ, স্ম — e.g. নমস্কাৰ, স্থিৰ, স্মৃতি) and ক্ষ (ক্ষমা) so they are never over-converted",
+    "Smart selective audio cache refresh (v621x prefix strictly for Assamese words with standalone শ/ষ/স) so previously mispronounced clips like সৰু সৰু & সুৰক্ষিত automatically regenerate once without wiping other cached Assamese clips",
+    "Expanded AS_IPA_DICT with সৰু, সুৰক্ষিতভাৱে & 50+ Assamese /x/ words and added a 1-tap '↻ AS Voice' button in System to rebuild the Upper Assamese voice persona if needed"
   ]
 }
