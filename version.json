@@ -1,11 +1,12 @@
 {
-  "version": "6.2.2",
+  "version": "6.3.0",
   "minApkVersion": "2.6.0",
   "releasedAt": "2027-01-01",
   "file": "app.html",
   "changelog": [
-    "Fixed সুস্থ (xustha -> sustha), শুভ (xubha -> subha), সৰু সৰু (xoru xoru), and সুৰক্ষিত (xurokhit) at the phoneme level using Gemini 3.8 Flash TTS official surgical inline /IPA/ syntax strictly for words with standalone Assamese শ/ষ/স (/xustʰɔ/, /xubʰɔ/, /xɔɾu/, /xuɾɔkkʰitɔ/) while keeping all other Assamese words as pure native script",
-    "Added explicit language: 'as-IN' + text_normalization: 'disabled' to the Gemini Interactions API speech_config (fixing Bengali auto-detection on words without ৰ/ৱ like সুস্থ & শুভ) and shortened speech_metadata.style per Gemini 3.8 guidelines to prevent accent drift",
-    "Upgraded IPA lexicon (335+ words) from American English ɹ to authentic Assamese alveolar tap ɾ, prioritized official Extended Voice Library as-IN voices, bumped /x/-word cache to v622x for instant regeneration, and added an Assamese /x/ Mode toggle in System"
+    "Moved the 5-pill Studio Action Strip (Scan, Voice, Phonetic, Keys, পঞ্জিকা) and quick word chips into the main scroll container (#lookupQuickStrip) so they scroll smoothly away with the page, freeing ~112px of vertical reading space while keeping Search cleanly pinned",
+    "120Hz UI & touch optimization: removed per-scroll GPU backdrop-blur on in-scroll pills, added contain: layout style on cards, enabled friction-free pan-x pan-y touch physics across all horizontal chip/folder/A-Z strips, and refined pull-to-refresh touch exclusions",
+    "Fixed async stale-render race conditions across Live News (16 channels), Live Wikipedia Streams, On-This-Day, 195+ Countries, and 16-City Assam Weather/Markets using atomic request-sequence tokens",
+    "Fixed Calendar bottom-dock ghost slider highlight, added 1-tap '← Back' inside পঞ্জিকা, added native tap-active-tab-to-scroll-top UX, debounced heavy list search inputs (2,595 Core, Vault, 195+ Countries), and preserved v6.2.2 Assamese /x/ IPA pronunciation & 1st-version Cobalt অ + ✦ theme untouched"
   ]
 }

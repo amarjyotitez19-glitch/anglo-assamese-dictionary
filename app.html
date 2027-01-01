@@ -1307,6 +1307,44 @@
       padding: 2px 9px; border-radius: 999px; background: var(--ai-grad); color: #fff;
       margin-bottom: 5px;
     }
+
+    /* === v6.3.0 SCROLLABLE QUICK STRIP, 120HZ SMOOTH UI & TOUCH PHYSICS === */
+    header {
+      transition: background-color 0.2s ease, padding-bottom 0.2s ease;
+    }
+    header.scrolled {
+      background: var(--scrim-bg);
+      padding-bottom: 8px;
+    }
+    .lookup-quick-strip {
+      margin: 0 0 10px;
+      contain: layout style;
+    }
+    .lookup-quick-strip .studio-5strip {
+      margin-top: 2px;
+    }
+    /* Remove per-scroll backdrop-filter inside <main> for locked 120fps Android scrolling */
+    .lookup-quick-strip .s5-pill {
+      background: var(--card);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      box-shadow: var(--shadow-sm), inset 0 1px 0 var(--highlight);
+    }
+    .lookup-quick-strip .chip-strip {
+      padding: 8px 1px 2px;
+    }
+    /* Smooth bidirectional touch physics so horizontal swiping NEVER fights vertical scroll */
+    .chip-strip, .folder-strip, .az-strip, .quick-ai-row, .phonetic-strip {
+      touch-action: pan-x pan-y;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-x: contain;
+    }
+    .card, .news-card, .wiki-live-card {
+      contain: layout style;
+    }
+    .dock-slider {
+      transition: transform 0.36s var(--spring-bounce), opacity 0.18s ease;
+    }
   </style>
 </head>
 <body>
@@ -1321,7 +1359,7 @@
           <div class="app-emblem" id="appEmblem"><span>অ</span><i>✦</i></div>
           <div class="brand">
             <h1>অভিধান AI Pro</h1>
-            <small id="verBadge">v6.2.2 • Exact Assamese /x/ IPA</small>
+            <small id="verBadge">v6.3.0 • Smooth Scroll & Polish</small>
           </div>
         </div>
         <div class="hdr-actions">
@@ -1336,6 +1374,17 @@
           <button class="tool-btn" id="pasteBtn" title="Paste & Lookup"></button>
           <button class="go-btn" id="searchBtn"></button>
         </div>
+        <div class="phonetic-strip" id="phoneticStrip"></div>
+        <div class="suggest-box" id="suggestBox"></div>
+        <input type="file" id="visionFileInp" accept="image/*" style="display:none;" />
+      </div>
+    </header>
+
+    <main id="mainScroller">
+      <div class="ptr-indicator" id="ptrIndicator">
+        <div class="ptr-pill" id="ptrText">Pull to refresh live</div>
+      </div>
+      <div class="lookup-quick-strip" id="lookupQuickStrip">
         <div class="studio-5strip">
           <button class="s5-pill" id="camBtn" title="Camera & Screenshot Scan"><span class="s5-ic" id="camIc"></span><span>Scan</span></button>
           <button class="s5-pill" id="micBtn" title="Voice Lookup"><span class="s5-ic" id="micIc"></span><span>Voice</span></button>
@@ -1343,9 +1392,6 @@
           <button class="s5-pill" id="kbToggle" title="Assamese Virtual Keyboard"><span class="s5-ic">অ</span><span>Keys</span></button>
           <button class="s5-pill" id="quickCalPill" title="Assamese Calendar & Panjika"><span class="s5-ic" id="calIc"></span><span>পঞ্জিকা</span></button>
         </div>
-        <div class="phonetic-strip" id="phoneticStrip"></div>
-        <div class="suggest-box" id="suggestBox"></div>
-        <input type="file" id="visionFileInp" accept="image/*" style="display:none;" />
         <div class="chip-strip">
           <button class="chip" data-q="Serendipity">✦ Serendipity</button>
           <button class="chip" data-q="Resilience">Resilience</button>
@@ -1354,12 +1400,6 @@
           <button class="chip" data-q="Ephemeral">Ephemeral</button>
           <button class="chip" data-q="ব্ৰহ্মপুত্ৰ">ব্ৰহ্মপুত্ৰ</button>
         </div>
-      </div>
-    </header>
-
-    <main id="mainScroller">
-      <div class="ptr-indicator" id="ptrIndicator">
-        <div class="ptr-pill" id="ptrText">Pull to refresh live</div>
       </div>
       <div id="mainView"></div>
     </main>
@@ -1457,8 +1497,9 @@
   <script>
     (function () {
       localStorage.removeItem("abhidhan_ota_boot_guard");
+      window.addEventListener("unhandledrejection", (ev) => { try { ev.preventDefault(); } catch {} });
 
-      const APP_VERSION = "6.2.2";
+      const APP_VERSION = "6.3.0";
       const BOOT_INFO = window.__ABHIDHAN_BOOT__ || { apkVersion: APP_VERSION, defaultRepo: "__GITHUB_REPO__", source: "bundled", activeVersion: APP_VERSION };
       const EFFECTIVE_VERSION = BOOT_INFO.activeVersion || APP_VERSION;
 
@@ -2417,6 +2458,14 @@
       let gkOnlineBusy = false;
 
       // Live Online Encyclopedia, On-This-Day & 195+ Countries Caches (0 API Quota!)
+      // Atomic request-sequence guards (prevent stale async responses overwriting faster tab/sub-category switches!)
+      let newsReqSeq = 0, wikiStreamSeq = 0, wxReqSeq = 0, mktReqSeq = 0, otdReqSeq = 0, countryReqSeq = 0;
+
+      function debounceFn(fn, wait = 75) {
+        let tid = null;
+        return (...args) => { clearTimeout(tid); tid = setTimeout(() => fn(...args), wait); };
+      }
+
       const wikiStreamCache = {};     // key -> { ts, items: [...] }
       const wikiStreamLimits = {};    // key -> visible count
       let otdLiveCache = null;          // { mmdd, events: [...] }
@@ -2980,7 +3029,9 @@ Write in pure standard Assamese (ALWAYS use authentic ৰ and ৱ, zero Bengali)
             <div class="skel" style="width:94%;height:48px;"></div>
           </div>`;
 
+        const myWSeq = ++wikiStreamSeq;
         fetchLiveWikiStream(qEn, qAs, 20).then((items) => {
+          if (myWSeq !== wikiStreamSeq) return;
           const box = document.getElementById(liveEl.id);
           if (!box) return;
           if (!items.length) {
@@ -3364,7 +3415,7 @@ Write in pure standard Assamese (ALWAYS use authentic ৰ and ৱ, zero Bengali)
         ptrArmed = (
           e.touches.length === 1 && activeTab === "lookup" && Boolean(currentEntry) &&
           mainScroller.scrollTop <= 0 &&
-          !(e.target && e.target.closest("textarea, input, .chip-strip, .quick-ai-row"))
+          !(e.target && e.target.closest("textarea, input, .chip-strip, .folder-strip, .az-strip, .studio-5strip, .quick-ai-row, .swipe-deck, .cal-grid"))
         );
         if (ptrArmed) { ptrStartX = e.touches[0].clientX; ptrStartY = e.touches[0].clientY; ptrPull = 0; }
       }, { passive: true });
@@ -7742,26 +7793,27 @@ Return strictly valid JSON:
                 renderAITab();
               };
             });
-            const runCustomNews = async () => {
+            const safeLoadNews = async (force = false, announce = false) => {
+              const mySeq = ++newsReqSeq;
+              const items = await fetchLiveNewsCategory(newsCategory, force);
+              if (mySeq !== newsReqSeq || activeTab !== "ai" || learnPillar !== "world" || worldSubTab !== "news") return;
+              renderNewsCards(items);
+              if (announce && items.length) toast(`Loaded ${items.length} live headlines`);
+            };
+            const runCustomNews = () => {
               newsCustomQuery = (document.getElementById("newsCustomInp").value || "").trim();
               newsSubChipIdx = -1;
               haptic(8);
-              const items = await fetchLiveNewsCategory(newsCategory, true);
-              renderNewsCards(items);
+              safeLoadNews(true, false);
             };
             document.getElementById("newsSearchGoBtn").onclick = runCustomNews;
             document.getElementById("newsCustomInp").addEventListener("keydown", (e) => { if (e.key === "Enter") runCustomNews(); });
-            document.getElementById("newsRefreshBtn").onclick = async () => {
-              haptic(8);
-              const items = await fetchLiveNewsCategory(newsCategory, true);
-              renderNewsCards(items);
-              if (items.length) toast(`Loaded ${items.length} live headlines`);
-            };
+            document.getElementById("newsRefreshBtn").onclick = () => { haptic(8); safeLoadNews(true, true); };
 
             const ck = newsCustomQuery.trim() ? `q:${newsCustomQuery.trim().toLowerCase()}` : newsCategory;
             const existing = newsCache[ck];
-            if (existing && (Date.now() - existing.ts) < 600000) renderNewsCards(existing.items);
-            else fetchLiveNewsCategory(newsCategory, false).then(renderNewsCards);
+            if (existing && (Date.now() - existing.ts) < 600000) { ++newsReqSeq; renderNewsCards(existing.items); }
+            else safeLoadNews(false, false);
             return;
           }
 
@@ -7889,7 +7941,9 @@ Return strictly valid JSON:
               renderSubCatBannerAndLiveStream(document.getElementById("histSubBanner"), null, curSub, "hist");
               const hh = document.getElementById("histListHost");
               hh.innerHTML = `<div class="card no-anim"><div class="skel" style="width:50%"></div><div class="skel" style="width:94%;height:56px;"></div><div class="skel" style="width:88%;height:56px;"></div></div>`;
+              const myOtdSeq = ++otdReqSeq;
               fetchLiveOnThisDay(false).then((evs) => {
+                if (myOtdSeq !== otdReqSeq) return;
                 const box = document.getElementById("histListHost");
                 if (!box) return;
                 if (!evs.length) {
@@ -8040,8 +8094,10 @@ Return strictly valid JSON:
                   };
                 });
               };
-              fetchLiveCountries(false).then(paintCountries);
-              document.getElementById("countrySearchInp").oninput = (ev) => { countrySearchQ = ev.target.value; if (countriesCache) paintCountries(countriesCache); };
+              const myCSeq = ++countryReqSeq;
+              fetchLiveCountries(false).then((allC) => { if (myCSeq === countryReqSeq) paintCountries(allC); });
+              const debPaintCountries = debounceFn(() => { if (countriesCache) paintCountries(countriesCache); }, 75);
+              document.getElementById("countrySearchInp").oninput = (ev) => { countrySearchQ = ev.target.value; debPaintCountries(); };
               return;
             }
 
@@ -8290,10 +8346,12 @@ Return strictly valid JSON:
             };
 
             wBody.querySelectorAll("[data-wxc]").forEach((b) => { b.onclick = () => { haptic(5); wxCityId = b.dataset.wxc; localStorage.setItem("abhidhan_wx_city", wxCityId); renderAITab(); }; });
-            document.getElementById("wxRefBtn").onclick = () => { haptic(8); fetchAssamWeather(wxCityId, true).then(renderWxData); };
-            document.getElementById("mktRefBtn").onclick = () => { haptic(8); fetchLiveMarketsAndFx(true).then(renderMktData); };
-            fetchAssamWeather(wxCityId, false).then(renderWxData);
-            fetchLiveMarketsAndFx(false).then(renderMktData);
+            const loadWxSafe = (force) => { const s = ++wxReqSeq; fetchAssamWeather(wxCityId, force).then((d) => { if (s === wxReqSeq) renderWxData(d); }); };
+            const loadMktSafe = (force) => { const s = ++mktReqSeq; fetchLiveMarketsAndFx(force).then((m) => { if (s === mktReqSeq) renderMktData(m); }); };
+            document.getElementById("wxRefBtn").onclick = () => { haptic(8); loadWxSafe(true); };
+            document.getElementById("mktRefBtn").onclick = () => { haptic(8); loadMktSafe(true); };
+            loadWxSafe(false);
+            loadMktSafe(false);
             return;
           }
 
@@ -9063,7 +9121,8 @@ Return strictly valid JSON array:
 
           renderVaultList(true);
           const vSearch = document.getElementById("vaultSearch");
-          vSearch.oninput = () => { vaultFilter = vSearch.value; renderVaultList(false); };
+          const debVault = debounceFn(() => renderVaultList(false), 70);
+          vSearch.oninput = () => { vaultFilter = vSearch.value; debVault(); };
 
           document.getElementById("exportVaultBtn").onclick = () => {
             if (!bookmarks.length) { toast("Vault is empty"); return; }
@@ -9182,7 +9241,8 @@ Return strictly valid JSON array:
           body.querySelectorAll("[data-ecat]").forEach((b) => {
             b.onclick = () => { haptic(5); exploreCat = b.dataset.ecat; exploreLimit = 60; renderStudyTab(); };
           });
-          document.getElementById("expSearchInp").oninput = (ev) => { exploreQuery = ev.target.value; exploreLimit = 60; renderExploreList(); };
+          const debExp = debounceFn(() => renderExploreList(), 75);
+          document.getElementById("expSearchInp").oninput = (ev) => { exploreQuery = ev.target.value; exploreLimit = 60; debExp(); };
         } else if (studyMode === "cards") {
           fcIndex = ((fcIndex % deck.length) + deck.length) % deck.length;
           const card = deck[fcIndex];
@@ -9929,8 +9989,13 @@ Return strictly valid JSON array:
       }
 
       function moveDockSlider(tabName) {
-        const idx = Math.max(0, TAB_ORDER.indexOf(tabName));
-        dockSlider.style.transform = `translate3d(${idx * 100}%, 0, 0)`;
+        const rawIdx = TAB_ORDER.indexOf(tabName);
+        if (rawIdx < 0) {
+          dockSlider.style.opacity = "0";
+          return;
+        }
+        dockSlider.style.opacity = "1";
+        dockSlider.style.transform = `translate3d(${rawIdx * 100}%, 0, 0)`;
       }
 
       function renderCalendarTab() {
@@ -10011,9 +10076,10 @@ Return strictly valid JSON array:
         mainView.innerHTML = `
           <div class="card ai-glow swipe-deck" id="calMonthCard">
             <div class="row-center">
-              <div style="display:flex;align-items:center;gap:7px;">
-                <span class="badge ai" style="display:inline-flex;align-items:center;gap:4px;">${SVG_ICONS.calendar}<span>অসমীয়া পঞ্জিকা</span></span>
-                <button class="pill" id="calTodayBtn" style="height:26px;font-size:0.7rem;padding:0 10px;">আজি (Today)</button>
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <button class="pill" id="calBackHomeBtn" style="height:26px;font-size:0.7rem;padding:0 9px;">← Back</button>
+                <span class="badge ai" style="display:inline-flex;align-items:center;gap:4px;">${SVG_ICONS.calendar}<span>পঞ্জিকা</span></span>
+                <button class="pill" id="calTodayBtn" style="height:26px;font-size:0.7rem;padding:0 9px;">আজি</button>
               </div>
               <div class="icon-row">
                 <button class="c-btn sm" id="calPrevBtn" title="Previous Month">${SVG_ICONS.chevL}</button>
@@ -10155,6 +10221,7 @@ Return strictly valid JSON array:
           } else { calAsIdx = Math.min(AS_MONTH_STARTS.length - 2, calAsIdx + 1); }
           renderCalendarTab();
         };
+        document.getElementById("calBackHomeBtn").onclick = () => { haptic(6); setTab("lookup"); };
         document.getElementById("calPrevBtn").onclick = goPrevMonth;
         document.getElementById("calNextBtn").onclick = goNextMonth;
         attachCardSwipe(document.getElementById("calMonthCard"), goNextMonth, goPrevMonth);
@@ -10437,8 +10504,25 @@ Return strictly valid JSON array:
       }
 
       function setTab(tab, doRender = true, tapEvent = null) {
+        // Native UX: tapping the already-active dock tab smoothly scrolls to top (or returns Home on Lookup!)
+        if (tapEvent && activeTab === tab) {
+          if (mainScroller.scrollTop > 18) {
+            mainScroller.scrollTo({ top: 0, behavior: "smooth" });
+            return;
+          }
+          if (tab === "lookup" && currentEntry) {
+            currentEntry = null; lookupTrail = []; renderLookupTab();
+            return;
+          }
+        }
         if (commutePlaying && tab !== "study") { commutePlaying = false; clearTimeout(commuteTimer); stopAudio(); }
         if (shadowRecording) stopShadowRecording();
+        suggestBox.classList.remove("open");
+        const kbDrw = document.getElementById("kbDrawer");
+        if (kbDrw && kbDrw.classList.contains("open") && tab !== "lookup") {
+          kbDrw.classList.remove("open");
+          document.getElementById("kbToggle")?.classList.remove("active");
+        }
         tabScrollPos[activeTab] = mainScroller.scrollTop;
         const changed = activeTab !== tab;
         activeTab = tab;
@@ -10451,7 +10535,10 @@ Return strictly valid JSON array:
           if (isMatch) { void b.offsetWidth; b.classList.add("pop"); if (tapEvent) spawnNavRipple(b, tapEvent.clientX, tapEvent.clientY); }
         });
 
-        document.getElementById("searchBarArea").style.display = tab === "lookup" ? "block" : "none";
+        const isLookup = tab === "lookup";
+        document.getElementById("searchBarArea").style.display = isLookup ? "block" : "none";
+        const qStrip = document.getElementById("lookupQuickStrip");
+        if (qStrip) qStrip.style.display = isLookup ? "block" : "none";
         if (!doRender) return;
 
         if (changed && document.documentElement.dataset.perf !== "eco") {
