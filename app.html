@@ -1263,6 +1263,50 @@
       body, html, .app, main { overflow: visible !important; height: auto !important; background: #fff !important; color: #000 !important; }
       .card { box-shadow: none !important; border: 1px solid #ccc !important; break-inside: avoid; }
     }
+
+    /* === v6.2.0 LIVE ONLINE ENCYCLOPEDIA, SUB-CATEGORY DETAILS & WORLD EXPLORER === */
+    .subcat-hero {
+      background: var(--card-ai); border: 1px solid var(--accent-soft);
+      border-radius: 18px; padding: 12px 13px; margin-bottom: 10px;
+    }
+    .subcat-hero-title {
+      font-size: 1.02rem; font-weight: 800; color: var(--text); margin-top: 4px; line-height: 1.35;
+    }
+    .subcat-hero-desc {
+      font-size: 0.82rem; color: var(--text-2); margin-top: 4px; line-height: 1.5;
+    }
+    .wiki-live-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+      padding: 12px 13px; margin-bottom: 8px; cursor: pointer;
+      display: flex; gap: 11px; align-items: flex-start;
+      transition: transform 0.13s var(--spring-bounce), border-color 0.15s;
+    }
+    .wiki-live-card:active { transform: scale(0.985); border-color: var(--accent); }
+    .wiki-thumb {
+      width: 62px; height: 62px; border-radius: 12px; object-fit: cover;
+      flex-shrink: 0; background: var(--subtle); border: 1px solid var(--border);
+    }
+    .kbs-hero-img {
+      width: 100%; max-height: 195px; object-fit: cover; border-radius: 15px;
+      margin-top: 9px; border: 1px solid var(--border); display: block;
+    }
+    .country-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 9px;
+    }
+    .country-tile {
+      background: var(--subtle); border: 1px solid var(--border); border-radius: 15px;
+      padding: 10px; cursor: pointer; text-align: left;
+      transition: transform 0.12s var(--spring-bounce), border-color 0.14s;
+    }
+    .country-tile:active { transform: scale(0.96); border-color: var(--accent); }
+    .country-flag { font-size: 1.45rem; line-height: 1; }
+    .country-tile strong { display: block; font-size: 0.85rem; color: var(--text); margin-top: 4px; line-height: 1.25; }
+    .country-tile small { display: block; font-size: 0.71rem; color: var(--text-2); margin-top: 2px; }
+    .otd-year {
+      display: inline-block; font-size: 0.73rem; font-weight: 800;
+      padding: 2px 9px; border-radius: 999px; background: var(--ai-grad); color: #fff;
+      margin-bottom: 5px;
+    }
   </style>
 </head>
 <body>
@@ -1277,7 +1321,7 @@
           <div class="app-emblem" id="appEmblem"><span>অ</span><i>✦</i></div>
           <div class="brand">
             <h1>অভিধান AI Pro</h1>
-            <small id="verBadge">v6.1.1 • OTA Fixed Pro</small>
+            <small id="verBadge">v6.2.0 • Live Online Hub Pro</small>
           </div>
         </div>
         <div class="hdr-actions">
@@ -1414,7 +1458,7 @@
     (function () {
       localStorage.removeItem("abhidhan_ota_boot_guard");
 
-      const APP_VERSION = "6.1.1";
+      const APP_VERSION = "6.2.0";
       const BOOT_INFO = window.__ABHIDHAN_BOOT__ || { apkVersion: APP_VERSION, defaultRepo: "__GITHUB_REPO__", source: "bundled", activeVersion: APP_VERSION };
       const EFFECTIVE_VERSION = BOOT_INFO.activeVersion || APP_VERSION;
 
@@ -2141,7 +2185,15 @@
         { id: "dibrugarh", name: "ডিব্ৰুগড় (Dibrugarh)", lat: 27.4728, lon: 94.9120 },
         { id: "sivasagar", name: "শিৱসাগৰ (Sivasagar)", lat: 26.9826, lon: 94.6425 },
         { id: "silchar", name: "শিলচৰ (Silchar)", lat: 24.8333, lon: 92.7789 },
-        { id: "majuli", name: "মাজুলী (Majuli)", lat: 26.9540, lon: 94.1695 }
+        { id: "majuli", name: "মাজুলী (Majuli)", lat: 26.9540, lon: 94.1695 },
+        { id: "nagaon", name: "নগাঁও (Nagaon)", lat: 26.3464, lon: 92.6840 },
+        { id: "nalbari", name: "নলবাৰী (Nalbari)", lat: 26.4446, lon: 91.4411 },
+        { id: "barpeta", name: "বৰপেটা (Barpeta)", lat: 26.3229, lon: 91.0063 },
+        { id: "bongaigaon", name: "বঙাইগাঁও (Bongaigaon)", lat: 26.4826, lon: 90.5587 },
+        { id: "goalpara", name: "গোৱালপাৰা (Goalpara)", lat: 26.1641, lon: 90.6252 },
+        { id: "sribhumi", name: "শ্ৰীভূমি (Sribhumi)", lat: 24.8693, lon: 92.3554 },
+        { id: "diphu", name: "ডিফু (Diphu)", lat: 25.8453, lon: 93.4310 },
+        { id: "haflong", name: "হাফলং (Haflong)", lat: 25.1643, lon: 93.0176 }
       ];
       let wxCityId = localStorage.getItem("abhidhan_wx_city") || "dhekiajuli";
       let wxCache = {};
@@ -2185,8 +2237,13 @@
         const c = wxCache[city.id];
         if (!force && c && (Date.now() - c.ts) < 900000) return c.data;
         const url = `https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FKolkata&forecast_days=5`;
-        const data = await fetchJSON(url, {}, 10000);
+        const aqiUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${city.lat}&longitude=${city.lon}&current=us_aqi,pm2_5&timezone=Asia%2FKolkata`;
+        const [data, aqi] = await Promise.all([
+          fetchJSON(url, {}, 10000).catch(() => null),
+          fetchJSON(aqiUrl, {}, 7000).catch(() => null)
+        ]);
         if (data && data.current) {
+          if (aqi && aqi.current) data.aqi = aqi.current;
           wxCache[city.id] = { ts: Date.now(), data };
           return data;
         }
@@ -2201,7 +2258,7 @@
           if (fx && fx.rates && fx.rates.INR) out.fx = fx.rates;
         } catch {}
         try {
-          const cg = await fetchJSON("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,tether-gold&vs_currencies=usd,inr&include_24hr_change=true", {}, 9000);
+          const cg = await fetchJSON("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana,pax-gold&vs_currencies=usd,inr&include_24hr_change=true", {}, 9000);
           if (cg && (cg.bitcoin || cg.ethereum)) out.crypto = cg;
         } catch {}
         if (out.fx || out.crypto) mktCache = { ts: Date.now(), data: out };
@@ -2213,6 +2270,7 @@
       const LIVE_NEWS_FEEDS = {
         assam_as: {
           label: "অসম বাতৰি (অসমীয়া)", lang: "as",
+          subChips: [["সকলো",""],["গুৱাহাটী","গুৱাহাটী দিছপুৰ"],["চৰকাৰ","অসম চৰকাৰ কেবিনেট"],["চাহ ও বান","অসম চাহ বাগিচা ব্ৰহ্মপুত্ৰ"],["শিক্ষা/চাকৰি","অসম চাকৰি APSC ADRE"]],
           urls: [
             "https://news.google.com/rss/search?q=%E0%A6%85%E0%A6%B8%E0%A6%AE+OR+%E0%A6%97%E0%A7%81%E0%A7%B1%E0%A6%BE%E0%A6%B9%E0%A6%BE%E0%A6%9F%E0%A7%80+OR+%E0%A6%A6%E0%A6%BF%E0%A6%9B%E0%A6%AA%E0%A7%81%E0%A7%B0&hl=as&gl=IN&ceid=IN:as",
             "https://news.google.com/rss/search?q=Assam+Guwahati+breaking+news&hl=en-IN&gl=IN&ceid=IN:en"
@@ -2220,13 +2278,29 @@
         },
         assam_en: {
           label: "Assam & NE (EN)", lang: "en",
+          subChips: [["All",""],["Guwahati","Guwahati Dispur Assam"],["Upper Assam","Dibrugarh Jorhat Sivasagar Tinsukia Tezpur"],["Barak Valley","Silchar Cachar Sribhumi Barak Valley"],["BTR & Hills","Kokrajhar BTR Karbi Anglong Dima Hasao"]],
           urls: [
             "https://news.google.com/rss/search?q=Assam+OR+Guwahati+OR+Northeast+India+when:2d&hl=en-IN&gl=IN&ceid=IN:en",
             "https://nenow.in/feed"
           ]
         },
+        guwahati: {
+          label: "গুৱাহাটী ও দিছপুৰ", lang: "en",
+          subChips: [["All",""],["Dispur","Dispur Assam Cabinet"],["AIIMS & Infra","Guwahati AIIMS bridge metro airport"],["Culture","Guwahati Kamakhya Brahmaputra"]],
+          urls: [
+            "https://news.google.com/rss/search?q=Guwahati+OR+Dispur+Assam+when:3d&hl=en-IN&gl=IN&ceid=IN:en"
+          ]
+        },
+        upper_as: {
+          label: "উজনি অসম ও বৰাক", lang: "en",
+          subChips: [["All",""],["Sonitpur/Tezpur","Tezpur Sonitpur Dhekiajuli Assam"],["Dibrugarh/Jorhat","Dibrugarh Jorhat Sivasagar Tinsukia"],["Kaziranga/Majuli","Kaziranga Majuli Golaghat"],["Silchar/Barak","Silchar Cachar Hailakandi Sribhumi"]],
+          urls: [
+            "https://news.google.com/rss/search?q=Tezpur+OR+Jorhat+OR+Dibrugarh+OR+Silchar+OR+Sivasagar+Assam&hl=en-IN&gl=IN&ceid=IN:en"
+          ]
+        },
         india: {
           label: "ভাৰত বাতৰি (India)", lang: "en",
+          subChips: [["All",""],["Cabinet","India Union Cabinet policy"],["Supreme Court","Supreme Court of India verdict"],["Railways & Infra","Indian Railways highway expressway"]],
           urls: [
             "https://news.google.com/rss/headlines/section/topic/NATION?hl=en-IN&gl=IN&ceid=IN:en",
             "https://feeds.feedburner.com/ndtvnews-india-news"
@@ -2234,6 +2308,7 @@
         },
         politics: {
           label: "ৰাজনীতি (Political)", lang: "en",
+          subChips: [["All",""],["Assam Politics","Assam politics Assembly Dispur"],["Parliament","India Parliament Lok Sabha Rajya Sabha"],["Elections","Election Commission India polls"],["Geopolitics","India foreign policy diplomacy BRICS QUAD"]],
           urls: [
             "https://news.google.com/rss/search?q=Assam+politics+OR+India+Parliament+Cabinet+when:3d&hl=en-IN&gl=IN&ceid=IN:en",
             "https://news.google.com/rss/headlines/section/topic/NATION?hl=en-IN&gl=IN&ceid=IN:en"
@@ -2241,13 +2316,22 @@
         },
         finance: {
           label: "বিত্ত ও বজাৰ (Finance)", lang: "en",
+          subChips: [["All",""],["Nifty & Sensex","Nifty 50 Sensex BankNifty NSE BSE"],["RBI & Banking","RBI Repo Rate inflation banks India"],["Crude & Gold","MCX Crude Oil Gold Silver commodity India"],["Crypto","Bitcoin Ethereum crypto market"]],
           urls: [
             "https://news.google.com/rss/headlines/section/topic/BUSINESS?hl=en-IN&gl=IN&ceid=IN:en",
             "https://news.google.com/rss/search?q=Nifty+Sensex+RBI+Crude+Gold+India+economy+when:2d&hl=en-IN&gl=IN&ceid=IN:en"
           ]
         },
+        markets_in: {
+          label: "নিফটি ও MCX (Markets)", lang: "en",
+          subChips: [["All",""],["Nifty Options","Nifty 50 Sensex F&O options volatility"],["MCX Crude","MCX Crude Oil Mini Natural Gas Gold"],["IPO & Stocks","India IPO stock market earnings FII DII"]],
+          urls: [
+            "https://news.google.com/rss/search?q=Nifty+50+OR+Sensex+OR+BankNifty+OR+MCX+Crude+when:2d&hl=en-IN&gl=IN&ceid=IN:en"
+          ]
+        },
         world: {
           label: "বিশ্ব বাতৰি (World)", lang: "en",
+          subChips: [["All",""],["Asia & ASEAN","Asia ASEAN China Japan Southeast Asia"],["US & Europe","United States Europe global economy"],["Middle East","Middle East oil diplomacy"]],
           urls: [
             "https://news.google.com/rss/headlines/section/topic/WORLD?hl=en-IN&gl=IN&ceid=IN:en",
             "https://feeds.bbci.co.uk/news/world/rss.xml"
@@ -2255,13 +2339,30 @@
         },
         affairs: {
           label: "সাম্প্ৰতিক (Current Affairs)", lang: "en",
+          subChips: [["All",""],["APSC & UPSC","UPSC APSC current affairs India"],["Govt Schemes","India government scheme Assam Orunodoi"],["Awards & Summits","National Awards Padma G20 BRICS summit"]],
           urls: [
             "https://news.google.com/rss/search?q=India+current+affairs+UPSC+APSC+schemes+awards+ISRO+when:7d&hl=en-IN&gl=IN&ceid=IN:en",
             "https://news.google.com/rss/headlines/section/topic/SCIENCE?hl=en-IN&gl=IN&ceid=IN:en"
           ]
         },
+        health: {
+          label: "স্বাস্থ্য ও চিকিৎসা (Health)", lang: "en",
+          subChips: [["All",""],["Assam Health","Assam health hospital AIIMS Guwahati"],["Pharmacy & Drugs","CDSCO India pharmacy medicine drug approval"],["TB & Vaccines","NTEP India tuberculosis vaccine WHO"]],
+          urls: [
+            "https://news.google.com/rss/headlines/section/topic/HEALTH?hl=en-IN&gl=IN&ceid=IN:en",
+            "https://news.google.com/rss/search?q=India+health+WHO+medicine+pharmacy+Assam+hospital&hl=en-IN&gl=IN&ceid=IN:en"
+          ]
+        },
+        edu_jobs: {
+          label: "শিক্ষা ও APSC/ADRE", lang: "en",
+          subChips: [["All",""],["APSC/ADRE","APSC ADRE Assam recruitment exam result"],["SEBA/AHSEC","Assam SEBA AHSEC HSLC HS education"],["National Exams","UPSC NEET JEE CUET UGC India"]],
+          urls: [
+            "https://news.google.com/rss/search?q=APSC+OR+ADRE+OR+Assam+recruitment+OR+Assam+education+exam&hl=en-IN&gl=IN&ceid=IN:en"
+          ]
+        },
         scitech: {
           label: "বিজ্ঞান ও AI (Tech)", lang: "en",
+          subChips: [["All",""],["AI & Models","Artificial intelligence Gemini LLM tech"],["ISRO Space","ISRO Gaganyaan Chandrayaan satellite"],["Semiconductor","Tata Semiconductor Jagiroad Assam chip"]],
           urls: [
             "https://news.google.com/rss/headlines/section/topic/TECHNOLOGY?hl=en-IN&gl=IN&ceid=IN:en",
             "https://news.google.com/rss/headlines/section/topic/SCIENCE?hl=en-IN&gl=IN&ceid=IN:en"
@@ -2269,26 +2370,41 @@
         },
         sports: {
           label: "ক্ৰীড়া (Sports)", lang: "en",
+          subChips: [["All",""],["Cricket","India cricket IPL BCCI match"],["Assam Sports","Assam sports Lovlina Hima Das football"],["Olympics","Olympics badminton athletics chess India"]],
           urls: [
             "https://news.google.com/rss/headlines/section/topic/SPORTS?hl=en-IN&gl=IN&ceid=IN:en"
           ]
         },
         tea_agri: {
           label: "চাহ ও কৃষি (Assam Tea)", lang: "en",
+          subChips: [["All",""],["Tea Auction","Guwahati Tea Auction Assam tea price"],["Tea Gardens","Assam tea garden workers industry"],["Agriculture","Assam paddy agriculture GI tag"]],
           urls: [
             "https://news.google.com/rss/search?q=Assam+tea+OR+Guwahati+Tea+Auction+OR+Brahmaputra+Assam+agriculture&hl=en-IN&gl=IN&ceid=IN:en"
+          ]
+        },
+        ne_env: {
+          label: "উত্তৰ-পূব ও পৰিৱেশ", lang: "en",
+          subChips: [["All",""],["Kaziranga/Wildlife","Kaziranga Manas rhino wildlife Assam"],["Brahmaputra/Weather","Brahmaputra flood weather Assam IMD"],["Act East/NE","Northeast India Arunachal Meghalaya Manipur"]],
+          urls: [
+            "https://news.google.com/rss/search?q=Kaziranga+OR+Manas+OR+Northeast+India+environment+wildlife+Assam&hl=en-IN&gl=IN&ceid=IN:en"
           ]
         }
       };
 
+      const SUBCAT_REGISTRY = {"xahitya": [{"id": "all", "lbl": "সকলো (All)", "title": "অসমীয়া সাহিত্যৰ সমগ্ৰ ভঁৰাল", "en": "Complete Assamese Literature Archive (9th Century – 2026)", "desc": "চৰ্যাপদৰ পৰা ধ্ৰুপদী ভাষা মৰ্যাদা (অক্টোবৰ ২০২৪) ও ২০২৫ চনৰ সাহিত্য অকাডেমিলৈকে অসমীয়া সাহিত্যৰ সম্পূৰ্ণ যুগ, সাহিত্যিক আৰু লাইভ অনলাইন তথ্য।", "wikiQ": "Assamese literature", "asWikiQ": "অসমীয়া সাহিত্য", "newsQ": "Assamese literature Sahitya Akademi Asam Sahitya Sabha", "wiki": "Assamese literature"}, {"id": "sankari", "lbl": "শংকৰী ও প্ৰাচীন", "title": "প্ৰাক্-শংকৰী ও শংকৰী যুগ (৯ম – ১৭শ শতিকা)", "en": "Ancient & Neo-Vaishnavite Literary Golden Age", "desc": "চৰ্যাপদ, মাধৱ কন্দলিৰ ৰামায়ণ, শ্ৰীমন্ত শংকৰদেৱৰ কীৰ্তন-বৰগীত-অংকীয়া নাট, মাধৱদেৱৰ নামঘোষা আৰু ভট্টদেৱৰ কথা গীতা।", "wikiQ": "Srimanta Sankardeva Borgeet Ankiya Naat Assamese", "asWikiQ": "শংকৰদেৱ মাধৱদেৱ বৰগীত", "newsQ": "Srimanta Sankardeva Satra Bhaona Assam", "wiki": "Srimanta Sankardev"}, {"id": "modern", "lbl": "জোনাকী ও আধুনিক", "title": "অৰুণোদই, জোনাকী, আৱাহন ও আধুনিক যুগ", "en": "Orunodoi, Jonaki Romanticism & Modern Era", "desc": "১৮৪৬ চনৰ অৰুণোদইৰ পৰা জোনাকীৰ ত্ৰিমূৰ্তি (বেজবৰুৱা, চন্দ্ৰকুমাৰ, হেমচন্দ্ৰ), জ্যোতিপ্ৰসাদ, বিষ্ণু ৰাভা আৰু আধুনিক কবিতা-উপন্যাস।", "wikiQ": "Assamese writers Lakshminath Bezbaroa Jyoti Prasad", "asWikiQ": "লক্ষ্মীনাথ বেজবৰুৱা জ্যোতিপ্ৰসাদ জোনাকী", "newsQ": "Assam culture literature Lakshminath Bezbaroa", "wiki": "Jonaki (magazine)"}, {"id": "awards", "lbl": "জ্ঞানপীঠ ও অকাডেমি", "title": "জ্ঞানপীঠ ও সাহিত্য অকাডেমি বঁটা বিজয়ীসকল", "en": "Jnanpith & Sahitya Akademi Assamese Laureates", "desc": "বীৰেন্দ্ৰ কুমাৰ ভট্টাচাৰ্য (১৯৭৯), মামণি ৰয়ছম গোস্বামী (২০০০), নীলমণি ফুকন (২০২১) আৰু ১৯৫৫–২০২৫ পৰ্যন্ত অসমীয়া সাহিত্য অকাডেমি বিজয়ী।", "wikiQ": "Sahitya Akademi Award Assamese Jnanpith Assam", "asWikiQ": "সাহিত্য অকাডেমি বঁটা জ্ঞানপীঠ অসমীয়া", "newsQ": "Sahitya Akademi Award Assamese 2025 2026", "wiki": "List of Sahitya Akademi Award winners for Assamese"}, {"id": "culture", "lbl": "সংগীত, নাট ও সত্ৰীয়া", "title": "অসমীয়া নাট্যকলা, সত্ৰীয়া, বিহু ও লোকসংস্কৃতি", "en": "Assamese Drama, Sattriya, Bihu & Folk Culture", "desc": "ভাওনা, সত্ৰীয়া নৃত্য, বিহু, ওজাপালি, কামৰূপী ও গোৱালপৰীয়া লোকগীত, ভূপেন্দ্ৰ সংগীত আৰু অসমৰ সমৃদ্ধ লোক-পৰম্পৰা।", "wikiQ": "Culture of Assam Sattriya Bihu Bhaona music", "asWikiQ": "অসমৰ সংস্কৃতি বিহু সত্ৰীয়া নৃত্য", "newsQ": "Assam Bihu Sattriya culture festival", "wiki": "Culture of Assam"}], "history": [{"id": "assam", "lbl": "অসম বুৰঞ্জী", "title": "অসম বুৰঞ্জী: কামৰূপ, আহোম, কোচ ও স্বাধীনতা সংগ্ৰাম", "en": "Complete History of Assam (Ancient to Modern)", "desc": "বৰ্মন বংশৰ ভাস্কৰবৰ্মনৰ পৰা ৬০০ বছৰীয়া আহোম ৰাজত্ব, চৰাইদেউ মৈদাম (UNESCO ২০২৪), শৰাইঘাট, ইয়াণ্ডাবু সন্ধি আৰু আধুনিক অসম।", "wikiQ": "History of Assam Ahom kingdom Kamarupa", "asWikiQ": "অসমৰ বুৰঞ্জী আহোম কামৰূপ", "newsQ": "Assam history Charaideo Moidams Ahom Lachit", "wiki": "History of Assam"}, {"id": "india", "lbl": "ভাৰত ইতিহাস", "title": "ভাৰতবৰ্ষৰ ইতিহাস: সিন্ধু সভ্যতাৰ পৰা আধুনিক ভাৰত", "en": "Indian History (Indus Valley to 21st Century)", "desc": "হৰপ্পা, মৌৰ্য, গুপ্ত, চোল, মোগল, মাৰাঠা, স্বাধীনতা সংগ্ৰাম আৰু ১৯৪৭ চনৰ পাছৰ আধুনিক ভাৰতৰ নিৰ্মাণ।", "wikiQ": "History of India Maurya Gupta Mughal independence", "asWikiQ": "ভাৰতৰ ইতিহাস মৌৰ্য স্বাধীনতা", "newsQ": "Indian history archaeology ASI heritage", "wiki": "History of India"}, {"id": "world", "lbl": "বিশ্ব ইতিহাস", "title": "বিশ্ব ইতিহাস: প্ৰাচীন সভ্যতা, বিপ্লৱ ও আধুনিক যুগ", "en": "World History (Ancient Civilizations to AI Era)", "desc": "মেছ'পটেমিয়া, মিছৰ, গ্ৰীচ-ৰোম, নৱজাগৰণ, ফৰাচী ও ঔদ্যোগিক বিপ্লৱ, দুই বিশ্বযুদ্ধ, ৰাষ্ট্ৰসংঘ আৰু মহাকাশ যুগ।", "wikiQ": "World history ancient civilization revolution", "asWikiQ": "বিশ্ব ইতিহাস বিশ্বযুদ্ধ সভ্যতা", "newsQ": "World history archaeology discovery", "wiki": "Human history"}, {"id": "battles", "lbl": "ঐতিহাসিক যুদ্ধ ও সন্ধি", "title": "ভাৰত, অসম ও বিশ্বৰ নিৰ্ণায়ক যুদ্ধ আৰু সন্ধিসমূহ", "en": "Decisive Battles & Historic Treaties", "desc": "শৰাইঘাট (১৬৭১), ইটাখুলি (১৬৮২), ইয়াণ্ডাবু সন্ধি (১৮২৬), পথৰুঘাট (১৮৯৪), পাণিপথ, পলাশী, কলিংগ আৰু বিশ্বযুদ্ধৰ সন্ধিসমূহ।", "wikiQ": "Battle of Saraighat Treaty of Yandabo Indian battles", "asWikiQ": "শৰাইঘাটৰ যুদ্ধ ইয়াণ্ডাবু সন্ধি", "newsQ": "Battle of Saraighat Lachit Borphukan historic anniversary", "wiki": "Battle of Saraighat"}, {"id": "otd", "lbl": "📅 আজিৰ ইতিহাস (LIVE)", "title": "আজিৰ দিনটোত বিশ্ব ইতিহাস (On This Day — Live)", "en": "Live Historical Events & Milestones on Today's Date", "desc": "প্ৰতিদিনে ৱিকিপিডিয়াৰ পৰা পোনপটীয়াকৈ সংগৃহীত আজিৰ তাৰিখৰ বিশ্বৰ ঐতিহাসিক ঘটনা, জন্মদিন ও মাইলৰ খুঁটি। যিকোনো ঘটনাত টিপি সম্পূৰ্ণ বিৱৰণ পঢ়ক।", "wikiQ": "Today in history", "asWikiQ": "ইতিহাস", "newsQ": "On this day in history India", "wiki": "History"}], "geo": [{"id": "assam", "lbl": "অসম ভূগোল", "title": "অসমৰ ভূ-প্ৰকৃতি, সীমা, চাহ ও খনিজ সম্পদ", "en": "Physical & Economic Geography of Assam", "desc": "৭৮,৪৩৮ বৰ্গ কি.মি. বিস্তৃত অসমৰ উপত্যকা, পাৰ্বত্য অঞ্চল, ৩৫খন জিলা, চাহ উদ্যোগ, ৪টা শোধনাগাৰ আৰু GI টেগ সামগ্ৰী।", "wikiQ": "Geography of Assam Brahmaputra valley", "asWikiQ": "অসমৰ ভূগোল ব্ৰহ্মপুত্ৰ মাজুলী", "newsQ": "Assam geography Brahmaputra bridge infrastructure", "wiki": "Geography of Assam"}, {"id": "districts", "lbl": "৩৫ জিলা (Live)", "title": "অসমৰ ৩৫খন জিলা, সদৰ ও লাইভ তথ্য", "en": "Interactive Directory of All 35 Assam Districts", "desc": "প্ৰতিখন জিলাত টিপি তাৰ সদৰ, মণ্ডল, লাইভ অসমীয়া-ইংৰাজী ৱিকিপিডিয়া আৰু জিলাখনৰ শেহতীয়া বাতৰি চাওক।", "wikiQ": "Districts of Assam", "asWikiQ": "অসমৰ জিলা", "newsQ": "Assam districts administration development", "wiki": "List of districts of Assam"}, {"id": "parks", "lbl": "উদ্যান ও নদ-নদী", "title": "অসমৰ ৮খন ৰাষ্ট্ৰীয় উদ্যান, অভয়াৰণ্য ও নদ-নদী", "en": "8 National Parks, Sanctuaries, Ramsar & Rivers", "desc": "কাজিৰঙা, মানাহ, নামেৰী, ডিব্ৰু-চৈখোৱা, ওৰাং, ৰাইমনা, দিহিং পাটকাই, শিখনা জৌহৌলাও, দীপৰ বিল, ব্ৰহ্মপুত্ৰ ও বৰাক উপনৈসমূহ।", "wikiQ": "National parks of Assam Kaziranga Manas Brahmaputra", "asWikiQ": "কাজিৰঙা মানাহ ৰাষ্ট্ৰীয় উদ্যান অসম", "newsQ": "Kaziranga Manas Assam wildlife national park", "wiki": "List of national parks of Assam"}, {"id": "india", "lbl": "ভাৰত ভূগোল", "title": "ভাৰত ও উত্তৰ-পূব (সাতভনী + ছিকিম)ৰ ভূগোল", "en": "Geography of India & Northeast India", "desc": "হিমালয়, গংগা-ব্ৰহ্মপুত্ৰ-সিন্ধু নদী তন্ত্ৰ, পশ্চিমঘাট, বান্ধ, মৌচুমী জলবায়ু আৰু উত্তৰ-পূবৰ জৈৱ-বৈচিত্ৰ্য।", "wikiQ": "Geography of India Himalayas rivers Northeast India", "asWikiQ": "ভাৰতৰ ভূগোল উত্তৰ-পূব ভাৰত", "newsQ": "India geography monsoon Himalayas rivers", "wiki": "Geography of India"}, {"id": "world", "lbl": "বিশ্ব ভূগোল", "title": "মহাদেশ, মহাসাগৰ, জলসন্ধি ও সৌৰজগত", "en": "World Physical Geography, Oceans & Strategic Straits", "desc": "৭খন মহাদেশ, ৫খন মহাসাগৰ, মাউণ্ট এভাৰেষ্ট, আমাজন, হৰমুজ-মালাক্কা-চুৱেজ বাণিজ্য পথ আৰু পৃথিৱীৰ বায়ুমণ্ডল।", "wikiQ": "Physical geography continents oceans straits", "asWikiQ": "পৃথিৱী মহাদেশ মহাসাগৰ", "newsQ": "World geography climate oceans volcanic", "wiki": "Geography"}, {"id": "countries", "lbl": "🌍 ১৯৫+ দেশ (LIVE)", "title": "বিশ্বৰ ১৯৫+ দেশৰ লাইভ তথ্য ভঁৰাল (Live Countries)", "en": "Live Interactive Explorer of Every Country on Earth", "desc": "মহাদেশ অনুসৰি বিশ্বৰ যিকোনো দেশৰ ৰাজধানী, জনসংখ্যা, মুদ্ৰা, ভাষা, মাটিকালি, পতাকা আৰু লাইভ ৱিকিপিডিয়া পঢ়ক।", "wikiQ": "List of sovereign states", "asWikiQ": "পৃথিৱীৰ দেশসমূহ", "newsQ": "World countries diplomacy economy", "wiki": "List of sovereign states"}], "polity": [{"id": "all", "lbl": "সকলো (All)", "title": "সংবিধান, অসম ৰাজনীতি, বিত্ত ও বিশ্ব কূটনীতি", "en": "Complete Polity, Economy & International Relations", "desc": "ভাৰতীয় সংবিধান, মৌলিক অধিকাৰ, অসম বিধানসভা, RBI মুদ্ৰা নীতি, GST, BNS ২০২৪ আৰু বিশ্ব কূটনীতিৰ পূৰ্ণাংগ তথ্য।", "wikiQ": "Constitution of India Indian polity governance", "asWikiQ": "ভাৰতৰ সংবিধান অসম বিধানসভা", "newsQ": "India Constitution Parliament Supreme Court", "wiki": "Constitution of India"}, {"id": "const", "lbl": "সংবিধান ও অধিকাৰ", "title": "ভাৰতীয় সংবিধান, অনুচ্ছেদ, মৌলিক অধিকাৰ ও সংশোধনী", "en": "Indian Constitution, Articles, Writs & Amendments", "desc": "প্ৰস্তাৱনা, অংশ ৩ মৌলিক অধিকাৰ (১২–৩৫), DPSP, মৌলিক কৰ্তব্য, সংসদ, উচ্চতম ন্যায়ালয় আৰু গুৰুত্বপূৰ্ণ সংশোধনী।", "wikiQ": "Fundamental rights in India Constitutional amendments", "asWikiQ": "ভাৰতীয় সংবিধান মৌলিক অধিকাৰ", "newsQ": "Supreme Court of India Constitution verdict", "wiki": "Fundamental rights in India"}, {"id": "assam_pol", "lbl": "অসম ৰাজনীতি ও ষষ্ঠ অনুসূচী", "title": "অসম বিধানসভা, গুৱাহাটী উচ্চ ন্যায়ালয় ও BTR/KAAC/DHAC", "en": "Assam Governance, Assembly & Sixth Schedule Councils", "desc": "১২৬খন বিধানসভা আসন, ১৪ লোকসভা, ৭ ৰাজ্যসভা, ষষ্ঠ অনুসূচীৰ ৩খন স্বায়ত্তশাসিত পৰিষদ আৰু অসমৰ প্ৰশাসনিক ব্যৱস্থা।", "wikiQ": "Politics of Assam Sixth Schedule Bodoland Karbi Anglong", "asWikiQ": "অসম বিধানসভা গুৱাহাটী উচ্চ ন্যায়ালয়", "newsQ": "Assam Legislative Assembly Dispur Cabinet BTR", "wiki": "Assam Legislative Assembly"}, {"id": "econ", "lbl": "RBI, GST ও বজাৰ", "title": "ভাৰতীয় অৰ্থনীতি, RBI মুদ্ৰা নীতি, SEBI ও শ্বেয়াৰ বজাৰ", "en": "Indian Economy, RBI Policy, GST & Capital Markets", "desc": "RBI MPC ও Repo Rate, কেন্দ্ৰীয় বাজেট, GST, SEBI, NSE Nifty 50, BSE Sensex, MCX আৰু বেংকিং ব্যৱস্থা।", "wikiQ": "Economy of India Reserve Bank of India SEBI GST", "asWikiQ": "ভাৰতৰ অৰ্থনীতি ভাৰতীয় ৰিজাৰ্ভ বেংক", "newsQ": "RBI Repo Rate Nifty Sensex India GDP GST", "wiki": "Economy of India"}, {"id": "geo_pol", "lbl": "বিশ্ব কূটনীতি ও আইন", "title": "UN, G20, BRICS+, QUAD, Act East ও BNS ২০২৪", "en": "Global Geopolitics, Multilateral Forums & New Indian Laws", "desc": "ৰাষ্ট্ৰসংঘ, BRICS+, QUAD, ASEAN-অসম Act East কৰিডৰ আৰু ১ জুলাই ২০২৪ৰ পৰা কাৰ্যকৰী হোৱা BNS, BNSS ও BSA আইন।", "wikiQ": "Foreign relations of India BRICS QUAD Bharatiya Nyaya Sanhita", "asWikiQ": "ৰাষ্ট্ৰসংঘ ভাৰতৰ বৈদেশিক নীতি", "newsQ": "India foreign policy BRICS G20 QUAD ASEAN", "wiki": "Act East policy"}], "science": [{"id": "all", "lbl": "সকলো (All)", "title": "বিজ্ঞান, ISRO, চিকিৎসা, AI ও পৰিৱেশ ভঁৰাল", "en": "Complete Science, Space, Health & Tech Encyclopedia", "desc": "মহাকাশ অভিযান, মানৱ শৰীৰ ও ঔষধ, পদাৰ্থ-ৰসায়ন বিজ্ঞান, কৃত্ৰিম বুদ্ধিমত্তা, অসমৰ ছেমিকণ্ডাক্টৰ ও জলবায়ু বিজ্ঞান।", "wikiQ": "Science technology ISRO India medicine", "asWikiQ": "বিজ্ঞান ইছৰো মহাকাশ", "newsQ": "ISRO science technology medicine discovery India", "wiki": "Science"}, {"id": "space", "lbl": "ISRO ও মহাকাশ", "title": "ISRO অভিযান: চন্দ্ৰযান-৩, আদিত্য-এল১, গগনযান ও জ্যোতিৰ্বিজ্ঞান", "en": "ISRO Space Missions, Satellites & Astronomy", "desc": "চন্দ্ৰযান-৩ দক্ষিণ মেৰু অৱতৰণ, আদিত্য-এল১, নিছাৰ (NISAR), গগনযান, LVM3/PSLV আৰু সৌৰজগত।", "wikiQ": "ISRO Chandrayaan-3 Aditya-L1 Gaganyaan space", "asWikiQ": "ভাৰতীয় মহাকাশ গৱেষণা সংস্থা চন্দ্ৰযান", "newsQ": "ISRO launch Gaganyaan Chandrayaan space mission", "wiki": "ISRO"}, {"id": "health", "lbl": "চিকিৎসা ও স্বাস্থ্য", "title": "মানৱ শৰীৰ, ভিটামিন, ফাৰ্মাচী, NTEP/TB ও জনস্বাস্থ্য", "en": "Human Biology, Pharmacy, Vaccines & Public Health", "desc": "মানৱ অংগ, তেজৰ গ্ৰুপ, ভিটামিন ও অভাৱজনিত ৰোগ, টীকাকৰণ, যক্ষ্মা নিৰ্মূল (NTEP/Ni-kshay) আৰু আধুনিক চিকিৎসা।", "wikiQ": "Human anatomy pharmacology vaccines public health India", "asWikiQ": "মানৱ শৰীৰ স্বাস্থ্য ভিটামিন", "newsQ": "India health medicine WHO vaccine AIIMS Guwahati", "wiki": "Human body"}, {"id": "physchem", "lbl": "পদাৰ্থ ও ৰসায়ন", "title": "পদাৰ্থবিজ্ঞান, ৰসায়ন বিজ্ঞান ও মৌলৰ পৰ্যাবৃত্ত তালিকা", "en": "Physics Laws, Chemistry & Periodic Table", "desc": "নিউটনৰ গতিসূত্ৰ, বিদ্যুৎ, পোহৰ-শব্দ, ১১৮টা মৌল, অম্ল-ক্ষাৰ (pH) আৰু দৈনন্দিন ৰাসায়নিক সংকেত।", "wikiQ": "Physics chemistry periodic table Newton laws", "asWikiQ": "পদাৰ্থ বিজ্ঞান ৰসায়ন বিজ্ঞান পৰ্যাবৃত্ত তালিকা", "newsQ": "Physics chemistry Nobel Prize breakthrough", "wiki": "Periodic table"}, {"id": "tech", "lbl": "AI, চিপ ও প্ৰযুক্তি", "title": "কৃত্ৰিম বুদ্ধিমত্তা (AI), অসম ছেমিকণ্ডাক্টৰ ও ডিজিটেল ইণ্ডিয়া", "en": "AI, Semiconductors (Jagiroad OSAT), 5G & UPI", "desc": "জেনেৰেটিভ AI, কোৱাণ্টাম কম্পিউটিং, জাগীৰোডত টাটা ছেমিকণ্ডাক্টৰ প্ৰকল্প, UPI আৰু চাইবাৰ নিৰাপত্তা।", "wikiQ": "Artificial intelligence semiconductor India UPI 5G", "asWikiQ": "কৃত্ৰিম বুদ্ধিমত্তা কম্পিউটাৰ প্ৰযুক্তি", "newsQ": "AI semiconductor Tata Jagiroad Assam tech 5G", "wiki": "Artificial intelligence"}, {"id": "climate", "lbl": "পৰিৱেশ ও জলবায়ু", "title": "জলবায়ু পৰিৱৰ্তন, সেউজ শক্তি ও উত্তৰ-পূব জৈৱ-বৈচিত্ৰ্য", "en": "Climate Science, Renewable Energy & NE Biodiversity", "desc": "গোলকীয় উষ্ণতা, Net Zero ২০৭০, সৌৰ-হাইড্ৰ'জেন শক্তি আৰু হিমালয়-ইণ্ডো-বাৰ্মা জৈৱ-বৈচিত্ৰ্য ক্ষেত্ৰ।", "wikiQ": "Climate change India renewable energy biodiversity Northeast", "asWikiQ": "পৰিৱেশ জলবায়ু পৰিৱৰ্তন জৈৱ-বৈচিত্ৰ্য", "newsQ": "Climate change renewable energy Assam environment wildlife", "wiki": "Biodiversity"}]};
+
       let worldSubTab = "news";
       let newsCategory = "assam_as";
+      let newsSubChipIdx = 0;
       let newsCustomQuery = "";
       let newsCache = safeReadJSON("abhidhan_news_cache_v61", {});
       let newsLoading = false;
       let newsError = "";
+      let xahSub = "all";
       let histSub = "assam";
       let geoSub = "assam";
+      let polSub = "all";
+      let sciSub = "all";
       let distSearchQ = "";
       let worldSearchQ = "";
       let histSearchQ = "";
@@ -2298,6 +2414,129 @@
       let gkPicked = -1;
       let gkScore = 0;
       let gkAiBusy = false;
+      let gkOnlineBusy = false;
+
+      // Live Online Encyclopedia, On-This-Day & 195+ Countries Caches (0 API Quota!)
+      const wikiStreamCache = {};     // key -> { ts, items: [...] }
+      const wikiStreamLimits = {};    // key -> visible count
+      let otdLiveCache = null;          // { mmdd, events: [...] }
+      let countriesCache = null;        // array of 195+ live countries
+      let countryRegion = "All";
+      let countrySearchQ = "";
+
+      // Live Bilingual Wikipedia Topic Streamer (pulls rich Assamese + English topics with thumbnails!)
+      async function fetchLiveWikiStream(queryEn, queryAs = "", limit = 14) {
+        const key = `${queryEn}|${queryAs}|${limit}`;
+        const hit = wikiStreamCache[key];
+        if (hit && (Date.now() - hit.ts) < 900000 && hit.items.length) return hit.items;
+        const results = [];
+        const seen = new Set();
+
+        const pullFromLang = async (langHost, q, cnt) => {
+          if (!q) return;
+          try {
+            const url = `https://${langHost}.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(q)}&gsrlimit=${cnt}&prop=pageimages|extracts&piprop=thumbnail&pithumbsize=180&exintro=1&exchars=240&explaintext=1&format=json&origin=*`;
+            const data = await fetchJSON(url, {}, 9500);
+            const pages = Object.values(data?.query?.pages || {}).sort((a, b) => (a.index || 99) - (b.index || 99));
+            for (const p of pages) {
+              if (!p || !p.title || !p.extract || p.extract.length < 30) continue;
+              const tk = `${langHost}:${p.title.toLowerCase()}`;
+              if (seen.has(tk)) continue;
+              seen.add(tk);
+              results.push({
+                lang: langHost,
+                title: langHost === "as" ? fixAssameseScript(p.title) : p.title,
+                rawTitle: p.title,
+                snippet: langHost === "as" ? fixAssameseScript(p.extract.trim()) : p.extract.trim(),
+                thumb: p.thumbnail?.source || "",
+                url: `https://${langHost}.wikipedia.org/wiki/${encodeURIComponent(p.title.replace(/ /g, "_"))}`
+              });
+            }
+          } catch {}
+        };
+
+        await Promise.all([
+          queryAs ? pullFromLang("as", queryAs, Math.ceil(limit * 0.45)) : Promise.resolve(),
+          pullFromLang("en", queryEn, limit)
+        ]);
+        if (results.length) wikiStreamCache[key] = { ts: Date.now(), items: results };
+        return results;
+      }
+
+      // Live Wikipedia "On This Day in History" Feed (Zero API Key!)
+      async function fetchLiveOnThisDay(force = false) {
+        const now = new Date();
+        const mm = String(now.getMonth() + 1).padStart(2, "0");
+        const dd = String(now.getDate()).padStart(2, "0");
+        const mmdd = `${mm}/${dd}`;
+        if (!force && otdLiveCache && otdLiveCache.mmdd === mmdd && otdLiveCache.events.length) return otdLiveCache.events;
+        try {
+          const data = await fetchJSON(`https://en.wikipedia.org/api/rest_v1/feed/onthisday/events/${mm}/${dd}`, {}, 10000);
+          const evs = (data?.events || []).slice(0, 32).map((e) => {
+            const pg = (e.pages && e.pages[0]) || {};
+            return {
+              year: e.year,
+              text: String(e.text || "").trim(),
+              wikiTitle: pg.titles?.normalized || pg.title || "",
+              thumb: pg.thumbnail?.source || "",
+              desc: pg.description || "",
+              url: pg.content_urls?.desktop?.page || ""
+            };
+          });
+          if (evs.length) { otdLiveCache = { mmdd, events: evs }; return evs; }
+        } catch {}
+        return [];
+      }
+
+      // Live 195+ World Countries Explorer via restcountries.com (Zero API Key!)
+      async function fetchLiveCountries(force = false) {
+        if (!force && Array.isArray(countriesCache) && countriesCache.length) return countriesCache;
+        try {
+          const arr = await fetchJSON("https://restcountries.com/v3.1/all?fields=name,cca2,capital,region,subregion,population,area,currencies,languages,flag,borders", {}, 12000);
+          if (Array.isArray(arr) && arr.length > 50) {
+            countriesCache = arr
+              .filter((c) => c?.name?.common)
+              .map((c) => ({
+                name: c.name.common,
+                official: c.name.official || c.name.common,
+                flag: c.flag || "🌍",
+                capital: Array.isArray(c.capital) && c.capital[0] ? c.capital[0] : "—",
+                region: c.region || "Other",
+                subregion: c.subregion || "",
+                pop: Number(c.population || 0),
+                area: Number(c.area || 0),
+                currencies: Object.entries(c.currencies || {}).map(([k, v]) => `${v.name || k} (${v.symbol || k})`).join(", "),
+                languages: Object.values(c.languages || {}).slice(0, 4).join(", "),
+                borders: Array.isArray(c.borders) ? c.borders.join(", ") : ""
+              }))
+              .sort((a, b) => a.name.localeCompare(b.name));
+            return countriesCache;
+          }
+        } catch {}
+        return [];
+      }
+
+      // Free Live Online World GK Questions Loader (Open Trivia DB — Zero API Key!)
+      async function fetchFreeOnlineTriviaQs(amount = 10) {
+        const decodeEnt = (s) => {
+          const t = document.createElement("textarea");
+          t.innerHTML = String(s || "");
+          return t.value;
+        };
+        const data = await fetchJSON(`https://opentdb.com/api.php?amount=${amount}&type=multiple`, {}, 10000);
+        const list = Array.isArray(data?.results) ? data.results : [];
+        return list.map((r) => {
+          const correct = decodeEnt(r.correct_answer);
+          const opts = [correct, ...(r.incorrect_answers || []).map(decodeEnt)].sort(() => Math.random() - 0.5);
+          return {
+            cat: "🌐 " + decodeEnt(r.category || "World GK").replace(/^Entertainment:\s*|^Science:\s*/i, "").slice(0, 22),
+            q: decodeEnt(r.question),
+            opts,
+            ans: opts.indexOf(correct),
+            exp: `Correct Answer: ${correct} (Live World GK • ${r.difficulty || "medium"})`
+          };
+        }).filter((x) => x.opts.length === 4 && x.ans >= 0);
+      }
 
       function timeAgoLabel(pubStr) {
         const ms = Date.parse(pubStr || "");
@@ -2410,34 +2649,86 @@
         return [];
       }
 
-      // Free Live Wikipedia Full-Extract Loader (as.wikipedia.org + en.wikipedia.org — Zero Gemini Quota!)
-      async function fetchLiveWikipediaDetail(topicTitle) {
+      // Free Live Bilingual Wikipedia Full-Extract + Image + Related Topics Loader (Zero API Quota!)
+      async function fetchLiveWikipediaDetail(topicTitle, preferLang = "en") {
         const q = String(topicTitle || "").trim();
         if (!q) return null;
-        const out = { asExtract: "", enExtract: "", url: "" };
-        try {
-          const enUrl = `https://en.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=false&exchars=2600&explaintext=1&redirects=1&titles=${encodeURIComponent(q)}&format=json&origin=*`;
-          const enRes = await fetchJSON(enUrl, {}, 9500);
-          const ep = Object.values(enRes?.query?.pages || {}).find((p) => p && p.extract && p.extract.length > 60);
-          if (ep) {
-            out.enExtract = ep.extract.trim();
-            out.url = `https://en.wikipedia.org/wiki/${encodeURIComponent(String(ep.title || q).replace(/ /g, "_"))}`;
-          }
-        } catch {}
-        try {
-          const asSr = await fetchJSON(`https://as.wikipedia.org/w/api.php?action=query&list=search&srlimit=1&srsearch=${encodeURIComponent(q)}&format=json&origin=*`, {}, 8500);
-          const hit = asSr?.query?.search?.[0]?.title;
-          if (hit) {
-            const asRes = await fetchJSON(`https://as.wikipedia.org/w/api.php?action=query&prop=extracts&exchars=2000&explaintext=1&redirects=1&titles=${encodeURIComponent(hit)}&format=json&origin=*`, {}, 8500);
-            const ap = Object.values(asRes?.query?.pages || {}).find((p) => p && p.extract && p.extract.length > 50);
-            if (ap) out.asExtract = fixAssameseScript(ap.extract.trim());
-          }
-        } catch {}
+        const out = { title: q, asExtract: "", enExtract: "", url: "", asUrl: "", thumb: "", related: [] };
+        const isAsQuery = /[\u0980-\u09FF]/.test(q);
+
+        const fetchEn = async (titleQ) => {
+          try {
+            const enUrl = `https://en.wikipedia.org/w/api.php?action=query&prop=extracts|pageimages|langlinks&exintro=false&exchars=3200&explaintext=1&piprop=thumbnail&pithumbsize=520&lllang=as&redirects=1&titles=${encodeURIComponent(titleQ)}&format=json&origin=*`;
+            const enRes = await fetchJSON(enUrl, {}, 9500);
+            const ep = Object.values(enRes?.query?.pages || {}).find((p) => p && p.extract && p.extract.length > 50);
+            if (ep) {
+              out.enExtract = ep.extract.trim();
+              out.url = `https://en.wikipedia.org/wiki/${encodeURIComponent(String(ep.title || titleQ).replace(/ /g, "_"))}`;
+              if (ep.thumbnail?.source && !out.thumb) out.thumb = ep.thumbnail.source;
+              const asLinkedTitle = ep.langlinks?.[0]?.["*"];
+              return { title: ep.title, asLinkedTitle };
+            }
+          } catch {}
+          return null;
+        };
+
+        const fetchAs = async (titleQ) => {
+          try {
+            let exactTitle = titleQ;
+            if (!/[\u0980-\u09FF]/.test(titleQ)) {
+              const asSr = await fetchJSON(`https://as.wikipedia.org/w/api.php?action=query&list=search&srlimit=1&srsearch=${encodeURIComponent(titleQ)}&format=json&origin=*`, {}, 8000);
+              exactTitle = asSr?.query?.search?.[0]?.title || "";
+            }
+            if (!exactTitle) return null;
+            const asRes = await fetchJSON(`https://as.wikipedia.org/w/api.php?action=query&prop=extracts|pageimages|langlinks&exchars=2600&explaintext=1&piprop=thumbnail&pithumbsize=520&lllang=en&redirects=1&titles=${encodeURIComponent(exactTitle)}&format=json&origin=*`, {}, 8500);
+            const ap = Object.values(asRes?.query?.pages || {}).find((p) => p && p.extract && p.extract.length > 40);
+            if (ap) {
+              out.asExtract = fixAssameseScript(ap.extract.trim());
+              out.asUrl = `https://as.wikipedia.org/wiki/${encodeURIComponent(String(ap.title || exactTitle).replace(/ /g, "_"))}`;
+              if (ap.thumbnail?.source && !out.thumb) out.thumb = ap.thumbnail.source;
+              return { title: ap.title, enLinkedTitle: ap.langlinks?.[0]?.["*"] };
+            }
+          } catch {}
+          return null;
+        };
+
+        const fetchRelated = async (baseQ) => {
+          try {
+            const sr = await fetchJSON(`https://en.wikipedia.org/w/api.php?action=query&list=search&srlimit=7&srsearch=${encodeURIComponent(baseQ)}&format=json&origin=*`, {}, 7000);
+            out.related = (sr?.query?.search || []).map((s) => s.title).filter((t) => t && t.toLowerCase() !== baseQ.toLowerCase()).slice(0, 6);
+          } catch {}
+        };
+
+        if (isAsQuery || preferLang === "as") {
+          const asInfo = await fetchAs(q);
+          const enTarget = asInfo?.enLinkedTitle || (!isAsQuery ? q : "");
+          if (enTarget) await Promise.all([fetchEn(enTarget), fetchRelated(enTarget)]);
+        } else {
+          const [enInfo] = await Promise.all([fetchEn(q), fetchRelated(q)]);
+          const asTarget = enInfo?.asLinkedTitle || q;
+          await fetchAs(asTarget);
+        }
         return (out.enExtract || out.asExtract) ? out : null;
       }
 
-      // Universal Deep-Detail Knowledge & News Reader Sheet (`#kbDetailSheet`)
-      function openKbDetailSheet({ badge, title, subtitle = "", asBody = "", enBody = "", works = "", facts = [], wiki = "", link = "", aiPrompt = "" }) {
+      // Open any live online Wikipedia topic immediately inside #kbDetailSheet with full bilingual extracts & drill-down!
+      function openLiveWikiTopic(topicTitle, badgeLabel = "🌐 Live Encyclopedia", langHint = "en", previewThumb = "", previewSnippet = "") {
+        openKbDetailSheet({
+          badge: badgeLabel,
+          title: topicTitle,
+          subtitle: langHint === "as" ? "অসমীয়া ও ইংৰাজী ৱিকিপিডিয়া (Live)" : "Live Bilingual Wikipedia Encyclopedia",
+          asBody: langHint === "as" ? previewSnippet : "",
+          enBody: langHint !== "as" ? previewSnippet : "",
+          thumb: previewThumb,
+          wiki: topicTitle,
+          wikiLang: langHint,
+          autoWiki: true,
+          newsQuery: topicTitle
+        });
+      }
+
+      // Universal Deep-Detail Knowledge & News Reader Sheet (`#kbDetailSheet`) — Infinite Drill-Down!
+      function openKbDetailSheet({ badge, title, subtitle = "", asBody = "", enBody = "", works = "", facts = [], wiki = "", wikiLang = "en", autoWiki = false, thumb = "", link = "", newsQuery = "", aiPrompt = "" }) {
         haptic(8);
         const sheet = document.getElementById("kbDetailSheet");
         const bdg = document.getElementById("kbSheetBadge");
@@ -2447,10 +2738,11 @@
         hostEl.innerHTML = `
           <div class="word-h" lang="as" style="font-size:1.28rem;line-height:1.38;">${esc(title)}</div>
           ${subtitle ? `<div style="font-size:0.8rem;color:var(--accent);font-weight:700;margin-top:3px;">${esc(subtitle)}</div>` : ""}
+          <div id="kbsThumbWrap">${thumb ? `<img class="kbs-hero-img" src="${esc(thumb)}" alt="${esc(title)}" />` : ""}</div>
 
           <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:11px;">
-            ${asBody ? `<button class="pill" id="kbsSpkAs" style="height:31px;font-size:0.74rem;padding:0 11px;">${SVG_ICONS.voiceAs}<span>অসমীয়া শুনক</span></button>` : ""}
-            ${enBody ? `<button class="pill" id="kbsSpkEn" style="height:31px;font-size:0.74rem;padding:0 11px;">${SVG_ICONS.speaker}<span>Listen EN</span></button>` : ""}
+            <button class="pill" id="kbsSpkAs" style="height:31px;font-size:0.74rem;padding:0 11px;">${SVG_ICONS.voiceAs}<span>অসমীয়া শুনক</span></button>
+            <button class="pill" id="kbsSpkEn" style="height:31px;font-size:0.74rem;padding:0 11px;">${SVG_ICONS.speaker}<span>Listen EN</span></button>
             <button class="pill" id="kbsReaderBtn" style="height:31px;font-size:0.74rem;padding:0 11px;">📖 Tap Reader</button>
             <button class="pill" id="kbsSaveBtn" style="height:31px;font-size:0.74rem;padding:0 11px;">${savedKbItems.some((x) => x.title === title) ? "★ Saved" : "☆ Save"}</button>
             <button class="pill" id="kbsCopyBtn" style="height:31px;font-size:0.74rem;padding:0 11px;">${SVG_ICONS.copy}<span>Copy</span></button>
@@ -2474,9 +2766,10 @@
             <div class="sec-lbl">গুৰুত্বপূৰ্ণ তথ্য ও পৰীক্ষাৰ মূল কথা (Key Exam Facts)</div>
             <div>${facts.map((f) => `<div class="kb-fact-li" lang="as">✦ ${esc(f)}</div>`).join("")}</div>` : ""}
 
-          <div style="display:grid;grid-template-columns:${wiki ? "1fr 1fr" : "1fr"};gap:8px;margin-top:13px;">
-            ${wiki ? `<button class="btn-soft" id="kbsWikiBtn" style="margin-top:0;font-size:0.8rem;">🌐 Full Wikipedia</button>` : ""}
-            <button class="btn-grad" id="kbsAiBtn" style="margin-top:0;font-size:0.8rem;">${SVG_ICONS.sparkles}<span>AI Deep Study Notes</span></button>
+          <div style="display:grid;grid-template-columns:repeat(${wiki ? 3 : 2}, 1fr);gap:7px;margin-top:13px;">
+            ${wiki ? `<button class="btn-soft" id="kbsWikiBtn" style="margin-top:0;font-size:0.75rem;padding:9px 5px;">🌐 Full Wiki</button>` : ""}
+            <button class="btn-soft" id="kbsNewsBtn" style="margin-top:0;font-size:0.75rem;padding:9px 5px;">🔴 Live News</button>
+            <button class="btn-grad" id="kbsAiBtn" style="margin-top:0;font-size:0.75rem;padding:9px 5px;">✦ AI Notes</button>
           </div>
           <div id="kbsExtraSlot" style="margin-top:10px;"></div>
         `;
@@ -2484,10 +2777,11 @@
         sheet.classList.add("open");
         hostEl.scrollTop = 0;
 
-        const spkAs = document.getElementById("kbsSpkAs");
-        if (spkAs) spkAs.onclick = (ev) => playPronunciation("", `${title}। ${asBody}`, "as", ev.currentTarget);
-        const spkEn = document.getElementById("kbsSpkEn");
-        if (spkEn) spkEn.onclick = (ev) => playPronunciation("", `${title}. ${enBody}`, "en", ev.currentTarget);
+        let liveAsTxt = asBody || "";
+        let liveEnTxt = enBody || "";
+
+        document.getElementById("kbsSpkAs").onclick = (ev) => playPronunciation("", `${title}। ${liveAsTxt || title}`, "as", ev.currentTarget);
+        document.getElementById("kbsSpkEn").onclick = (ev) => playPronunciation("", `${title}. ${liveEnTxt || title}`, "en", ev.currentTarget);
         const lnkBtn = document.getElementById("kbsLinkBtn");
         if (lnkBtn) lnkBtn.onclick = () => window.open(link, "_blank", "noopener");
 
@@ -2499,7 +2793,7 @@
             ev.currentTarget.textContent = "☆ Save";
             toast("Removed from Saved Briefs");
           } else {
-            savedKbItems.unshift({ badge, title, subtitle, asBody, enBody, works, facts, wiki, link, savedAt: Date.now() });
+            savedKbItems.unshift({ badge, title, subtitle, asBody: liveAsTxt, enBody: liveEnTxt, works, facts, wiki, link, thumb, savedAt: Date.now() });
             savedKbItems = savedKbItems.slice(0, 120);
             ev.currentTarget.textContent = "★ Saved";
             toast("Saved to offline Knowledge Briefs");
@@ -2507,21 +2801,21 @@
           saveKbBookmarks();
         };
         document.getElementById("kbsCopyBtn").onclick = () => {
-          const allTxt = [title, subtitle, works ? "Major Works: " + works : "", asBody, enBody, ...(facts || []).map((f) => "• " + f)].filter(Boolean).join("\n\n");
+          const allTxt = [title, subtitle, works ? "Major Works: " + works : "", liveAsTxt, liveEnTxt, ...(facts || []).map((f) => "• " + f)].filter(Boolean).join("\n\n");
           navigator.clipboard?.writeText(allTxt).then(() => toast("Full study notes copied"));
         };
         document.getElementById("kbsCardBtn").onclick = () => {
           openStyledWordCardModal({
             title: title.slice(0, 48),
             subtitle: subtitle || badge || "Knowledge Card",
-            asText: (asBody || title).slice(0, 120),
-            bodyText: (facts && facts[0]) || enBody.slice(0, 140) || "",
+            asText: (liveAsTxt || title).slice(0, 120),
+            bodyText: (facts && facts[0]) || liveEnTxt.slice(0, 140) || "",
             badgeText: (badge || "ABHIDHAN KNOWLEDGE").replace(/^[^A-Za-z\u0980-\u09FF]+/, ""),
             filename: "abhidhan-knowledge-card.png"
           });
         };
         document.getElementById("kbsReaderBtn").onclick = () => {
-          const full = [title, asBody, enBody].filter(Boolean).join("\n\n");
+          const full = [title, liveAsTxt, liveEnTxt].filter(Boolean).join("\n\n");
           customReaderText = full;
           localStorage.setItem("abhidhan_reader_txt", full);
           savedArticles.unshift({ id: Date.now(), title: title.slice(0, 44), text: full, savedAt: Date.now() });
@@ -2533,29 +2827,79 @@
           renderAITab();
         };
 
-        const wikiBtn = document.getElementById("kbsWikiBtn");
-        if (wikiBtn) {
-          wikiBtn.onclick = async () => {
-            const slot = document.getElementById("kbsExtraSlot");
-            slot.innerHTML = `<div class="box-item"><div class="skel" style="width:50%"></div><div class="skel" style="width:95%;height:62px;"></div></div>`;
-            const res = await fetchLiveWikipediaDetail(wiki);
-            if (!res) {
-              slot.innerHTML = `<div class="box-item" style="color:var(--text-2);">Could not load Wikipedia right now. Check internet or try AI Deep Study Notes.</div>`;
-              return;
-            }
-            slot.innerHTML = `
-              <div class="box-item" style="border:1px solid var(--accent-soft);">
-                <div class="row-center" style="margin-bottom:6px;">
-                  <span class="badge ok">🌐 Live Wikipedia Encyclopedia</span>
-                  ${res.url ? `<button class="pill" id="kbsOpenWikiUrl" style="height:24px;font-size:0.68rem;padding:0 9px;">Wiki ↗</button>` : ""}
+        const loadFullWikiIntoSlot = async () => {
+          if (!wiki) return;
+          const slot = document.getElementById("kbsExtraSlot");
+          if (!slot) return;
+          slot.innerHTML = `<div class="box-item"><div class="skel" style="width:50%"></div><div class="skel" style="width:95%;height:68px;"></div></div>`;
+          const res = await fetchLiveWikipediaDetail(wiki, wikiLang);
+          if (!res) {
+            slot.innerHTML = `<div class="box-item" style="color:var(--text-2);">Could not load Wikipedia right now. Check internet or try AI Notes.</div>`;
+            return;
+          }
+          if (res.asExtract && !liveAsTxt) liveAsTxt = res.asExtract;
+          if (res.enExtract && !liveEnTxt) liveEnTxt = res.enExtract;
+          const tw = document.getElementById("kbsThumbWrap");
+          if (tw && !tw.innerHTML && res.thumb) tw.innerHTML = `<img class="kbs-hero-img" src="${esc(res.thumb)}" alt="${esc(title)}" />`;
+
+          slot.innerHTML = `
+            <div class="box-item" style="border:1px solid var(--accent-soft);">
+              <div class="row-center" style="margin-bottom:7px;">
+                <span class="badge ok">🌐 Live Wikipedia Encyclopedia</span>
+                <div class="icon-row">
+                  ${res.asUrl ? `<button class="pill" id="kbsOpenAsWiki" style="height:24px;font-size:0.68rem;padding:0 8px;">অসমীয়া ↗</button>` : ""}
+                  ${res.url ? `<button class="pill" id="kbsOpenWikiUrl" style="height:24px;font-size:0.68rem;padding:0 8px;">EN ↗</button>` : ""}
                 </div>
-                ${res.asExtract ? `<div lang="as" style="font-size:0.88rem;line-height:1.72;margin-bottom:10px;white-space:pre-line;">${esc(res.asExtract)}</div>` : ""}
-                ${res.enExtract ? `<div style="font-size:0.83rem;line-height:1.6;color:var(--text-2);white-space:pre-line;">${esc(res.enExtract)}</div>` : ""}
-              </div>`;
-            const ow = document.getElementById("kbsOpenWikiUrl");
-            if (ow) ow.onclick = () => window.open(res.url, "_blank", "noopener");
-          };
-        }
+              </div>
+              ${res.asExtract ? `<div lang="as" style="font-size:0.9rem;line-height:1.75;margin-bottom:10px;white-space:pre-line;">${esc(res.asExtract)}</div>` : ""}
+              ${res.enExtract ? `<div style="font-size:0.84rem;line-height:1.62;color:var(--text-2);white-space:pre-line;">${esc(res.enExtract)}</div>` : ""}
+              ${res.related && res.related.length ? `
+                <div class="sec-lbl" style="margin-top:11px;">Explore Related Live Sub-Topics (Tap Any)</div>
+                <div class="tags" style="margin-top:6px;">
+                  ${res.related.map((rt) => `<span class="tag" data-kbsdrill="${esc(rt)}">🌐 ${esc(rt)}</span>`).join("")}
+                </div>` : ""}
+            </div>`;
+          const oas = document.getElementById("kbsOpenAsWiki");
+          if (oas) oas.onclick = () => window.open(res.asUrl, "_blank", "noopener");
+          const ow = document.getElementById("kbsOpenWikiUrl");
+          if (ow) ow.onclick = () => window.open(res.url, "_blank", "noopener");
+          slot.querySelectorAll("[data-kbsdrill]").forEach((el) => {
+            el.onclick = () => openLiveWikiTopic(el.dataset.kbsdrill, "🌐 Related Live Topic", "en");
+          });
+        };
+
+        const wikiBtn = document.getElementById("kbsWikiBtn");
+        if (wikiBtn) wikiBtn.onclick = loadFullWikiIntoSlot;
+        if (autoWiki && wiki) loadFullWikiIntoSlot();
+
+        // 1-Tap Live Related News right inside #kbDetailSheet!
+        document.getElementById("kbsNewsBtn").onclick = async () => {
+          const slot = document.getElementById("kbsExtraSlot");
+          slot.innerHTML = `<div class="box-item"><div class="skel" style="width:48%"></div><div class="skel" style="width:94%;height:56px;"></div></div>`;
+          const qn = (newsQuery || wiki || title).replace(/\([^)]*\)/g, "").trim().slice(0, 80);
+          const isAsQ = /[\u0980-\u09FF]/.test(qn);
+          const urls = isAsQ
+            ? [`https://news.google.com/rss/search?q=${encodeURIComponent(qn)}&hl=as&gl=IN&ceid=IN:as`, `https://news.google.com/rss/search?q=${encodeURIComponent(qn)}&hl=en-IN&gl=IN&ceid=IN:en`]
+            : [`https://news.google.com/rss/search?q=${encodeURIComponent(qn)}&hl=en-IN&gl=IN&ceid=IN:en`];
+          const items = await fetchRssUrls(urls, isAsQ ? "as" : "en");
+          if (!items.length) {
+            slot.innerHTML = `<div class="box-item" style="color:var(--text-2);">No live news headlines found for “${esc(qn)}” right now.</div>`;
+            return;
+          }
+          slot.innerHTML = `
+            <div class="box-item" style="border:1px solid var(--accent-soft);">
+              <span class="badge ai" style="margin-bottom:8px;">🔴 Live News: ${esc(qn.slice(0, 32))}</span>
+              ${items.slice(0, 8).map((it, idx) => `
+                <div style="padding:8px 0;border-top:1px solid var(--border);cursor:pointer;" data-kbsnopen="${idx}">
+                  <div style="font-size:0.86rem;font-weight:800;line-height:1.4;" ${it.lang === "as" ? 'lang="as"' : ""}>${esc(it.title)}</div>
+                  <div style="font-size:0.71rem;color:var(--text-2);margin-top:2px;">${esc(it.source)} • ${esc(it.ago)} • Open ↗</div>
+                </div>
+              `).join("")}
+            </div>`;
+          slot.querySelectorAll("[data-kbsnopen]").forEach((el) => {
+            el.onclick = () => { const it = items[Number(el.dataset.kbsnopen)]; if (it && it.link) window.open(it.link, "_blank", "noopener"); };
+          });
+        };
 
         document.getElementById("kbsAiBtn").onclick = async () => {
           if (!getGeminiKey()) { toast("Add free Gemini API key in System for AI Deep Notes"); sheet.classList.remove("open"); setTab("settings"); return; }
@@ -2585,6 +2929,107 @@ Write in pure standard Assamese (ALWAYS use authentic ৰ and ৱ, zero Bengali)
             slot.innerHTML = `<div class="box-item" style="color:var(--err);">AI Notes error: ${esc(err.message)}</div>`;
           }
         };
+      }
+
+      // Reusable Sub-Category Overview Banner + Live Online Wikipedia Stream Renderer!
+      function renderSubCatBannerAndLiveStream(bannerEl, liveEl, subObj, streamKey, extraSearchQuery = "") {
+        if (bannerEl && subObj) {
+          bannerEl.innerHTML = `
+            <div class="subcat-hero">
+              <div class="row-between">
+                <span class="badge ai">${esc(subObj.lbl)}</span>
+                <div class="icon-row">
+                  <button class="pill" id="scFullDetBtn" style="height:26px;font-size:0.7rem;padding:0 9px;">📖 Sub-Category Details</button>
+                  <button class="c-btn sm" id="scSpkBtn" title="Listen Assamese">${SVG_ICONS.voiceAs}</button>
+                </div>
+              </div>
+              <div class="subcat-hero-title" lang="as">${esc(subObj.title)}</div>
+              <div style="font-size:0.74rem;font-weight:700;color:var(--accent);margin-top:2px;">${esc(subObj.en)}</div>
+              <div class="subcat-hero-desc" lang="as">${esc(subObj.desc)}</div>
+            </div>`;
+          document.getElementById("scSpkBtn").onclick = (ev) => playPronunciation("", `${subObj.title}। ${subObj.desc}`, "as", ev.currentTarget);
+          document.getElementById("scFullDetBtn").onclick = () => {
+            openKbDetailSheet({
+              badge: `📚 ${subObj.lbl}`,
+              title: subObj.title,
+              subtitle: subObj.en,
+              asBody: subObj.desc,
+              enBody: `Explore live bilingual Wikipedia articles, latest breaking news, and AI exam study notes for ${subObj.en}.`,
+              wiki: subObj.wiki,
+              newsQuery: subObj.newsQ,
+              autoWiki: true
+            });
+          };
+        }
+
+        if (!liveEl || !subObj) return;
+        const qEn = extraSearchQuery.trim() || subObj.wikiQ;
+        const qAs = extraSearchQuery.trim()
+          ? (/[\u0980-\u09FF]/.test(extraSearchQuery) ? extraSearchQuery.trim() : "")
+          : (subObj.asWikiQ || "");
+        const sk = `${streamKey}:${subObj.id}:${qEn.toLowerCase()}`;
+        if (!wikiStreamLimits[sk]) wikiStreamLimits[sk] = 8;
+
+        liveEl.innerHTML = `
+          <div class="card no-anim">
+            <div class="row-center">
+              <span class="badge ok">🌐 Live Online Articles (${esc(subObj.lbl)})</span>
+              <span style="font-size:0.7rem;color:var(--text-2);font-weight:700;">Loading Wikipedia...</span>
+            </div>
+            <div class="skel" style="margin-top:9px;width:55%"></div>
+            <div class="skel" style="width:94%;height:48px;"></div>
+          </div>`;
+
+        fetchLiveWikiStream(qEn, qAs, 20).then((items) => {
+          const box = document.getElementById(liveEl.id);
+          if (!box) return;
+          if (!items.length) {
+            box.innerHTML = `<div class="card empty" style="padding:14px;">Connect to internet to stream unlimited live online articles for <strong>${esc(subObj.lbl)}</strong>.</div>`;
+            return;
+          }
+          const paintStream = () => {
+            const lim = wikiStreamLimits[sk] || 8;
+            const shown = items.slice(0, lim);
+            box.innerHTML = `
+              <div class="card no-anim" style="padding:13px;">
+                <div class="row-center" style="margin-bottom:9px;">
+                  <span class="badge ok">🌐 Live Online Encyclopedia (${items.length} Topics)</span>
+                  <button class="pill" id="scLiveNewsJump" style="height:26px;font-size:0.7rem;padding:0 9px;">🔴 Live News</button>
+                </div>
+                ${shown.map((it, idx) => `
+                  <div class="wiki-live-card" data-wlive="${idx}">
+                    ${it.thumb ? `<img class="wiki-thumb" src="${esc(it.thumb)}" alt="" loading="lazy" />` : ""}
+                    <div style="flex:1;min-width:0;">
+                      <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+                        <span class="badge" style="font-size:0.62rem;padding:2px 6px;">${it.lang === "as" ? "অসমীয়া Wiki" : "EN Wiki"}</span>
+                      </div>
+                      <div style="font-weight:800;font-size:0.93rem;margin-top:3px;line-height:1.35;" ${it.lang === "as" ? 'lang="as"' : ""}>${esc(it.title)}</div>
+                      <div style="font-size:0.78rem;color:var(--text-2);margin-top:3px;line-height:1.45;" ${it.lang === "as" ? 'lang="as"' : ""}>${esc(it.snippet.slice(0, 125))}${it.snippet.length > 125 ? "..." : ""}</div>
+                      <span class="kb-tap-cue" style="margin-top:4px;">Tap for full bilingual details &amp; audio →</span>
+                    </div>
+                  </div>
+                `).join("")}
+                ${items.length > shown.length ? `<button class="btn-soft" id="scLoadMoreWiki" style="margin-top:6px;">Load More Online Topics (+8 • ${items.length - shown.length} more)</button>` : ""}
+              </div>`;
+
+            box.querySelectorAll("[data-wlive]").forEach((el) => {
+              el.onclick = () => {
+                const it = shown[Number(el.dataset.wlive)];
+                if (it) openLiveWikiTopic(it.rawTitle, `🌐 ${subObj.lbl}`, it.lang, it.thumb, it.snippet);
+              };
+            });
+            const lm = document.getElementById("scLoadMoreWiki");
+            if (lm) lm.onclick = () => { haptic(5); wikiStreamLimits[sk] = (wikiStreamLimits[sk] || 8) + 8; paintStream(); };
+            const nj = document.getElementById("scLiveNewsJump");
+            if (nj) nj.onclick = () => {
+              haptic(7);
+              newsCustomQuery = subObj.newsQ;
+              worldSubTab = "news";
+              renderAITab();
+            };
+          };
+          paintStream();
+        });
       }
 
       function attachCardSwipe(el, onNext, onPrev) {
@@ -7132,11 +7577,11 @@ Return strictly valid JSON:
             <div class="card" style="padding:12px;">
               <div class="folder-strip">
                 ${[
-                  ["news", "🔴 বাতৰি (10)"],
+                  ["news", `🔴 বাতৰি (${Object.keys(LIVE_NEWS_FEEDS).length})`],
                   ["markets", "🌤 বতৰ ও বজাৰ"],
                   ["xahitya", "📚 অসমীয়া সাহিত্য"],
-                  ["history", "🏛 ইতিহাস (20)"],
-                  ["geo", "🌏 ভূগোল + ৩৫ জিলা"],
+                  ["history", "🏛 ইতিহাস + Live"],
+                  ["geo", "🌏 ভূগোল + ১৯৫ দেশ"],
                   ["polity", "⚖ ৰাজনীতি ও বিত্ত"],
                   ["science", "🔬 বিজ্ঞান ও স্বাস্থ্য"],
                   ["savedkb", `⭐ Saved (${savedKbItems.length})`],
@@ -7151,20 +7596,26 @@ Return strictly valid JSON:
           });
           const wBody = document.getElementById("worldBody");
 
-          // --- SUB-TAB 1: 10-CHANNEL LIVE BREAKING NEWS + CUSTOM TOPIC SEARCH + TAP FOR FULL DETAIL SHEET ---
+          // --- SUB-TAB 1: 16-CHANNEL LIVE BREAKING NEWS + SUB-TOPIC CHIPS + CUSTOM SEARCH ---
           if (worldSubTab === "news") {
             const catKeys = Object.keys(LIVE_NEWS_FEEDS);
+            const activeCfg = LIVE_NEWS_FEEDS[newsCategory] || LIVE_NEWS_FEEDS.assam_as;
+            const subChips = activeCfg.subChips || [];
             wBody.innerHTML = `
               <div class="card ai-glow" style="padding:13px;">
                 <div class="row-center">
-                  <span class="badge ai" style="display:inline-flex;align-items:center;"><i class="live-dot"></i><span>LIVE BREAKING NEWS • 10 CHANNELS</span></span>
+                  <span class="badge ai" style="display:inline-flex;align-items:center;"><i class="live-dot"></i><span>LIVE NEWS • ${catKeys.length} CHANNELS</span></span>
                   <button class="pill" id="newsRefreshBtn" style="height:28px;font-size:0.71rem;padding:0 10px;">${SVG_ICONS.refresh}<span>Refresh</span></button>
                 </div>
                 <div class="folder-strip" style="margin-top:9px;">
                   ${catKeys.map((ck) => `<button class="folder-chip ${!newsCustomQuery && newsCategory === ck ? "active" : ""}" data-ncat="${ck}">${esc(LIVE_NEWS_FEEDS[ck].label)}</button>`).join("")}
                 </div>
+                ${subChips.length ? `
+                  <div class="folder-strip" style="margin-top:7px;">
+                    ${subChips.map(([slbl, sq], si) => `<button class="folder-chip ${newsSubChipIdx === si && (sq ? newsCustomQuery === sq : !newsCustomQuery) ? "active" : ""}" data-nsc="${si}" style="font-size:0.7rem;padding:4px 10px;">${esc(slbl)}</button>`).join("")}
+                  </div>` : ""}
                 <div style="display:flex;gap:7px;margin-top:9px;">
-                  <input id="newsCustomInp" class="field" style="margin-top:0;padding:8px 12px;font-size:0.84rem;" placeholder="Search live news on ANY topic (e.g. Assam Budget, Nifty, ISRO, Tea)..." value="${esc(newsCustomQuery)}" />
+                  <input id="newsCustomInp" class="field" style="margin-top:0;padding:8px 12px;font-size:0.84rem;" placeholder="Search live news on ANY topic (Assam, Nifty, Tea, ISRO, Health)..." value="${esc(newsCustomQuery)}" />
                   <button class="go-btn" id="newsSearchGoBtn" style="height:38px;padding:0 13px;">Search</button>
                 </div>
               </div>
@@ -7195,18 +7646,10 @@ Return strictly valid JSON:
               `).join("");
 
               fb.querySelectorAll("[data-nopen]").forEach((el) => {
-                el.onclick = (ev) => {
-                  ev.stopPropagation();
-                  const it = items[Number(el.dataset.nopen)];
-                  if (it && it.link) window.open(it.link, "_blank", "noopener");
-                };
+                el.onclick = (ev) => { ev.stopPropagation(); const it = items[Number(el.dataset.nopen)]; if (it && it.link) window.open(it.link, "_blank", "noopener"); };
               });
               fb.querySelectorAll("[data-nspk]").forEach((b) => {
-                b.onclick = (ev) => {
-                  ev.stopPropagation();
-                  const it = items[Number(b.dataset.nspk)];
-                  if (it) playPronunciation("", it.title, it.lang, ev.currentTarget);
-                };
+                b.onclick = (ev) => { ev.stopPropagation(); const it = items[Number(b.dataset.nspk)]; if (it) playPronunciation("", it.title, it.lang, ev.currentTarget); };
               });
               fb.querySelectorAll("[data-ndetail]").forEach((el) => {
                 el.onclick = (ev) => {
@@ -7218,32 +7661,31 @@ Return strictly valid JSON:
                     title: it.title,
                     subtitle: it.pub ? `Published: ${it.pub}` : "Live Breaking Headline",
                     asBody: it.lang === "as" ? (it.desc || it.title) : "",
-                    enBody: it.lang !== "as" ? (it.desc || "Tap 'AI Deep Study Notes' below for a full Assamese + English analysis, background context & exam takeaways, or tap 'Open Source ↗' to read the full publisher report.") : "",
-                    facts: [
-                      `Source: ${it.source} (${it.ago})`,
-                      "Tap '✦ AI Deep Study Notes' below for a complete Assamese & English explanation, political/financial impact, and 3 key vocabulary words."
-                    ],
+                    enBody: it.lang !== "as" ? (it.desc || "Tap 'AI Notes' below for a full Assamese + English breakdown, or 'Open Source ↗' for the full publisher report.") : "",
+                    facts: [`Source: ${it.source} (${it.ago})`, "Tap '✦ AI Notes' for complete Assamese & English summary + exam vocabulary, or '🔴 Live News' for related stories."],
                     link: it.link,
-                    aiPrompt: `Explain this breaking news story in full detail for an Assamese reader & competitive exam learner:
-Headline: "${it.title}"
-Source: ${it.source}
-Snippet: ${it.desc || "N/A"}
-
-Provide:
-1) Pure Assamese Full Summary (3-4 clear sentences using authentic Assamese ৰ and ৱ, zero Bengali)
-2) Background & Why It Matters (Assam / India / Global political or financial impact)
-3) 3 Key Exam / Current Affairs Facts
-4) 3 Useful Vocabulary Words (EN -> অসমীয়া).`
+                    newsQuery: it.title.split(/[:|—–-]/)[0].trim().slice(0, 55),
+                    aiPrompt: `Explain this breaking news story in full detail for an Assamese reader & competitive exam learner:\nHeadline: "${it.title}"\nSource: ${it.source}\nSnippet: ${it.desc || "N/A"}\n\nProvide:\n1) Pure Assamese Full Summary (3-4 clear sentences using authentic Assamese ৰ and ৱ, zero Bengali)\n2) Background & Why It Matters (Assam / India / Global political or financial impact)\n3) 3 Key Exam / Current Affairs Facts\n4) 3 Useful Vocabulary Words (EN -> অসমীয়া).`
                   });
                 };
               });
             };
 
             wBody.querySelectorAll("[data-ncat]").forEach((b) => {
-              b.onclick = () => { haptic(5); newsCustomQuery = ""; newsCategory = b.dataset.ncat; renderAITab(); };
+              b.onclick = () => { haptic(5); newsCustomQuery = ""; newsSubChipIdx = 0; newsCategory = b.dataset.ncat; renderAITab(); };
+            });
+            wBody.querySelectorAll("[data-nsc]").forEach((b) => {
+              b.onclick = () => {
+                haptic(5);
+                const idx = Number(b.dataset.nsc);
+                newsSubChipIdx = idx;
+                newsCustomQuery = (subChips[idx] && subChips[idx][1]) || "";
+                renderAITab();
+              };
             });
             const runCustomNews = async () => {
               newsCustomQuery = (document.getElementById("newsCustomInp").value || "").trim();
+              newsSubChipIdx = -1;
               haptic(8);
               const items = await fetchLiveNewsCategory(newsCategory, true);
               renderNewsCards(items);
@@ -7264,28 +7706,47 @@ Provide:
             return;
           }
 
-          // --- SUB-TAB 2: AXOMIYA XAHITYA (5 ERAS + 24 ICONIC WRITERS — ALL CLICKABLE FOR FULL DETAILS!) ---
+          // --- SUB-TAB 2: AXOMIYA XAHITYA (5 CLICKABLE SUB-CATEGORIES + LIVE ONLINE WIKI STREAM!) ---
           if (worldSubTab === "xahitya") {
+            const subDefs = SUBCAT_REGISTRY.xahitya;
+            const curSub = subDefs.find((s) => s.id === xahSub) || subDefs[0];
             wBody.innerHTML = `
               <div class="card ai-glow">
-                <span class="badge ai">📚 অসমীয়া সাহিত্য ভঁৰাল (৫টা যুগ • ২৪গৰাকী পুৰোধা)</span>
-                <p style="font-size:0.8rem;color:var(--text-2);margin-top:5px;">Tap any Literary Era or Writer below for full biography, bibliography, exam facts, Wikipedia &amp; AI study notes.</p>
-                <input id="xahSearchInp" class="field" placeholder="Search writer, book, award (e.g. শংকৰদেৱ, জ্ঞানপীঠ, বেজবৰুৱা, মৈদাম)..." value="${esc(worldSearchQ)}" />
+                <span class="badge ai">📚 অসমীয়া সাহিত্য ভঁৰাল • Offline + Live Online</span>
+                <div class="folder-strip" style="margin-top:9px;">
+                  ${subDefs.map((s) => `<button class="folder-chip ${xahSub === s.id ? "active" : ""}" data-xsub="${s.id}">${esc(s.lbl)}</button>`).join("")}
+                </div>
+                <div style="display:flex;gap:7px;margin-top:9px;">
+                  <input id="xahSearchInp" class="field" style="margin-top:0;padding:8px 12px;font-size:0.84rem;" placeholder="Search ANY Assamese writer, book, poem, or literary era..." value="${esc(worldSearchQ)}" />
+                  <button class="go-btn" id="xahLiveGoBtn" style="height:38px;padding:0 12px;">🌐 Find</button>
+                </div>
               </div>
+              <div id="xahSubBanner"></div>
               <div id="xahListHost"></div>
+              <div id="xahLiveStream"></div>
             `;
+
+            const matchXahSub = (obj, isEra) => {
+              if (xahSub === "all") return true;
+              const txt = JSON.stringify(obj).toLowerCase();
+              if (xahSub === "sankari") return /চৰ্যাপদ|মাধৱ কন্দলি|শংকৰদেৱ|মাধৱদেৱ|ভট্টদেৱ|প্ৰাক্|বুৰঞ্জী/.test(txt);
+              if (xahSub === "modern") return /অৰুণোদই|জোনাকী|বেজবৰুৱা|চন্দ্ৰকুমাৰ|হেমচন্দ্ৰ|পদ্মনাথ|ৰজনীকান্ত|জ্যোতিপ্ৰসাদ|বিষ্ণুপ্ৰসাদ|নলিনীবালা|বাণীকান্ত|আৱাহন/.test(txt);
+              if (xahSub === "awards") return /জ্ঞানপীঠ|সাহিত্য অকাডেমি|ভাৰত ৰত্ন|পদ্ম/.test(txt);
+              if (xahSub === "culture") return /বৰগীত|নাট|সত্ৰীয়া|চলচ্চিত্ৰ|সংগীত|ভূপেন|জ্যোতিপ্ৰসাদ|ৰাভা|শংকৰদেৱ/.test(txt);
+              return true;
+            };
 
             const renderXahitya = () => {
               const xh = document.getElementById("xahListHost");
               if (!xh) return;
               const qf = worldSearchQ.trim().toLowerCase();
-              const eras = qf ? AXOMIYA_XAHITYA_ERAS.filter((e) => (e.era + " " + e.en + " " + e.key + " " + e.detail).toLowerCase().includes(qf)) : AXOMIYA_XAHITYA_ERAS;
-              const writers = qf ? AXOMIYA_WRITERS.filter((w) => (w.name + " " + w.title + " " + w.works + " " + w.note).toLowerCase().includes(qf)) : AXOMIYA_WRITERS;
+              const eras = AXOMIYA_XAHITYA_ERAS.filter((e) => matchXahSub(e, true) && (!qf || (e.era + " " + e.en + " " + e.key + " " + e.detail).toLowerCase().includes(qf)));
+              const writers = AXOMIYA_WRITERS.filter((w) => matchXahSub(w, false) && (!qf || (w.name + " " + w.title + " " + w.works + " " + w.note).toLowerCase().includes(qf)));
 
               xh.innerHTML = `
                 ${eras.length ? `
                   <div class="card">
-                    <div class="sec-lbl" style="margin-top:0;">সাহিত্যৰ ৫টা প্ৰধান যুগ (Tap Any Era for Details)</div>
+                    <div class="sec-lbl" style="margin-top:0;">সাহিত্যৰ যুগসমূহ (${eras.length} • Tap for Details)</div>
                     <div class="box-list">
                       ${eras.map((e, i) => `
                         <div class="box-item kb-card-tap" data-eopen="${i}">
@@ -7295,7 +7756,7 @@ Provide:
                           </div>
                           <div style="font-size:0.78rem;font-weight:700;color:var(--text-2);">${esc(e.en)}</div>
                           <div style="font-size:0.84rem;font-weight:700;margin-top:4px;" lang="as">${esc(e.key)}</div>
-                          <span class="kb-tap-cue">Read full era details &amp; exam facts →</span>
+                          <span class="kb-tap-cue">Read full era details &amp; live Wikipedia →</span>
                         </div>
                       `).join("")}
                     </div>
@@ -7315,58 +7776,114 @@ Provide:
                             <button class="c-btn sm" data-wspk="${i}" title="Listen">${SVG_ICONS.voiceAs}</button>
                           </div>
                           <div style="font-size:0.81rem;color:var(--text-2);margin-top:4px;line-height:1.45;" lang="as">${esc(w.works.slice(0, 110))}${w.works.length > 110 ? "..." : ""}</div>
-                          <span class="kb-tap-cue">Tap for full biography, works &amp; Wikipedia →</span>
+                          <span class="kb-tap-cue">Tap for full biography, works &amp; live Wikipedia →</span>
                         </div>
                       `).join("")}
                     </div>
-                  </div>` : `<div class="card empty">No matching Assamese literature entries found.</div>`}
+                  </div>` : ""}
               `;
-              xh.querySelectorAll("[data-espk]").forEach((b) => {
-                b.onclick = (ev) => { ev.stopPropagation(); const e = eras[Number(b.dataset.espk)]; playPronunciation("", `${e.era}। ${e.detail}`, "as", ev.currentTarget); };
-              });
-              xh.querySelectorAll("[data-wspk]").forEach((b) => {
-                b.onclick = (ev) => { ev.stopPropagation(); const w = writers[Number(b.dataset.wspk)]; playPronunciation("", `${w.name}, ${w.title}। ${w.note}`, "as", ev.currentTarget); };
-              });
+              xh.querySelectorAll("[data-espk]").forEach((b) => { b.onclick = (ev) => { ev.stopPropagation(); const e = eras[Number(b.dataset.espk)]; playPronunciation("", `${e.era}। ${e.detail}`, "as", ev.currentTarget); }; });
+              xh.querySelectorAll("[data-wspk]").forEach((b) => { b.onclick = (ev) => { ev.stopPropagation(); const w = writers[Number(b.dataset.wspk)]; playPronunciation("", `${w.name}, ${w.title}। ${w.note}`, "as", ev.currentTarget); }; });
               xh.querySelectorAll("[data-eopen]").forEach((el) => {
-                el.onclick = () => {
-                  const e = eras[Number(el.dataset.eopen)];
-                  openKbDetailSheet({ badge: "📚 অসমীয়া সাহিত্যৰ যুগ", title: e.era, subtitle: e.en, works: e.key, asBody: e.detail, enBody: e.en_detail, facts: e.facts, wiki: e.wiki });
-                };
+                el.onclick = () => { const e = eras[Number(el.dataset.eopen)]; openKbDetailSheet({ badge: "📚 অসমীয়া সাহিত্যৰ যুগ", title: e.era, subtitle: e.en, works: e.key, asBody: e.detail, enBody: e.en_detail, facts: e.facts, wiki: e.wiki }); };
               });
               xh.querySelectorAll("[data-wopen]").forEach((el) => {
-                el.onclick = () => {
-                  const w = writers[Number(el.dataset.wopen)];
-                  openKbDetailSheet({ badge: "✍ বৰেণ্য সাহিত্যিক", title: w.name, subtitle: w.title, works: w.works, asBody: w.note, facts: w.facts, wiki: w.wiki });
-                };
+                el.onclick = () => { const w = writers[Number(el.dataset.wopen)]; openKbDetailSheet({ badge: "✍ বৰেণ্য সাহিত্যিক", title: w.name, subtitle: w.title, works: w.works, asBody: w.note, facts: w.facts, wiki: w.wiki }); };
               });
             };
+
+            wBody.querySelectorAll("[data-xsub]").forEach((b) => { b.onclick = () => { haptic(5); xahSub = b.dataset.xsub; renderAITab(); }; });
             renderXahitya();
+            renderSubCatBannerAndLiveStream(document.getElementById("xahSubBanner"), document.getElementById("xahLiveStream"), curSub, "xah", worldSearchQ);
             document.getElementById("xahSearchInp").oninput = (ev) => { worldSearchQ = ev.target.value; renderXahitya(); };
+            document.getElementById("xahSearchInp").addEventListener("keydown", (e) => { if (e.key === "Enter") document.getElementById("xahLiveGoBtn").click(); });
+            document.getElementById("xahLiveGoBtn").onclick = () => {
+              haptic(7);
+              renderSubCatBannerAndLiveStream(document.getElementById("xahSubBanner"), document.getElementById("xahLiveStream"), curSub, "xah", worldSearchQ);
+            };
             return;
           }
 
-          // --- SUB-TAB 3: HISTORY (20 CHAPTERS: ASSAM, INDIA, WORLD — SEARCHABLE + TAP FOR FULL DETAILS!) ---
+          // --- SUB-TAB 3: HISTORY (5 SUB-CATEGORIES + LIVE ON-THIS-DAY + LIVE ONLINE STREAM!) ---
           if (worldSubTab === "history") {
-            const list = HISTORY_KB[histSub] || HISTORY_KB.assam;
+            const subDefs = SUBCAT_REGISTRY.history;
+            const curSub = subDefs.find((s) => s.id === histSub) || subDefs[0];
             wBody.innerHTML = `
               <div class="card ai-glow">
-                <span class="badge ai">🏛 বুৰঞ্জী ও বিশ্ব ইতিহাস (20 Chapters)</span>
-                <div class="seg" style="margin-top:9px;">
-                  <button class="seg-b ${histSub === "assam" ? "active" : ""}" data-hs="assam">অসম বুৰঞ্জী (${HISTORY_KB.assam.length})</button>
-                  <button class="seg-b ${histSub === "india" ? "active" : ""}" data-hs="india">ভাৰত (${HISTORY_KB.india.length})</button>
-                  <button class="seg-b ${histSub === "world" ? "active" : ""}" data-hs="world">বিশ্ব (${HISTORY_KB.world.length})</button>
+                <span class="badge ai">🏛 বুৰঞ্জী ও বিশ্ব ইতিহাস • Offline + Live Online</span>
+                <div class="folder-strip" style="margin-top:9px;">
+                  ${subDefs.map((s) => `<button class="folder-chip ${histSub === s.id ? "active" : ""}" data-hs="${s.id}">${esc(s.lbl)}</button>`).join("")}
                 </div>
-                <input id="histSearchInp" class="field" style="margin-top:8px;" placeholder="Filter chapters (e.g. শৰাইঘাট, আহোম, মৌৰ্য, WWII)..." value="${esc(histSearchQ)}" />
+                ${histSub !== "otd" ? `
+                  <div style="display:flex;gap:7px;margin-top:9px;">
+                    <input id="histSearchInp" class="field" style="margin-top:0;padding:8px 12px;font-size:0.84rem;" placeholder="Search ANY historical event, ruler, empire, or battle online..." value="${esc(histSearchQ)}" />
+                    <button class="go-btn" id="histLiveGoBtn" style="height:38px;padding:0 12px;">🌐 Find</button>
+                  </div>` : ""}
               </div>
+              <div id="histSubBanner"></div>
               <div id="histListHost"></div>
+              <div id="histLiveStream"></div>
             `;
+            wBody.querySelectorAll("[data-hs]").forEach((b) => { b.onclick = () => { haptic(5); histSub = b.dataset.hs; histSearchQ = ""; renderAITab(); }; });
+
+            if (histSub === "otd") {
+              renderSubCatBannerAndLiveStream(document.getElementById("histSubBanner"), null, curSub, "hist");
+              const hh = document.getElementById("histListHost");
+              hh.innerHTML = `<div class="card no-anim"><div class="skel" style="width:50%"></div><div class="skel" style="width:94%;height:56px;"></div><div class="skel" style="width:88%;height:56px;"></div></div>`;
+              fetchLiveOnThisDay(false).then((evs) => {
+                const box = document.getElementById("histListHost");
+                if (!box) return;
+                if (!evs.length) {
+                  box.innerHTML = `<div class="card empty">Connect to internet to load live “On This Day in World History” events.</div>`;
+                  return;
+                }
+                const tn = new Date();
+                box.innerHTML = `
+                  <div class="card no-anim" style="padding:12px;">
+                    <div class="row-center" style="margin-bottom:8px;">
+                      <span class="badge ok">📅 ${tn.getDate()} ${EN_MONTH_NAMES[tn.getMonth()]} in World History (${evs.length} Events)</span>
+                    </div>
+                    ${evs.map((e, i) => `
+                      <div class="wiki-live-card" data-otdopen="${i}">
+                        ${e.thumb ? `<img class="wiki-thumb" src="${esc(e.thumb)}" alt="" loading="lazy" />` : ""}
+                        <div style="flex:1;min-width:0;">
+                          <span class="otd-year">${esc(e.year)}</span>
+                          <div style="font-size:0.86rem;font-weight:700;line-height:1.45;">${esc(e.text)}</div>
+                          ${e.wikiTitle ? `<span class="kb-tap-cue" style="margin-top:4px;">Tap to read full ${esc(e.wikiTitle)} details →</span>` : ""}
+                        </div>
+                      </div>
+                    `).join("")}
+                  </div>`;
+                box.querySelectorAll("[data-otdopen]").forEach((el) => {
+                  el.onclick = () => {
+                    const evObj = evs[Number(el.dataset.otdopen)];
+                    if (!evObj) return;
+                    openKbDetailSheet({
+                      badge: `📅 On This Day • Year ${evObj.year}`,
+                      title: evObj.wikiTitle || `Historic Event (${evObj.year})`,
+                      subtitle: evObj.desc || `${tn.getDate()} ${EN_MONTH_NAMES[tn.getMonth()]}, ${evObj.year}`,
+                      enBody: evObj.text,
+                      thumb: evObj.thumb,
+                      wiki: evObj.wikiTitle,
+                      link: evObj.url,
+                      autoWiki: Boolean(evObj.wikiTitle)
+                    });
+                  };
+                });
+              });
+              return;
+            }
+
+            const baseList = histSub === "battles"
+              ? [...HISTORY_KB.assam, ...HISTORY_KB.india, ...HISTORY_KB.world].filter((h) => /যুদ্ধ|সন্ধি|বিদ্ৰোহ|ৰণ|Battle|Treaty|War|Revolt|Revolution/i.test(h.title + " " + h.en))
+              : (HISTORY_KB[histSub] || HISTORY_KB.assam);
 
             const renderHist = () => {
               const hh = document.getElementById("histListHost");
               if (!hh) return;
               const qf = histSearchQ.trim().toLowerCase();
-              const filtered = qf ? list.filter((h) => (h.period + " " + h.title + " " + h.as + " " + h.en).toLowerCase().includes(qf)) : list;
-              hh.innerHTML = filtered.length ? filtered.map((h, i) => `
+              const filtered = qf ? baseList.filter((h) => (h.period + " " + h.title + " " + h.as + " " + h.en).toLowerCase().includes(qf)) : baseList;
+              hh.innerHTML = filtered.map((h, i) => `
                 <article class="card kb-card-tap lazy-item" data-hopen="${i}">
                   <div class="row-between">
                     <span class="kb-era-tag">${esc(h.period)}</span>
@@ -7374,52 +7891,109 @@ Provide:
                   </div>
                   <div class="word-h" lang="as" style="font-size:1.1rem;">${esc(h.title)}</div>
                   <div style="font-size:0.85rem;line-height:1.58;margin-top:6px;color:var(--text-2);" lang="as">${esc(h.as.slice(0, 155))}...</div>
-                  <span class="kb-tap-cue">Tap for full Assamese/EN details, facts &amp; Wikipedia →</span>
+                  <span class="kb-tap-cue">Tap for full Assamese/EN details, facts &amp; live Wikipedia →</span>
                 </article>
-              `).join("") : `<div class="card empty">No matching history chapters found.</div>`;
-
-              hh.querySelectorAll("[data-hspk]").forEach((b) => {
-                b.onclick = (ev) => { ev.stopPropagation(); const h = filtered[Number(b.dataset.hspk)]; playPronunciation("", `${h.title}। ${h.as}`, "as", ev.currentTarget); };
-              });
+              `).join("");
+              hh.querySelectorAll("[data-hspk]").forEach((b) => { b.onclick = (ev) => { ev.stopPropagation(); const h = filtered[Number(b.dataset.hspk)]; playPronunciation("", `${h.title}। ${h.as}`, "as", ev.currentTarget); }; });
               hh.querySelectorAll("[data-hopen]").forEach((el) => {
-                el.onclick = () => {
-                  const h = filtered[Number(el.dataset.hopen)];
-                  openKbDetailSheet({ badge: `🏛 ${h.period}`, title: h.title, subtitle: histSub === "assam" ? "অসম বুৰঞ্জী (Assam History)" : histSub === "india" ? "ভাৰত ইতিহাস (Indian History)" : "বিশ্ব ইতিহাস (World History)", asBody: h.as, enBody: h.en, facts: h.facts, wiki: h.wiki });
-                };
+                el.onclick = () => { const h = filtered[Number(el.dataset.hopen)]; openKbDetailSheet({ badge: `🏛 ${h.period}`, title: h.title, subtitle: curSub.en, asBody: h.as, enBody: h.en, facts: h.facts, wiki: h.wiki }); };
               });
             };
             renderHist();
-            wBody.querySelectorAll("[data-hs]").forEach((b) => { b.onclick = () => { haptic(5); histSub = b.dataset.hs; histSearchQ = ""; renderAITab(); }; });
+            renderSubCatBannerAndLiveStream(document.getElementById("histSubBanner"), document.getElementById("histLiveStream"), curSub, "hist", histSearchQ);
             document.getElementById("histSearchInp").oninput = (ev) => { histSearchQ = ev.target.value; renderHist(); };
+            document.getElementById("histSearchInp").addEventListener("keydown", (e) => { if (e.key === "Enter") document.getElementById("histLiveGoBtn").click(); });
+            document.getElementById("histLiveGoBtn").onclick = () => {
+              haptic(7);
+              renderSubCatBannerAndLiveStream(document.getElementById("histSubBanner"), document.getElementById("histLiveStream"), curSub, "hist", histSearchQ);
+            };
             return;
           }
 
-          // --- SUB-TAB 4: GEOGRAPHY (ASSAM, INDIA, WORLD + INTERACTIVE 35 ASSAM DISTRICTS DIRECTORY!) ---
+          // --- SUB-TAB 4: GEOGRAPHY (6 SUB-CATEGORIES + 35 DISTRICTS + LIVE 195+ COUNTRIES + LIVE WIKI!) ---
           if (worldSubTab === "geo") {
-            const list = GEOGRAPHY_KB[geoSub] || GEOGRAPHY_KB.assam;
+            const subDefs = SUBCAT_REGISTRY.geo;
+            const curSub = subDefs.find((s) => s.id === geoSub) || subDefs[0];
             wBody.innerHTML = `
               <div class="card ai-glow">
-                <span class="badge ai">🌏 ভূগোল ও ৩৫খন অসম জিলা (Geography)</span>
-                <div class="seg four" style="margin-top:9px;">
-                  <button class="seg-b ${geoSub === "assam" ? "active" : ""}" data-gs="assam">অসম</button>
-                  <button class="seg-b ${geoSub === "districts" ? "active" : ""}" data-gs="districts">৩৫ জিলা</button>
-                  <button class="seg-b ${geoSub === "india" ? "active" : ""}" data-gs="india">ভাৰত</button>
-                  <button class="seg-b ${geoSub === "world" ? "active" : ""}" data-gs="world">বিশ্ব</button>
+                <span class="badge ai">🌏 ভূগোল, ৩৫ জিলা ও বিশ্বৰ ১৯৫+ দেশ</span>
+                <div class="folder-strip" style="margin-top:9px;">
+                  ${subDefs.map((s) => `<button class="folder-chip ${geoSub === s.id ? "active" : ""}" data-gs="${s.id}">${esc(s.lbl)}</button>`).join("")}
                 </div>
               </div>
+              <div id="geoSubBanner"></div>
               <div id="geoListHost"></div>
+              <div id="geoLiveStream"></div>
             `;
             wBody.querySelectorAll("[data-gs]").forEach((b) => { b.onclick = () => { haptic(5); geoSub = b.dataset.gs; renderAITab(); }; });
 
             const gh = document.getElementById("geoListHost");
-            if (geoSub === "districts") {
+            if (geoSub === "countries") {
+              renderSubCatBannerAndLiveStream(document.getElementById("geoSubBanner"), null, curSub, "geo");
               gh.innerHTML = `
                 <div class="card">
-                  <div class="sec-lbl" style="margin-top:0;">অসমৰ ৩৫খন জিলা ও সদৰ (Tap Any District for Deep Info)</div>
+                  <div class="folder-strip">
+                    ${["All","Asia","Europe","Africa","Americas","Oceania"].map((rg) => `<button class="folder-chip ${countryRegion === rg ? "active" : ""}" data-creg="${rg}">${rg}</button>`).join("")}
+                  </div>
+                  <input id="countrySearchInp" class="field" style="margin-top:8px;" placeholder="Search any of 195+ countries, capitals, or currencies..." value="${esc(countrySearchQ)}" />
+                  <div id="countryGridHost" style="margin-top:8px;"><div class="skel" style="width:55%"></div><div class="skel" style="width:94%;height:62px;"></div></div>
+                </div>`;
+              gh.querySelectorAll("[data-creg]").forEach((b) => { b.onclick = () => { haptic(5); countryRegion = b.dataset.creg; renderAITab(); }; });
+
+              const paintCountries = (allC) => {
+                const cg = document.getElementById("countryGridHost");
+                if (!cg) return;
+                if (!allC || !allC.length) { cg.innerHTML = `<div class="empty">Connect to internet to load all 195+ world countries live.</div>`; return; }
+                const qf = countrySearchQ.trim().toLowerCase();
+                const list = allC.filter((c) => {
+                  const rOk = countryRegion === "All" || c.region === countryRegion;
+                  const sOk = !qf || (c.name + " " + c.capital + " " + c.currencies + " " + c.subregion).toLowerCase().includes(qf);
+                  return rOk && sOk;
+                });
+                const shown = list.slice(0, 60);
+                cg.innerHTML = `<div style="font-size:0.73rem;color:var(--text-2);font-weight:700;margin-bottom:6px;">Showing ${shown.length} of ${list.length} countries • Tap any country for full profile</div><div class="country-grid">` + shown.map((c, idx) => `
+                  <button class="country-tile" data-copen="${idx}">
+                    <span class="country-flag">${esc(c.flag)}</span>
+                    <strong>${esc(c.name)}</strong>
+                    <small>Capital: ${esc(c.capital)}</small>
+                    <small style="color:var(--accent);font-weight:700;">${esc(c.region)} • Details →</small>
+                  </button>
+                `).join("") + `</div>`;
+                cg.querySelectorAll("[data-copen]").forEach((btn) => {
+                  btn.onclick = () => {
+                    const c = shown[Number(btn.dataset.copen)];
+                    openKbDetailSheet({
+                      badge: `${c.flag} ${c.region}${c.subregion ? " • " + c.subregion : ""}`,
+                      title: c.name,
+                      subtitle: `${c.official} • Capital: ${c.capital}`,
+                      enBody: `${c.name} is located in ${c.subregion || c.region} with capital ${c.capital}. Population: ${c.pop.toLocaleString()}, Area: ${c.area.toLocaleString()} sq km.`,
+                      facts: [
+                        `Capital: ${c.capital}`,
+                        `Population: ${c.pop.toLocaleString()} | Area: ${c.area.toLocaleString()} sq km`,
+                        `Currency: ${c.currencies || "—"}`,
+                        `Languages: ${c.languages || "—"}`,
+                        c.borders ? `Land Borders: ${c.borders}` : "Island / Maritime Nation"
+                      ],
+                      wiki: c.name,
+                      newsQuery: c.name,
+                      autoWiki: true
+                    });
+                  };
+                });
+              };
+              fetchLiveCountries(false).then(paintCountries);
+              document.getElementById("countrySearchInp").oninput = (ev) => { countrySearchQ = ev.target.value; if (countriesCache) paintCountries(countriesCache); };
+              return;
+            }
+
+            if (geoSub === "districts") {
+              renderSubCatBannerAndLiveStream(document.getElementById("geoSubBanner"), document.getElementById("geoLiveStream"), curSub, "geo");
+              gh.innerHTML = `
+                <div class="card">
+                  <div class="sec-lbl" style="margin-top:0;">অসমৰ ৩৫খন জিলা ও সদৰ (Tap Any District for Live Wiki &amp; News)</div>
                   <input id="distSearchInp" class="field" placeholder="Search district, HQ, or region (e.g. গুৱাহাটী, BTR, মাজুলী, শ্ৰীভূমি)..." value="${esc(distSearchQ)}" />
                   <div class="dist-grid" id="distGridBox"></div>
-                </div>
-              `;
+                </div>`;
               const renderDistricts = () => {
                 const dg = document.getElementById("distGridBox");
                 if (!dg) return;
@@ -7429,7 +8003,7 @@ Provide:
                   <button class="dist-tile" data-dopen="${idx}">
                     <strong lang="as">${esc(d[0])}</strong>
                     <small lang="as">সদৰ: ${esc(d[1])}</small>
-                    <span>${esc(d[2])} • Details →</span>
+                    <span>${esc(d[2])} • Live Details →</span>
                   </button>
                 `).join("");
                 dg.querySelectorAll("[data-dopen]").forEach((btn) => {
@@ -7441,56 +8015,79 @@ Provide:
                       badge: `📍 অসম জিলা • ${d[2]}`,
                       title: d[0],
                       subtitle: `সদৰ (Headquarters): ${d[1]} • অঞ্চল: ${d[2]}`,
-                      asBody: `${d[0]} অসমৰ ৩৫খন জিলাৰ ভিতৰত অন্যতম। ইয়াৰ জিলা সদৰ হৈছে ${d[1]} আৰু ই ${d[2]} অঞ্চলৰ অন্তৰ্গত। তলৰ '🌐 Full Wikipedia' বা '✦ AI Deep Study Notes'ত টিপি এই জিলাখনৰ ইতিহাস, জনসংখ্যা, পৰ্যটন ও অৰ্থনীতিৰ বিতং তথ্য পঢ়ক।`,
-                      enBody: `${d[0]} is one of Assam's 35 administrative districts with headquarters at ${d[1]} (${d[2]}). Tap Full Wikipedia or AI Deep Study Notes below for full geography, rivers, tourist sites & exam facts.`,
-                      facts: [`জিলা সদৰ (HQ): ${d[1]}`, `প্ৰশাসনিক অঞ্চল: ${d[2]}`, "অসমৰ মুঠ ৩৫খন জিলাৰ ভিতৰত অন্তৰ্ভুক্ত।"],
-                      wiki: enName
+                      asBody: `${d[0]} অসমৰ ৩৫খন জিলাৰ ভিতৰত অন্যতম। ইয়াৰ জিলা সদৰ হৈছে ${d[1]} আৰু ই ${d[2]} অঞ্চলৰ অন্তৰ্গত।`,
+                      enBody: `${d[0]} is one of Assam's 35 administrative districts with headquarters at ${d[1]} (${d[2]}).`,
+                      facts: [`জিলা সদৰ (HQ): ${d[1]}`, `প্ৰশাসনিক অঞ্চল: ${d[2]}`, "অসমৰ ৩৫খন জিলাৰ ভিতৰত অন্তৰ্ভুক্ত।"],
+                      wiki: enName,
+                      newsQuery: (mEn ? mEn[1] : d[0]) + " Assam",
+                      autoWiki: true
                     });
                   };
                 });
               };
               renderDistricts();
               document.getElementById("distSearchInp").oninput = (ev) => { distSearchQ = ev.target.value; renderDistricts(); };
-            } else {
-              gh.innerHTML = list.map((g, i) => `
-                <article class="card kb-card-tap lazy-item" data-gopen="${i}">
-                  <div class="row-between">
-                    <div class="word-h" lang="as" style="font-size:1.1rem;flex:1;">${esc(g.title)}</div>
-                    <button class="c-btn sm" data-gspk="${i}" title="Listen Assamese">${SVG_ICONS.voiceAs}</button>
-                  </div>
-                  <div style="font-size:0.85rem;line-height:1.58;margin-top:6px;color:var(--text-2);" lang="as">${esc(g.as.slice(0, 155))}...</div>
-                  <span class="kb-tap-cue">Tap for full details, key facts &amp; Wikipedia →</span>
-                </article>
-              `).join("");
-              gh.querySelectorAll("[data-gspk]").forEach((b) => {
-                b.onclick = (ev) => { ev.stopPropagation(); const g = list[Number(b.dataset.gspk)]; playPronunciation("", `${g.title}। ${g.as}`, "as", ev.currentTarget); };
-              });
-              gh.querySelectorAll("[data-gopen]").forEach((el) => {
-                el.onclick = () => {
-                  const g = list[Number(el.dataset.gopen)];
-                  openKbDetailSheet({ badge: `🌏 ${geoSub.toUpperCase()} GEOGRAPHY`, title: g.title, asBody: g.as, enBody: g.en, facts: g.facts, wiki: g.wiki });
-                };
-              });
+              return;
             }
+
+            const gList = geoSub === "parks"
+              ? GEOGRAPHY_KB.assam.filter((g) => /উদ্যান|ব্ৰহ্মপুত্ৰ|মাজুলী/.test(g.title))
+              : (GEOGRAPHY_KB[geoSub] || GEOGRAPHY_KB.assam);
+            gh.innerHTML = gList.map((g, i) => `
+              <article class="card kb-card-tap lazy-item" data-gopen="${i}">
+                <div class="row-between">
+                  <div class="word-h" lang="as" style="font-size:1.1rem;flex:1;">${esc(g.title)}</div>
+                  <button class="c-btn sm" data-gspk="${i}" title="Listen Assamese">${SVG_ICONS.voiceAs}</button>
+                </div>
+                <div style="font-size:0.85rem;line-height:1.58;margin-top:6px;color:var(--text-2);" lang="as">${esc(g.as.slice(0, 155))}...</div>
+                <span class="kb-tap-cue">Tap for full details, facts &amp; live Wikipedia →</span>
+              </article>
+            `).join("");
+            gh.querySelectorAll("[data-gspk]").forEach((b) => { b.onclick = (ev) => { ev.stopPropagation(); const g = gList[Number(b.dataset.gspk)]; playPronunciation("", `${g.title}। ${g.as}`, "as", ev.currentTarget); }; });
+            gh.querySelectorAll("[data-gopen]").forEach((el) => {
+              el.onclick = () => { const g = gList[Number(el.dataset.gopen)]; openKbDetailSheet({ badge: `🌏 ${curSub.lbl}`, title: g.title, asBody: g.as, enBody: g.en, facts: g.facts, wiki: g.wiki }); };
+            });
+            renderSubCatBannerAndLiveStream(document.getElementById("geoSubBanner"), document.getElementById("geoLiveStream"), curSub, "geo");
             return;
           }
 
-          // --- SUB-TAB 5: POLITY, CONSTITUTION, ECONOMY & GEOPOLITICS (ALL CLICKABLE!) ---
+          // --- SUB-TAB 5: POLITY, CONSTITUTION, ECONOMY & GEOPOLITICS (5 SUB-CATEGORIES + LIVE STREAM!) ---
           if (worldSubTab === "polity") {
+            const subDefs = SUBCAT_REGISTRY.polity;
+            const curSub = subDefs.find((s) => s.id === polSub) || subDefs[0];
             wBody.innerHTML = `
               <div class="card ai-glow">
-                <span class="badge ai">⚖ সংবিধান, অসম ৰাজনীতি, RBI বিত্ত ও বিশ্ব কূটনীতি</span>
-                <p style="font-size:0.8rem;color:var(--text-2);margin-top:5px;">Tap any chapter below for complete constitutional articles, financial formulas, Assam polity facts &amp; live Wikipedia.</p>
-                <input id="polSearchInp" class="field" placeholder="Filter polity, RBI, GST, BNS, Sixth Schedule, UN..." value="${esc(politySearchQ)}" />
+                <span class="badge ai">⚖ সংবিধান, অসম ৰাজনীতি, বিত্ত ও কূটনীতি • Live Online</span>
+                <div class="folder-strip" style="margin-top:9px;">
+                  ${subDefs.map((s) => `<button class="folder-chip ${polSub === s.id ? "active" : ""}" data-psub="${s.id}">${esc(s.lbl)}</button>`).join("")}
+                </div>
+                <div style="display:flex;gap:7px;margin-top:9px;">
+                  <input id="polSearchInp" class="field" style="margin-top:0;padding:8px 12px;font-size:0.84rem;" placeholder="Search ANY article, bill, RBI term, treaty, or scheme online..." value="${esc(politySearchQ)}" />
+                  <button class="go-btn" id="polLiveGoBtn" style="height:38px;padding:0 12px;">🌐 Find</button>
+                </div>
               </div>
+              <div id="polSubBanner"></div>
               <div id="polListHost"></div>
+              <div id="polLiveStream"></div>
             `;
+            wBody.querySelectorAll("[data-psub]").forEach((b) => { b.onclick = () => { haptic(5); polSub = b.dataset.psub; renderAITab(); }; });
+
+            const matchPolSub = (p) => {
+              if (polSub === "all") return true;
+              const t = p.tag + " " + p.title;
+              if (polSub === "const") return /সংবিধান|অধিকাৰ|সংসদ/.test(t);
+              if (polSub === "assam_pol") return /অসম/.test(t);
+              if (polSub === "econ") return /বিত্ত|RBI|GST/.test(t);
+              if (polSub === "geo_pol") return /কূটনীতি|আইন|BNS/.test(t);
+              return true;
+            };
+
             const renderPol = () => {
               const ph = document.getElementById("polListHost");
               if (!ph) return;
               const qf = politySearchQ.trim().toLowerCase();
-              const filtered = qf ? POLITY_KB.filter((p) => (p.tag + " " + p.title + " " + p.as + " " + p.en).toLowerCase().includes(qf)) : POLITY_KB;
-              ph.innerHTML = filtered.length ? filtered.map((p, i) => `
+              const filtered = POLITY_KB.filter((p) => matchPolSub(p) && (!qf || (p.tag + " " + p.title + " " + p.as + " " + p.en).toLowerCase().includes(qf)));
+              ph.innerHTML = filtered.map((p, i) => `
                 <article class="card kb-card-tap lazy-item" data-popen="${i}">
                   <div class="row-between">
                     <span class="kb-era-tag">${esc(p.tag)}</span>
@@ -7498,30 +8095,31 @@ Provide:
                   </div>
                   <div class="word-h" lang="as" style="font-size:1.1rem;">${esc(p.title)}</div>
                   <div style="font-size:0.85rem;line-height:1.58;margin-top:6px;color:var(--text-2);" lang="as">${esc(p.as.slice(0, 155))}...</div>
-                  <span class="kb-tap-cue">Tap for full articles, exam notes &amp; Wikipedia →</span>
+                  <span class="kb-tap-cue">Tap for full articles, exam notes &amp; live Wikipedia →</span>
                 </article>
-              `).join("") : `<div class="card empty">No matching polity or economy topics found.</div>`;
-              ph.querySelectorAll("[data-pspk]").forEach((b) => {
-                b.onclick = (ev) => { ev.stopPropagation(); const p = filtered[Number(b.dataset.pspk)]; playPronunciation("", `${p.title}। ${p.as}`, "as", ev.currentTarget); };
-              });
+              `).join("");
+              ph.querySelectorAll("[data-pspk]").forEach((b) => { b.onclick = (ev) => { ev.stopPropagation(); const p = filtered[Number(b.dataset.pspk)]; playPronunciation("", `${p.title}। ${p.as}`, "as", ev.currentTarget); }; });
               ph.querySelectorAll("[data-popen]").forEach((el) => {
-                el.onclick = () => {
-                  const p = filtered[Number(el.dataset.popen)];
-                  openKbDetailSheet({ badge: `⚖ ${p.tag}`, title: p.title, asBody: p.as, enBody: p.en, facts: p.facts, wiki: p.wiki });
-                };
+                el.onclick = () => { const p = filtered[Number(el.dataset.popen)]; openKbDetailSheet({ badge: `⚖ ${p.tag}`, title: p.title, asBody: p.as, enBody: p.en, facts: p.facts, wiki: p.wiki }); };
               });
             };
             renderPol();
+            renderSubCatBannerAndLiveStream(document.getElementById("polSubBanner"), document.getElementById("polLiveStream"), curSub, "pol", politySearchQ);
             document.getElementById("polSearchInp").oninput = (ev) => { politySearchQ = ev.target.value; renderPol(); };
+            document.getElementById("polSearchInp").addEventListener("keydown", (e) => { if (e.key === "Enter") document.getElementById("polLiveGoBtn").click(); });
+            document.getElementById("polLiveGoBtn").onclick = () => {
+              haptic(7);
+              renderSubCatBannerAndLiveStream(document.getElementById("polSubBanner"), document.getElementById("polLiveStream"), curSub, "pol", politySearchQ);
+            };
             return;
           }
 
-          // --- SUB-TAB 1B: LIVE ASSAM WEATHER (8 CITIES) + LIVE MARKETS & CURRENCY CONVERTER ---
+          // --- SUB-TAB 1B: LIVE 16-CITY ASSAM WEATHER + LIVE AQI + GOLD/CRYPTO/12-CURRENCY MARKETS ---
           if (worldSubTab === "markets") {
             wBody.innerHTML = `
               <div class="card ai-glow">
                 <div class="row-center">
-                  <span class="badge ai">🌤 অসমৰ লাইভ বতৰ (Assam Live Weather)</span>
+                  <span class="badge ai">🌤 অসমৰ ১৬খন চহৰৰ লাইভ বতৰ ও AQI</span>
                   <button class="pill" id="wxRefBtn" style="height:26px;font-size:0.7rem;padding:0 10px;">${SVG_ICONS.refresh}<span>Refresh</span></button>
                 </div>
                 <div class="folder-strip" style="margin-top:9px;">
@@ -7532,7 +8130,7 @@ Provide:
 
               <div class="card">
                 <div class="row-center">
-                  <span class="badge ok">📈 লাইভ মুদ্ৰা ও বিশ্ব বজাৰ (FX &amp; Crypto)</span>
+                  <span class="badge ok">📈 লাইভ মুদ্ৰা, সোণ ও ক্ৰিপ্ট' বজাৰ</span>
                   <button class="pill" id="mktRefBtn" style="height:26px;font-size:0.7rem;padding:0 10px;">${SVG_ICONS.refresh}<span>Live</span></button>
                 </div>
                 <div id="mktLiveHost" style="margin-top:8px;"><div class="skel" style="width:55%"></div><div class="skel" style="width:95%;height:62px;"></div></div>
@@ -7550,13 +8148,18 @@ Provide:
               const info = wmoWeatherDesc(cur.weather_code);
               const d = data.daily || {};
               const dayNames = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+              const aqiVal = data.aqi && typeof data.aqi.us_aqi === "number" ? Math.round(data.aqi.us_aqi) : null;
+              const aqiLbl = aqiVal === null ? "" : aqiVal <= 50 ? "Good" : aqiVal <= 100 ? "Moderate" : aqiVal <= 150 ? "Sensitive" : "Unhealthy";
               el.innerHTML = `
                 <div class="row-between" style="align-items:center;">
                   <div>
                     <div class="word-h" style="font-size:1.75rem;">${info.ic} ${Math.round(cur.temperature_2m)}°C</div>
                     <div style="font-size:0.86rem;font-weight:700;color:var(--accent);" lang="as">${info.as} • ${info.en}</div>
                   </div>
-                  <span class="badge">Feels ${Math.round(cur.apparent_temperature)}°C</span>
+                  <div style="text-align:right;">
+                    <span class="badge">Feels ${Math.round(cur.apparent_temperature)}°C</span>
+                    ${aqiVal !== null ? `<div style="margin-top:4px;"><span class="badge ${aqiVal <= 100 ? "ok" : "warn"}">AQI ${aqiVal} (${aqiLbl})</span></div>` : ""}
+                  </div>
                 </div>
                 <div class="wx-hero-grid">
                   <div class="wx-tile"><strong>${Math.round(cur.relative_humidity_2m)}%</strong><span>Humidity</span></div>
@@ -7588,12 +8191,9 @@ Provide:
               const aedInr = inr && fx.AED ? (inr / fx.AED) : 0;
               const btc = m.crypto?.bitcoin;
               const eth = m.crypto?.ethereum;
-
-              const rateFor = (code) => {
-                if (!inr) return 0;
-                if (code === "USD") return inr;
-                return fx[code] ? (inr / fx[code]) : 0;
-              };
+              const sol = m.crypto?.solana;
+              const gold = m.crypto?.["pax-gold"];
+              const rateFor = (code) => (!inr ? 0 : code === "USD" ? inr : (fx[code] ? inr / fx[code] : 0));
               const curRate = rateFor(curConvCode);
 
               el.innerHTML = `
@@ -7602,16 +8202,18 @@ Provide:
                   ${eurInr ? `<div class="mkt-tile"><span>EUR → INR</span><strong>₹${eurInr.toFixed(2)}</strong><small>Euro</small></div>` : ""}
                   ${gbpInr ? `<div class="mkt-tile"><span>GBP → INR</span><strong>₹${gbpInr.toFixed(2)}</strong><small>British Pound</small></div>` : ""}
                   ${aedInr ? `<div class="mkt-tile"><span>AED → INR</span><strong>₹${aedInr.toFixed(2)}</strong><small>UAE Dirham</small></div>` : ""}
+                  ${gold ? `<div class="mkt-tile"><span>Gold (1 oz)</span><strong>$${Number(gold.usd).toLocaleString()}</strong><small style="color:${(gold.usd_24h_change || 0) >= 0 ? "var(--ok)" : "var(--err)"};">₹${Math.round((gold.inr || 0) / 3.11035).toLocaleString("en-IN")}/10g</small></div>` : ""}
                   ${btc ? `<div class="mkt-tile"><span>Bitcoin (BTC)</span><strong>$${Number(btc.usd).toLocaleString()}</strong><small style="color:${(btc.usd_24h_change || 0) >= 0 ? "var(--ok)" : "var(--err)"};">${(btc.usd_24h_change || 0) >= 0 ? "+" : ""}${(btc.usd_24h_change || 0).toFixed(2)}% (24h)</small></div>` : ""}
                   ${eth ? `<div class="mkt-tile"><span>Ethereum (ETH)</span><strong>$${Number(eth.usd).toLocaleString()}</strong><small style="color:${(eth.usd_24h_change || 0) >= 0 ? "var(--ok)" : "var(--err)"};">${(eth.usd_24h_change || 0) >= 0 ? "+" : ""}${(eth.usd_24h_change || 0).toFixed(2)}% (24h)</small></div>` : ""}
+                  ${sol ? `<div class="mkt-tile"><span>Solana (SOL)</span><strong>$${Number(sol.usd).toLocaleString()}</strong><small style="color:${(sol.usd_24h_change || 0) >= 0 ? "var(--ok)" : "var(--err)"};">${(sol.usd_24h_change || 0) >= 0 ? "+" : ""}${(sol.usd_24h_change || 0).toFixed(2)}% (24h)</small></div>` : ""}
                 </div>
                 ${inr ? `
                   <div class="box-item" style="margin-top:10px;">
-                    <div class="sec-lbl" style="margin-top:0;">Instant Currency → INR Converter</div>
+                    <div class="sec-lbl" style="margin-top:0;">Instant 12-Currency → INR Converter</div>
                     <div style="display:flex;gap:7px;align-items:center;">
                       <input id="fxAmtInp" type="number" class="field" style="margin-top:0;padding:8px 10px;width:42%;" value="${curConvAmt}" />
                       <select id="fxCurSel" class="select" style="flex:1;">
-                        ${["USD","EUR","GBP","AED","SAR","SGD","JPY","BDT"].map((c) => `<option value="${c}" ${curConvCode === c ? "selected" : ""}>${c}</option>`).join("")}
+                        ${["USD","EUR","GBP","AED","SAR","SGD","JPY","CAD","AUD","CHF","BDT","NPR"].map((c) => `<option value="${c}" ${curConvCode === c ? "selected" : ""}>${c}</option>`).join("")}
                       </select>
                     </div>
                     <div id="fxResultLine" style="font-size:1.08rem;font-weight:800;color:var(--accent);margin-top:8px;">
@@ -7619,46 +8221,61 @@ Provide:
                     </div>
                   </div>` : ""}
               `;
-              const amtEl = document.getElementById("fxAmtInp");
-              const selEl = document.getElementById("fxCurSel");
-              const resEl = document.getElementById("fxResultLine");
+              const amtEl = document.getElementById("fxAmtInp"), selEl = document.getElementById("fxCurSel"), resEl = document.getElementById("fxResultLine");
               const recalcFx = () => {
-                curConvAmt = Number(amtEl.value) || 0;
-                curConvCode = selEl.value;
-                const r = rateFor(curConvCode);
-                if (resEl) resEl.textContent = `${curConvAmt} ${curConvCode} = ₹${(curConvAmt * r).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
+                curConvAmt = Number(amtEl.value) || 0; curConvCode = selEl.value;
+                if (resEl) resEl.textContent = `${curConvAmt} ${curConvCode} = ₹${(curConvAmt * rateFor(curConvCode)).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
               };
               if (amtEl) amtEl.oninput = recalcFx;
               if (selEl) selEl.onchange = recalcFx;
             };
 
-            wBody.querySelectorAll("[data-wxc]").forEach((b) => {
-              b.onclick = () => { haptic(5); wxCityId = b.dataset.wxc; localStorage.setItem("abhidhan_wx_city", wxCityId); renderAITab(); };
-            });
+            wBody.querySelectorAll("[data-wxc]").forEach((b) => { b.onclick = () => { haptic(5); wxCityId = b.dataset.wxc; localStorage.setItem("abhidhan_wx_city", wxCityId); renderAITab(); }; });
             document.getElementById("wxRefBtn").onclick = () => { haptic(8); fetchAssamWeather(wxCityId, true).then(renderWxData); };
             document.getElementById("mktRefBtn").onclick = () => { haptic(8); fetchLiveMarketsAndFx(true).then(renderMktData); };
-
             fetchAssamWeather(wxCityId, false).then(renderWxData);
             fetchLiveMarketsAndFx(false).then(renderMktData);
             return;
           }
 
-          // --- SUB-TAB 5B: SCIENCE, ISRO SPACE, MEDICINE, TECH & CLIMATE ---
+          // --- SUB-TAB 5B: SCIENCE, ISRO, MEDICINE, PHYSICS, AI & CLIMATE (6 SUB-CATEGORIES + LIVE STREAM!) ---
           if (worldSubTab === "science") {
+            const subDefs = SUBCAT_REGISTRY.science;
+            const curSub = subDefs.find((s) => s.id === sciSub) || subDefs[0];
             wBody.innerHTML = `
               <div class="card ai-glow">
-                <span class="badge ai">🔬 বিজ্ঞান, ISRO মহাকাশ, স্বাস্থ্য ও AI প্ৰযুক্তি</span>
-                <p style="font-size:0.8rem;color:var(--text-2);margin-top:5px;">Tap any chapter for full Assamese + English science notes, human health &amp; exam facts, Wikipedia &amp; AI study sheets.</p>
-                <input id="sciSearchInp" class="field" placeholder="Filter ISRO, Vitamin, Blood, Physics, Semiconductor, Net Zero..." value="${esc(sciSearchQ)}" />
+                <span class="badge ai">🔬 বিজ্ঞান, ISRO, চিকিৎসা ও AI • Offline + Live Online</span>
+                <div class="folder-strip" style="margin-top:9px;">
+                  ${subDefs.map((s) => `<button class="folder-chip ${sciSub === s.id ? "active" : ""}" data-ssub="${s.id}">${esc(s.lbl)}</button>`).join("")}
+                </div>
+                <div style="display:flex;gap:7px;margin-top:9px;">
+                  <input id="sciSearchInp" class="field" style="margin-top:0;padding:8px 12px;font-size:0.84rem;" placeholder="Search ANY science, disease, drug, ISRO, or AI topic online..." value="${esc(sciSearchQ)}" />
+                  <button class="go-btn" id="sciLiveGoBtn" style="height:38px;padding:0 12px;">🌐 Find</button>
+                </div>
               </div>
+              <div id="sciSubBanner"></div>
               <div id="sciListHost"></div>
+              <div id="sciLiveStream"></div>
             `;
+            wBody.querySelectorAll("[data-ssub]").forEach((b) => { b.onclick = () => { haptic(5); sciSub = b.dataset.ssub; renderAITab(); }; });
+
+            const matchSciSub = (s) => {
+              if (sciSub === "all") return true;
+              const t = s.tag + " " + s.title;
+              if (sciSub === "space") return /ISRO|মহাকাশ/.test(t);
+              if (sciSub === "health") return /স্বাস্থ্য|জীৱবিজ্ঞান|শৰীৰ/.test(t);
+              if (sciSub === "physchem") return /পদাৰ্থ|ৰসায়ন/.test(t);
+              if (sciSub === "tech") return /AI|প্ৰযুক্তি|ছেমিকণ্ডাক্টৰ/.test(t);
+              if (sciSub === "climate") return /পৰিৱেশ|জলবায়ু/.test(t);
+              return true;
+            };
+
             const renderSci = () => {
               const sh = document.getElementById("sciListHost");
               if (!sh) return;
               const qf = sciSearchQ.trim().toLowerCase();
-              const filtered = qf ? SCIENCE_KB.filter((s) => (s.tag + " " + s.title + " " + s.as + " " + s.en).toLowerCase().includes(qf)) : SCIENCE_KB;
-              sh.innerHTML = filtered.length ? filtered.map((s, i) => `
+              const filtered = SCIENCE_KB.filter((s) => matchSciSub(s) && (!qf || (s.tag + " " + s.title + " " + s.as + " " + s.en).toLowerCase().includes(qf)));
+              sh.innerHTML = filtered.map((s, i) => `
                 <article class="card kb-card-tap lazy-item" data-sopen="${i}">
                   <div class="row-between">
                     <span class="kb-era-tag">${esc(s.tag)}</span>
@@ -7666,21 +8283,22 @@ Provide:
                   </div>
                   <div class="word-h" lang="as" style="font-size:1.1rem;">${esc(s.title)}</div>
                   <div style="font-size:0.85rem;line-height:1.58;margin-top:6px;color:var(--text-2);" lang="as">${esc(s.as.slice(0, 155))}...</div>
-                  <span class="kb-tap-cue">Tap for full details, formulas, facts &amp; Wikipedia →</span>
+                  <span class="kb-tap-cue">Tap for full details, formulas, facts &amp; live Wikipedia →</span>
                 </article>
-              `).join("") : `<div class="card empty">No matching science topics found.</div>`;
-              sh.querySelectorAll("[data-sspk]").forEach((b) => {
-                b.onclick = (ev) => { ev.stopPropagation(); const s = filtered[Number(b.dataset.sspk)]; playPronunciation("", `${s.title}। ${s.as}`, "as", ev.currentTarget); };
-              });
+              `).join("");
+              sh.querySelectorAll("[data-sspk]").forEach((b) => { b.onclick = (ev) => { ev.stopPropagation(); const s = filtered[Number(b.dataset.sspk)]; playPronunciation("", `${s.title}। ${s.as}`, "as", ev.currentTarget); }; });
               sh.querySelectorAll("[data-sopen]").forEach((el) => {
-                el.onclick = () => {
-                  const s = filtered[Number(el.dataset.sopen)];
-                  openKbDetailSheet({ badge: `🔬 ${s.tag}`, title: s.title, asBody: s.as, enBody: s.en, facts: s.facts, wiki: s.wiki });
-                };
+                el.onclick = () => { const s = filtered[Number(el.dataset.sopen)]; openKbDetailSheet({ badge: `🔬 ${s.tag}`, title: s.title, asBody: s.as, enBody: s.en, facts: s.facts, wiki: s.wiki }); };
               });
             };
             renderSci();
+            renderSubCatBannerAndLiveStream(document.getElementById("sciSubBanner"), document.getElementById("sciLiveStream"), curSub, "sci", sciSearchQ);
             document.getElementById("sciSearchInp").oninput = (ev) => { sciSearchQ = ev.target.value; renderSci(); };
+            document.getElementById("sciSearchInp").addEventListener("keydown", (e) => { if (e.key === "Enter") document.getElementById("sciLiveGoBtn").click(); });
+            document.getElementById("sciLiveGoBtn").onclick = () => {
+              haptic(7);
+              renderSubCatBannerAndLiveStream(document.getElementById("sciSubBanner"), document.getElementById("sciLiveStream"), curSub, "sci", sciSearchQ);
+            };
             return;
           }
 
@@ -7692,7 +8310,7 @@ Provide:
                   <span class="badge ai">⭐ Saved Offline Knowledge Briefs (${savedKbItems.length})</span>
                   ${savedKbItems.length ? `<button class="pill" id="clrSavedKbBtn" style="height:26px;font-size:0.7rem;padding:0 10px;">Clear All</button>` : ""}
                 </div>
-                <p style="font-size:0.8rem;color:var(--text-2);margin-top:5px;">Tap <strong>☆ Save</strong> inside any News headline, Assamese writer, History chapter, District, or Science topic to keep it here offline.</p>
+                <p style="font-size:0.8rem;color:var(--text-2);margin-top:5px;">Tap <strong>☆ Save</strong> inside any News headline, Live Wiki article, Writer, Country, District, or Science topic to keep it here offline.</p>
               </div>
               ${savedKbItems.length ? savedKbItems.map((it, idx) => `
                 <article class="card kb-card-tap lazy-item" data-skbopen="${idx}">
@@ -7708,12 +8326,8 @@ Provide:
             `;
             const clrSk = document.getElementById("clrSavedKbBtn");
             if (clrSk) clrSk.onclick = () => { savedKbItems = []; saveKbBookmarks(); toast("Cleared saved briefs"); renderAITab(); };
-            wBody.querySelectorAll("[data-skbdel]").forEach((b) => {
-              b.onclick = (ev) => { ev.stopPropagation(); savedKbItems.splice(Number(b.dataset.skbdel), 1); saveKbBookmarks(); renderAITab(); };
-            });
-            wBody.querySelectorAll("[data-skbopen]").forEach((el) => {
-              el.onclick = () => { const it = savedKbItems[Number(el.dataset.skbopen)]; if (it) openKbDetailSheet(it); };
-            });
+            wBody.querySelectorAll("[data-skbdel]").forEach((b) => { b.onclick = (ev) => { ev.stopPropagation(); savedKbItems.splice(Number(b.dataset.skbdel), 1); saveKbBookmarks(); renderAITab(); }; });
+            wBody.querySelectorAll("[data-skbopen]").forEach((el) => { el.onclick = () => { const it = savedKbItems[Number(el.dataset.skbopen)]; if (it) openKbDetailSheet(it); }; });
             return;
           }
 
@@ -7911,9 +8525,10 @@ Provide:
                     <button class="c-btn sm" id="gkSpkExp" title="Listen">${SVG_ICONS.voiceAs}</button>
                   </div>
                 </div>` : ""}
-              <div style="display:flex;gap:8px;margin-top:12px;">
-                <button class="btn-grad" id="gkNextBtn" style="margin-top:0;">Next Question →</button>
-                <button class="btn-soft" id="gkGenAiBtn" style="margin-top:0;width:auto;white-space:nowrap;">${gkAiBusy ? "Generating..." : "✦ +5 AI Qs"}</button>
+              <div style="display:flex;gap:7px;margin-top:12px;flex-wrap:wrap;">
+                <button class="btn-grad" id="gkNextBtn" style="margin-top:0;flex:1;min-width:120px;">Next Question →</button>
+                <button class="btn-soft" id="gkOnlineBtn" style="margin-top:0;width:auto;white-space:nowrap;font-size:0.78rem;">${gkOnlineBusy ? "Loading..." : "🌐 +10 Live Qs"}</button>
+                <button class="btn-soft" id="gkGenAiBtn" style="margin-top:0;width:auto;white-space:nowrap;font-size:0.78rem;">${gkAiBusy ? "Generating..." : "✦ +5 AI Qs"}</button>
               </div>
             </div>
           `;
@@ -7935,6 +8550,19 @@ Provide:
           const gse = document.getElementById("gkSpkExp");
           if (gse) gse.onclick = (ev) => playPronunciation("", qObj.exp, "as", ev.currentTarget);
           document.getElementById("gkNextBtn").onclick = () => { gkIdx++; gkPicked = -1; renderAITab(); };
+          document.getElementById("gkOnlineBtn").onclick = async () => {
+            if (gkOnlineBusy) return;
+            gkOnlineBusy = true; renderAITab();
+            try {
+              const fresh = await fetchFreeOnlineTriviaQs(10);
+              if (fresh.length) {
+                WORLD_GK_QUIZ = [...fresh, ...WORLD_GK_QUIZ];
+                gkCatFilter = "all"; gkIdx = 0; gkPicked = -1;
+                toast(`Loaded ${fresh.length} live online World GK questions!`);
+              } else toast("No online trivia returned — try again");
+            } catch (e) { toast("Live GK error: " + e.message); }
+            finally { gkOnlineBusy = false; renderAITab(); }
+          };
           document.getElementById("gkGenAiBtn").onclick = async () => {
             if (gkAiBusy) return;
             if (!getGeminiKey()) { toast("Add free Gemini API key in System for fresh AI GK questions"); setTab("settings"); return; }

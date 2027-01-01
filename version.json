@@ -1,11 +1,13 @@
 {
-  "version": "6.1.1",
+  "version": "6.2.0",
   "minApkVersion": "2.6.0",
   "releasedAt": "2027-01-01",
   "file": "app.html",
   "changelog": [
-    "Fixed critical OTA IndexedDB key mismatch between v5.3.0+ APK index.html ('live_app') and app.html ('latest'): app.html now writes/clears BOTH keys and index.html now reads BOTH keys (picking the highest version), permanently fixing OTA reloads across all APKs",
-    "Hardened 1.3 MB OTA download in installOtaUpdate(): increased timeout from 20s to 45s, added automatic raw.githubusercontent.com -> cdn.jsdelivr.net CDN cascade, direct WebView fetch() fallback if CapacitorHttp hits large-payload limits, and strict end-of-file </html> integrity check",
-    "Kept 1st-version Cobalt Blue-Violet theme, authentic Assamese অ + ✦ icon, and locked v5.0.1 / v4.8.0 Assamese, English & Hindi pronunciation engine 100% untouched"
+    "Interactive Sub-Category Explorer + Live Online Bilingual Wikipedia Streams (as.wikipedia.org + en.wikipedia.org, 0 API quota) inside EVERY category: Axomiya Xahitya (5 sub-categories), History (5 sub-categories + Live On-This-Day feed), Geography (6 sub-categories + 35 Districts + Live 195+ World Countries Explorer), Polity & Finance (5 sub-categories), and Science & Health (6 sub-categories)",
+    "Tapping ANY sub-category displays a dedicated bilingual Sub-Category Overview Banner with audio & 1-tap Full Sub-Category Guide, filtered deep chapters, live online article stream with thumbnails & Load More (+8), and a live online search bar",
+    "Upgraded Deep-Detail Reader Sheet (#kbDetailSheet) with automatic live thumbnails, bilingual Assamese + English Wikipedia extracts, infinite Related Online Sub-Topics drill-down chips, and 1-tap Live Topic News inside every sheet",
+    "Expanded Live Breaking News from 10 to 16 Channels (adding Guwahati/Dispur, Upper Assam & Barak, Nifty/MCX Markets, Health, Education & APSC/ADRE, NE Environment) with clickable Sub-Topic Filter Chips inside every channel",
+    "Expanded Live Assam Weather from 8 to 16 Towns + Live US AQI, added Gold (oz & INR/10g) & Solana + 12-Currency Converter, added free unlimited 🌐 +10 Live Online GK Questions (Open Trivia DB), and kept v5.0.1/v4.8.0 pronunciation & 1st-version Cobalt অ + ✦ icon 100% locked"
   ]
 }
