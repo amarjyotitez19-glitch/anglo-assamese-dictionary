@@ -1277,7 +1277,7 @@
           <div class="app-emblem" id="appEmblem"><span>অ</span><i>✦</i></div>
           <div class="brand">
             <h1>অভিধান AI Pro</h1>
-            <small id="verBadge">v6.1.0 • Fast & Polished Pro</small>
+            <small id="verBadge">v6.1.1 • OTA Fixed Pro</small>
           </div>
         </div>
         <div class="hdr-actions">
@@ -1414,7 +1414,7 @@
     (function () {
       localStorage.removeItem("abhidhan_ota_boot_guard");
 
-      const APP_VERSION = "6.1.0";
+      const APP_VERSION = "6.1.1";
       const BOOT_INFO = window.__ABHIDHAN_BOOT__ || { apkVersion: APP_VERSION, defaultRepo: "__GITHUB_REPO__", source: "bundled", activeVersion: APP_VERSION };
       const EFFECTIVE_VERSION = BOOT_INFO.activeVersion || APP_VERSION;
 
@@ -8752,21 +8752,50 @@ Return strictly valid JSON array:
       async function installOtaUpdate(progTrack, progFill, statusEl) {
         const meta = latestOtaMeta || await checkOtaUpdate(false);
         if (!meta) return;
-        const fileUrl = `${meta._base}/${meta.file || "app.html"}?t=${Date.now()}`;
-        if (progTrack) { progTrack.style.display = "block"; progFill.style.width = "35%"; }
+        const basePrimary = meta._base || getOtaBaseUrl();
+        const bases = [...new Set([basePrimary, getOtaFallbackBase(basePrimary), getOtaBaseUrl()].filter(Boolean))];
+        const targetFile = meta.file || "app.html";
+        if (progTrack) { progTrack.style.display = "block"; progFill.style.width = "22%"; }
         if (statusEl) statusEl.textContent = `Downloading v${meta.version}...`;
         setLoading(true);
         try {
-          const html = await fetchText(fileUrl, 20000);
-          if (!html.includes("ABHIDHAN_APP_MARKER") || html.length < 4000) throw new Error("Integrity verification failed");
+          let html = "";
+          let lastErr = null;
+          for (const b of bases) {
+            const url = `${b}/${targetFile}?t=${Date.now()}`;
+            try {
+              html = await fetchText(url, 45000);
+              if (html && html.includes("ABHIDHAN_APP_MARKER") && html.includes("</html>")) break;
+            } catch (e) { lastErr = e; }
+            // Direct WebView fetch fallback if CapacitorHttp hits large-string bridge limits
+            try {
+              const ctrl = new AbortController();
+              const tid = setTimeout(() => ctrl.abort(), 45000);
+              try {
+                const r = await fetch(url, { cache: "no-store", signal: ctrl.signal });
+                if (r.ok) {
+                  const t = await r.text();
+                  if (t && t.includes("ABHIDHAN_APP_MARKER") && t.includes("</html>")) { html = t; break; }
+                }
+              } finally { clearTimeout(tid); }
+            } catch (e2) { lastErr = e2; }
+          }
+          if (!html || !html.includes("ABHIDHAN_APP_MARKER") || !html.includes("</html>") || html.length < 4000) {
+            throw new Error(lastErr ? lastErr.message : "Integrity verification failed (truncated download)");
+          }
           if (progFill) progFill.style.width = "78%";
           if (statusEl) statusEl.textContent = "Verifying & saving to IndexedDB...";
           const db = await openOtaDb();
+          const nowTs = Date.now();
           await new Promise((resolve, reject) => {
             const tx = db.transaction("bundles", "readwrite");
-            tx.objectStore("bundles").put({ id: "latest", version: meta.version, html, savedAt: Date.now() });
+            const store = tx.objectStore("bundles");
+            // Dual-key write guarantees compatibility with BOTH v2.x ("latest") & v5.3+ ("live_app") APK bootloaders!
+            store.put({ id: "latest", version: meta.version, html, savedAt: nowTs });
+            store.put({ id: "live_app", version: meta.version, html, savedAt: nowTs });
             tx.oncomplete = () => resolve(); tx.onerror = () => reject(tx.error);
           });
+          localStorage.removeItem("abhidhan_ota_boot_guard");
           if (progFill) progFill.style.width = "100%";
           if (statusEl) statusEl.textContent = `Installed v${meta.version}! Reloading...`;
           toast(`Updated to v${meta.version}!`);
@@ -8781,9 +8810,12 @@ Return strictly valid JSON array:
         const db = await openOtaDb();
         await new Promise((resolve) => {
           const tx = db.transaction("bundles", "readwrite");
-          tx.objectStore("bundles").delete("latest");
-          tx.oncomplete = () => resolve();
+          const store = tx.objectStore("bundles");
+          store.delete("latest");
+          store.delete("live_app");
+          tx.oncomplete = () => resolve(); tx.onerror = () => resolve();
         });
+        localStorage.removeItem("abhidhan_ota_boot_guard");
         toast("Cleared OTA cache. Reloading factory APK...");
         setTimeout(() => location.reload(), 550);
       }

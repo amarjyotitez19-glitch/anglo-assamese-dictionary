@@ -1,13 +1,11 @@
 {
-  "version": "6.1.0",
+  "version": "6.1.1",
   "minApkVersion": "2.6.0",
   "releasedAt": "2027-01-01",
   "file": "app.html",
   "changelog": [
-    "Fixed critical Firebase Cloud Sync SM-2 flashcard bug (sm2State -> sm2Map) so SM-2 schedules sync & merge reliably across devices",
-    "Fixed Trilingual Verb Conjugator live search filter (zero keyboard focus loss + Enter triggers AI Verb) and fixed offline autocomplete suggestions being hidden when offline",
-    "10x faster 0ms offline search via pre-parsed CORE_INDEX across all 2,595 core words + Vault Explorer live match counter, Load More (+60) pagination, and EN + Assamese audio buttons",
-    "Upgraded Search Dropdown into Universal Smart Search (instant dictionary matches + 1-tap shortcuts to 2027 Assam Holidays, Axomiya Xahitya writers, 35 Assam Districts & Verbs)",
-    "Added 1-handed Lookup navigation bar (← Home & ↩ Previous Word trail), Offline Shadowing Recorder on Speaking Drills, offline-resilient persistent Live News cache, automatic Android Widget/Alert sync on Calendar reminder save, and hardened public onNewIntent in MainActivity.java"
+    "Fixed critical OTA IndexedDB key mismatch between v5.3.0+ APK index.html ('live_app') and app.html ('latest'): app.html now writes/clears BOTH keys and index.html now reads BOTH keys (picking the highest version), permanently fixing OTA reloads across all APKs",
+    "Hardened 1.3 MB OTA download in installOtaUpdate(): increased timeout from 20s to 45s, added automatic raw.githubusercontent.com -> cdn.jsdelivr.net CDN cascade, direct WebView fetch() fallback if CapacitorHttp hits large-payload limits, and strict end-of-file </html> integrity check",
+    "Kept 1st-version Cobalt Blue-Violet theme, authentic Assamese অ + ✦ icon, and locked v5.0.1 / v4.8.0 Assamese, English & Hindi pronunciation engine 100% untouched"
   ]
 }
