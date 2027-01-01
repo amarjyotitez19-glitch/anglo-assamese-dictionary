@@ -28,7 +28,7 @@
   </div>
   <script>
     (async function bootAbhidhan() {
-      const APK_VERSION = "6.0.0";
+      const APK_VERSION = "6.1.1";
       const DEFAULT_REPO = "__GITHUB_REPO__";
 
       function openOtaDb() {
@@ -43,15 +43,28 @@
         });
       }
 
+      function compareSemver(a, b) {
+        const pa = String(a || "0").split(".").map((n) => parseInt(n, 10) || 0);
+        const pb = String(b || "0").split(".").map((n) => parseInt(n, 10) || 0);
+        for (let i = 0; i < 3; i++) { if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) > (pb[i] || 0) ? 1 : -1; }
+        return 0;
+      }
+
       async function readOtaBundle() {
         try {
           const db = await openOtaDb();
-          return await new Promise((resolve) => {
-            const tx = db.transaction("bundles", "readonly");
-            const req = tx.objectStore("bundles").get("live_app");
-            req.onsuccess = () => resolve(req.result || null);
-            req.onerror = () => resolve(null);
-          });
+          const [a, b] = await Promise.all(["latest", "live_app"].map((key) => new Promise((resolve) => {
+            try {
+              const tx = db.transaction("bundles", "readonly");
+              const req = tx.objectStore("bundles").get(key);
+              req.onsuccess = () => resolve(req.result || null);
+              req.onerror = () => resolve(null);
+            } catch { resolve(null); }
+          })));
+          const valid = [a, b].filter((x) => x && x.html && x.html.includes("ABHIDHAN_APP_MARKER"));
+          if (!valid.length) return null;
+          valid.sort((x, y) => compareSemver(y.version, x.version) || ((y.savedAt || 0) - (x.savedAt || 0)));
+          return valid[0];
         } catch { return null; }
       }
 
@@ -60,17 +73,12 @@
           const db = await openOtaDb();
           await new Promise((resolve) => {
             const tx = db.transaction("bundles", "readwrite");
-            tx.objectStore("bundles").delete("live_app");
+            const store = tx.objectStore("bundles");
+            store.delete("latest");
+            store.delete("live_app");
             tx.oncomplete = () => resolve(); tx.onerror = () => resolve();
           });
         } catch {}
-      }
-
-      function compareSemver(a, b) {
-        const pa = String(a || "0").split(".").map((n) => parseInt(n, 10) || 0);
-        const pb = String(b || "0").split(".").map((n) => parseInt(n, 10) || 0);
-        for (let i = 0; i < 3; i++) { if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) > (pb[i] || 0) ? 1 : -1; }
-        return 0;
       }
 
       function mountHtml(htmlStr, bootMeta) {
@@ -98,7 +106,6 @@
         }
       }
 
-      // Boot-loop rollback guard
       const guard = Number(localStorage.getItem("abhidhan_ota_boot_guard") || "0");
       let ota = null;
       if (guard >= 2) {
@@ -109,14 +116,17 @@
         ota = await readOtaBundle();
       }
 
-      // Use OTA bundle ONLY if valid AND strictly newer than bundled APK version
       if (ota && ota.html && ota.html.includes("ABHIDHAN_APP_MARKER") && compareSemver(ota.version, APK_VERSION) > 0) {
-        localStorage.setItem("abhidhan_ota_boot_guard", String(guard + 1));
-        mountHtml(ota.html, { apkVersion: APK_VERSION, defaultRepo: DEFAULT_REPO, source: "ota", activeVersion: ota.version });
-        return;
+        try {
+          localStorage.setItem("abhidhan_ota_boot_guard", String(guard + 1));
+          mountHtml(ota.html, { apkVersion: APK_VERSION, defaultRepo: DEFAULT_REPO, source: "ota", activeVersion: ota.version });
+          return;
+        } catch {
+          await clearOtaBundle();
+          localStorage.removeItem("abhidhan_ota_boot_guard");
+        }
       }
 
-      // Load bundled app.html shipped inside APK assets
       const res = await fetch("./app.html");
       const bundledHtml = await res.text();
       mountHtml(bundledHtml, { apkVersion: APK_VERSION, defaultRepo: DEFAULT_REPO, source: "bundled", activeVersion: APK_VERSION });

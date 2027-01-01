@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-setup-android.py — Clean Capacitor 6 Native Android v6.0.0 Setup for Abhidhan AI Pro
+setup-android.py — Clean Capacitor 6 Native Android v6.1.1 Setup for Abhidhan AI Pro
 - Authentic 1st-version Cobalt Blue-Violet Assamese (অ + ✦) Adaptive & Legacy Icon
 - System-Wide Share-to-Lookup & Highlight-to-Define (ACTION_SEND + ACTION_PROCESS_TEXT)
 - Resizable Cobalt Home Screen Widget (Bhaskarabda Panjika + Tithi + Holiday + WOTD)
@@ -128,7 +128,7 @@ public class MainActivity extends BridgeActivity {
     }
 
     @Override
-    protected void onNewIntent(Intent intent) {
+    public void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
         extractSharedIntent(intent, true);
@@ -441,6 +441,7 @@ public class AbhidhanNotificationReceiver extends BroadcastReceiver {
                 .build();
 
             nm.notify(6022, notif);
+            AbhidhanWidgetProvider.updateAllWidgets(context);
         } catch (Exception ignored) {}
     }
 }
@@ -535,7 +536,7 @@ def write_java_sources():
     ):
         with open(os.path.join(pkg_dir, fname), "w", encoding="utf-8") as f:
             f.write(tpl.replace("__APP_ID__", app_id))
-    print(f"Wrote v6.0.0 Java sources into {pkg_dir}")
+    print(f"Wrote v6.1.1 Java sources into {pkg_dir}")
 
 def write_widget_resources():
     layout_dir = os.path.join(RES_DIR, "layout")
@@ -697,11 +698,11 @@ def patch_gradle_version():
         return
     with open(bg, "r", encoding="utf-8") as f:
         txt = f.read()
-    txt = re.sub(r"versionCode\s+\d+", "versionCode 600", txt)
-    txt = re.sub(r'versionName\s+"[^"]+"', 'versionName "6.0.0"', txt)
+    txt = re.sub(r"versionCode\s+\d+", "versionCode 611", txt)
+    txt = re.sub(r'versionName\s+"[^"]+"', 'versionName "6.1.1"', txt)
     with open(bg, "w", encoding="utf-8") as f:
         f.write(txt)
-    print("Updated app/build.gradle to versionCode 600 / versionName 6.0.0.")
+    print("Updated app/build.gradle to versionCode 611 / versionName 6.1.1.")
 
 if __name__ == "__main__":
     patch_manifest()
@@ -709,4 +710,4 @@ if __name__ == "__main__":
     write_widget_resources()
     install_classic_cobalt_icons()
     patch_gradle_version()
-    print("Android v6.0.0 setup completed successfully!")
+    print("Android v6.1.1 setup completed successfully!")
