@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """
-setup-android.py — Clean Capacitor 6 Native Android v6.6.0 Setup for Abhidhan AI Pro
+setup-android.py — Clean Capacitor 6 Native Android v6.6.1 Setup for Abhidhan AI Pro
 - Authentic 1st-version Cobalt Blue-Violet Assamese (অ + ✦) Adaptive & Legacy Icon
 - System-Wide Share-to-Lookup & Highlight-to-Define (ACTION_SEND + ACTION_PROCESS_TEXT)
 - Resizable Cobalt Home Screen Widget (Bhaskarabda Panjika + Tithi + Holiday + WOTD)
 - Daily Local Morning Panjika & Streak Notifications (AlarmManager + NotificationChannel)
 - Native WebView Live Mic (RECORD_AUDIO) + ActivityResultLauncher Google Speech Bridge
 """
+import base64
 import json
 import os
 import re
@@ -569,7 +570,7 @@ def write_java_sources():
     ):
         with open(os.path.join(pkg_dir, fname), "w", encoding="utf-8") as f:
             f.write(tpl.replace("__APP_ID__", app_id))
-    print(f"Wrote v6.6.0 Java sources into {pkg_dir}")
+    print(f"Wrote v6.6.1 Java sources into {pkg_dir}")
 
 def write_widget_resources():
     layout_dir = os.path.join(RES_DIR, "layout")
@@ -846,17 +847,127 @@ def write_app_shortcuts():
         f.write(shortcuts_xml)
     print("Installed 4 Android Long-Press App Icon Shortcuts (res/xml/shortcuts.xml).")
 
+
+# Permanent 27-year fixed Android signing keystore (valid until May 2054).
+# Eliminates GitHub Actions random debug.keystore signature mismatch so Android
+# ALWAYS allows in-place "Update" installs without ever uninstalling the app!
+FIXED_KEYSTORE_B64 = """
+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
+""".strip()
+
+def install_persistent_signing_keystore():
+    env_b64 = (os.environ.get("KEYSTORE_BASE64") or "").strip()
+    if env_b64:
+        ks_data = base64.b64decode(env_b64)
+        src_lbl = "GitHub Secret KEYSTORE_BASE64"
+    elif os.path.exists("abhidhan-debug.keystore"):
+        with open("abhidhan-debug.keystore", "rb") as f:
+            ks_data = f.read()
+        src_lbl = "repo abhidhan-debug.keystore"
+    else:
+        ks_data = base64.b64decode(FIXED_KEYSTORE_B64)
+        src_lbl = "built-in permanent Abhidhan keystore (valid until 2054)"
+
+    # 1. Write to ~/.android/debug.keystore (AGP default debug signing location)
+    home_android = os.path.join(os.path.expanduser("~"), ".android")
+    os.makedirs(home_android, exist_ok=True)
+    home_ks = os.path.join(home_android, "debug.keystore")
+    with open(home_ks, "wb") as f:
+        f.write(ks_data)
+
+    # 2. Write to android/app/abhidhan-debug.keystore & lock signingConfigs.debug in app/build.gradle
+    app_ks = os.path.join(APP_DIR, "abhidhan-debug.keystore")
+    os.makedirs(APP_DIR, exist_ok=True)
+    with open(app_ks, "wb") as f:
+        f.write(ks_data)
+
+    bg = os.path.join(APP_DIR, "build.gradle")
+    if os.path.exists(bg):
+        with open(bg, "r", encoding="utf-8") as f:
+            txt = f.read()
+        if "abhidhan-debug.keystore" not in txt and "buildTypes {" in txt:
+            signing_block = (
+                "signingConfigs {\n"
+                "        debug {\n"
+                "            storeFile file(\"abhidhan-debug.keystore\")\n"
+                "            storePassword \"android\"\n"
+                "            keyAlias \"androiddebugkey\"\n"
+                "            keyPassword \"android\"\n"
+                "        }\n"
+                "    }\n"
+                "    buildTypes {"
+            )
+            txt = txt.replace("buildTypes {", signing_block, 1)
+            bt_pos = txt.index("buildTypes {")
+            if "debug {" not in txt[bt_pos:]:
+                txt = txt.replace(
+                    "buildTypes {",
+                    "buildTypes {\n        debug {\n            signingConfig signingConfigs.debug\n        }",
+                    1
+                )
+            with open(bg, "w", encoding="utf-8") as f:
+                f.write(txt)
+    print(f"Installed permanent signing keystore from {src_lbl} (in-place APK updates enabled!).")
+
 def patch_gradle_version():
     bg = os.path.join(APP_DIR, "build.gradle")
     if not os.path.exists(bg):
         return
     with open(bg, "r", encoding="utf-8") as f:
         txt = f.read()
-    txt = re.sub(r"versionCode\s+\d+", "versionCode 660", txt)
-    txt = re.sub(r'versionName\s+"[^"]+"', 'versionName "6.6.0"', txt)
+    txt = re.sub(r"versionCode\s+\d+", "versionCode 661", txt)
+    txt = re.sub(r'versionName\s+"[^"]+"', 'versionName "6.6.1"', txt)
     with open(bg, "w", encoding="utf-8") as f:
         f.write(txt)
-    print("Updated app/build.gradle to versionCode 660 / versionName 6.6.0.")
+    print("Updated app/build.gradle to versionCode 661 / versionName 6.6.1.")
 
 if __name__ == "__main__":
     patch_manifest()
@@ -864,5 +975,6 @@ if __name__ == "__main__":
     write_widget_resources()
     write_app_shortcuts()
     install_classic_cobalt_icons()
+    install_persistent_signing_keystore()
     patch_gradle_version()
-    print("Android v6.6.0 setup completed successfully!")
+    print("Android v6.6.1 setup completed successfully!")

@@ -1,9 +1,10 @@
 {
-  "version": "6.6.0",
+  "version": "6.6.1",
   "minApkVersion": "2.6.0",
   "releasedAt": "2027-01-02",
   "file": "app.html",
   "changelog": [
+    "Fixed APK signing permanently: embedded a fixed 27-year signing keystore in setup-android.py so every future GitHub Actions APK updates cleanly in-place (zero uninstalling, zero lost bookmarks, API keys, Panjika notes, or cached audio!)",
     "Added Long-Press App Icon Shortcuts: 4 Native Android Home-Screen Launcher Shortcuts (Voice & Lookup, Translate, অসমীয়া পঞ্জিকা, Assam Live News via res/xml/shortcuts.xml in APK) + an 8-shortcut In-App Long-Press Menu when holding the top-left অ emblem",
     "Expanded Built-In Offline Core Lexicon to 3,092+ trilingual words (adding 497 new daily, Assam culture, clinical/pharmacy, finance/law, science/tech & exam words)",
     "Expanded Trilingual Phrasebook from 14 to 48 phrases across 6 categories (adding Market & Emergency packs), Idioms & Proverbs from 64 to 104 entries, Word of the Day from 30 to 60, Reading Passages from 12 to 18, Speaking Drills from 18 to 30, Sentence Builders from 18 to 30, Writing Templates from 6 to 10, and Offline GK Quiz from 64 to 84 questions",
