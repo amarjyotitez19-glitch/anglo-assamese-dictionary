@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-setup-android.py — Clean Capacitor 6 Native Android v6.1.1 Setup for Abhidhan AI Pro
+setup-android.py — Clean Capacitor 6 Native Android v6.6.0 Setup for Abhidhan AI Pro
 - Authentic 1st-version Cobalt Blue-Violet Assamese (অ + ✦) Adaptive & Legacy Icon
 - System-Wide Share-to-Lookup & Highlight-to-Define (ACTION_SEND + ACTION_PROCESS_TEXT)
 - Resizable Cobalt Home Screen Widget (Bhaskarabda Panjika + Tithi + Holiday + WOTD)
@@ -62,6 +62,7 @@ public class MainActivity extends BridgeActivity {
     private int insetTop = 28;
     private int insetBottom = 16;
     private String pendingSharedText = "";
+    private String pendingShortcutTarget = "";
 
     private final ActivityResultLauncher<Intent> speechLauncher =
         registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
@@ -137,6 +138,28 @@ public class MainActivity extends BridgeActivity {
     private void extractSharedIntent(Intent intent, boolean pushNow) {
         if (intent == null) return;
         String action = intent.getAction();
+
+        // 1. Handle Long-Press Home-Screen App Icon Shortcuts (res/xml/shortcuts.xml)
+        String scTarget = intent.getStringExtra("shortcut_target");
+        if ((scTarget == null || scTarget.trim().isEmpty()) && action != null && action.startsWith("com.abhidhan.shortcut.")) {
+            scTarget = action.substring("com.abhidhan.shortcut.".length());
+        }
+        if (scTarget != null && !scTarget.trim().isEmpty()) {
+            pendingShortcutTarget = scTarget.trim();
+            if (pushNow) {
+                final String jsSc = "if(window.__onAbhidhanShortcut){window.__onAbhidhanShortcut("
+                    + JSONObject.quote(pendingShortcutTarget) + ");}";
+                pendingShortcutTarget = "";
+                runOnUiThread(() -> {
+                    if (getBridge() != null && getBridge().getWebView() != null) {
+                        getBridge().getWebView().evaluateJavascript(jsSc, null);
+                    }
+                });
+            }
+            return;
+        }
+
+        // 2. Handle System-Wide Share-to-Lookup & Highlight-to-Define
         String text = null;
         if (Intent.ACTION_SEND.equals(action) && "text/plain".equals(intent.getType())) {
             text = intent.getStringExtra(Intent.EXTRA_TEXT);
@@ -192,6 +215,13 @@ public class MainActivity extends BridgeActivity {
         public String consumePendingSharedText() {
             String out = pendingSharedText;
             pendingSharedText = "";
+            return out != null ? out : "";
+        }
+
+        @JavascriptInterface
+        public String consumePendingShortcut() {
+            String out = pendingShortcutTarget;
+            pendingShortcutTarget = "";
             return out != null ? out : "";
         }
 
@@ -498,6 +528,9 @@ def patch_manifest():
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="text/plain" />
             </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
         </activity>"""
         xml_txt = xml_txt.replace("</activity>", share_filters, 1)
 
@@ -536,7 +569,7 @@ def write_java_sources():
     ):
         with open(os.path.join(pkg_dir, fname), "w", encoding="utf-8") as f:
             f.write(tpl.replace("__APP_ID__", app_id))
-    print(f"Wrote v6.1.1 Java sources into {pkg_dir}")
+    print(f"Wrote v6.6.0 Java sources into {pkg_dir}")
 
 def write_widget_resources():
     layout_dir = os.path.join(RES_DIR, "layout")
@@ -692,22 +725,144 @@ def install_classic_cobalt_icons():
             pass
     print("Installed authentic 1st-version Cobalt Assamese (অ + ✦) Adaptive & Legacy Launcher Icon!")
 
+def write_app_shortcuts():
+    app_id = get_app_id()
+    xml_dir = os.path.join(RES_DIR, "xml")
+    values_dir = os.path.join(RES_DIR, "values")
+    drawable_dir = os.path.join(RES_DIR, "drawable")
+    for d in (xml_dir, values_dir, drawable_dir):
+        os.makedirs(d, exist_ok=True)
+
+    # Strings required by Android shortcuts.xml (must use @string/ resources!)
+    strings_xml = """<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sc_voice_short">Voice Lookup</string>
+    <string name="sc_voice_long">Voice &amp; Dictionary Lookup</string>
+    <string name="sc_trans_short">Translate</string>
+    <string name="sc_trans_long">Trilingual Translator</string>
+    <string name="sc_panjika_short">অসমীয়া পঞ্জিকা</string>
+    <string name="sc_panjika_long">Assamese Panjika &amp; Holidays</string>
+    <string name="sc_news_short">Assam News</string>
+    <string name="sc_news_long">The Assam Tribune &amp; Live News</string>
+</resources>
+"""
+    with open(os.path.join(values_dir, "abhidhan_shortcuts.xml"), "w", encoding="utf-8") as f:
+        f.write(strings_xml)
+
+    # 4 crisp Cobalt circular vector icons for long-press launcher menu
+    sc_icons = {
+        "ic_sc_lookup.xml": """<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48">
+    <path android:fillColor="#2563EB" android:pathData="M24,4 A20,20 0 1,1 23.99,4 Z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M24,13 C21.8,13 20,14.8 20,17 L20,24 C20,26.2 21.8,28 24,28 C26.2,28 28,26.2 28,24 L28,17 C28,14.8 26.2,13 24,13 Z"/>
+    <path android:fillColor="#00000000" android:strokeColor="#FFFFFF" android:strokeWidth="2.4" android:strokeLineCap="round" android:pathData="M16,23 C16,27.4 19.6,31 24,31 C28.4,31 32,27.4 32,23 M24,31 L24,35 M20,35 L28,35"/>
+</vector>
+""",
+        "ic_sc_translate.xml": """<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48">
+    <path android:fillColor="#0EA5E9" android:pathData="M24,4 A20,20 0 1,1 23.99,4 Z"/>
+    <path android:fillColor="#00000000" android:strokeColor="#FFFFFF" android:strokeWidth="2.6" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M14,19 L33,19 M28,14 L33,19 L28,24 M34,29 L15,29 M20,24 L15,29 L20,34"/>
+</vector>
+""",
+        "ic_sc_panjika.xml": """<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48">
+    <path android:fillColor="#7C3AED" android:pathData="M24,4 A20,20 0 1,1 23.99,4 Z"/>
+    <path android:fillColor="#00000000" android:strokeColor="#FFFFFF" android:strokeWidth="2.4" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M14,17 L34,17 L34,34 L14,34 Z M14,22 L34,22 M19,13 L19,18 M29,13 L29,18"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M20,27 A2.2,2.2 0 1,1 19.99,27 Z"/>
+</vector>
+""",
+        "ic_sc_news.xml": """<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48">
+    <path android:fillColor="#2563EB" android:pathData="M24,4 A20,20 0 1,1 23.99,4 Z"/>
+    <path android:fillColor="#00000000" android:strokeColor="#FFFFFF" android:strokeWidth="2.4" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M14,15 L34,15 L34,33 L14,33 Z M18,20 L30,20 M18,25 L26,25 M18,29 L28,29"/>
+</vector>
+"""
+    }
+    for fn, content in sc_icons.items():
+        with open(os.path.join(drawable_dir, fn), "w", encoding="utf-8") as f:
+            f.write(content)
+
+    shortcuts_xml = f"""<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="sc_voice_lookup"
+        android:enabled="true"
+        android:icon="@drawable/ic_sc_lookup"
+        android:shortcutShortLabel="@string/sc_voice_short"
+        android:shortcutLongLabel="@string/sc_voice_long">
+        <intent
+            android:action="com.abhidhan.shortcut.voice_lookup"
+            android:targetPackage="{app_id}"
+            android:targetClass="{app_id}.MainActivity">
+            <extra android:name="shortcut_target" android:value="voice_lookup" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="sc_translate"
+        android:enabled="true"
+        android:icon="@drawable/ic_sc_translate"
+        android:shortcutShortLabel="@string/sc_trans_short"
+        android:shortcutLongLabel="@string/sc_trans_long">
+        <intent
+            android:action="com.abhidhan.shortcut.translate"
+            android:targetPackage="{app_id}"
+            android:targetClass="{app_id}.MainActivity">
+            <extra android:name="shortcut_target" android:value="translate" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="sc_panjika"
+        android:enabled="true"
+        android:icon="@drawable/ic_sc_panjika"
+        android:shortcutShortLabel="@string/sc_panjika_short"
+        android:shortcutLongLabel="@string/sc_panjika_long">
+        <intent
+            android:action="com.abhidhan.shortcut.panjika"
+            android:targetPackage="{app_id}"
+            android:targetClass="{app_id}.MainActivity">
+            <extra android:name="shortcut_target" android:value="panjika" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="sc_live_news"
+        android:enabled="true"
+        android:icon="@drawable/ic_sc_news"
+        android:shortcutShortLabel="@string/sc_news_short"
+        android:shortcutLongLabel="@string/sc_news_long">
+        <intent
+            android:action="com.abhidhan.shortcut.live_news"
+            android:targetPackage="{app_id}"
+            android:targetClass="{app_id}.MainActivity">
+            <extra android:name="shortcut_target" android:value="live_news" />
+        </intent>
+    </shortcut>
+</shortcuts>
+"""
+    with open(os.path.join(xml_dir, "shortcuts.xml"), "w", encoding="utf-8") as f:
+        f.write(shortcuts_xml)
+    print("Installed 4 Android Long-Press App Icon Shortcuts (res/xml/shortcuts.xml).")
+
 def patch_gradle_version():
     bg = os.path.join(APP_DIR, "build.gradle")
     if not os.path.exists(bg):
         return
     with open(bg, "r", encoding="utf-8") as f:
         txt = f.read()
-    txt = re.sub(r"versionCode\s+\d+", "versionCode 611", txt)
-    txt = re.sub(r'versionName\s+"[^"]+"', 'versionName "6.1.1"', txt)
+    txt = re.sub(r"versionCode\s+\d+", "versionCode 660", txt)
+    txt = re.sub(r'versionName\s+"[^"]+"', 'versionName "6.6.0"', txt)
     with open(bg, "w", encoding="utf-8") as f:
         f.write(txt)
-    print("Updated app/build.gradle to versionCode 611 / versionName 6.1.1.")
+    print("Updated app/build.gradle to versionCode 660 / versionName 6.6.0.")
 
 if __name__ == "__main__":
     patch_manifest()
     write_java_sources()
     write_widget_resources()
+    write_app_shortcuts()
     install_classic_cobalt_icons()
     patch_gradle_version()
-    print("Android v6.1.1 setup completed successfully!")
+    print("Android v6.6.0 setup completed successfully!")

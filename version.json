@@ -1,12 +1,12 @@
 {
-  "version": "6.5.0",
+  "version": "6.6.0",
   "minApkVersion": "2.6.0",
   "releasedAt": "2027-01-02",
   "file": "app.html",
   "changelog": [
-    "Expanded Offline Trilingual Grammar Curriculum from 24 to 75 Complete Chapters (25 English + 25 Pure Assamese + 25 Hindi) covering every foundational, intermediate, advanced, and competitive-exam grammar topic with rules, trilingual examples, and interactive quizzes (+10 XP)",
-    "Added 10 Side-by-Side Trilingual Comparative Grammar Matrices (⇄ Compare EN ↔ অসমীয়া ↔ हिन्दी) comparing Word Order, Pronouns/Honorifics, Tenses, Prepositions/Bibhakti/Karak, Negation, Question Words, Classifiers, Modals, Conjunctions, and Passive/Causative with per-language audio",
-    "Upgraded Grammar Studio UI with live zero-focus-loss search, level filters (Core, Intermediate, Advanced, Exam Pro), individual EN / অসমীয়া / हिन्दी audio playback on every example, and Universal Smart Search shortcuts directly into any grammar chapter",
-    "Expanded Trilingual Verb Conjugator from 20 to 35 offline verbs and preserved v6.4.0 Fresh Live News, v6.3.1 transparent scrolling header, 1st-version Cobalt অ + ✦ theme, and locked v6.2.2 Assamese /x/ IPA pronunciation untouched"
+    "Added Long-Press App Icon Shortcuts: 4 Native Android Home-Screen Launcher Shortcuts (Voice & Lookup, Translate, অসমীয়া পঞ্জিকা, Assam Live News via res/xml/shortcuts.xml in APK) + an 8-shortcut In-App Long-Press Menu when holding the top-left অ emblem",
+    "Expanded Built-In Offline Core Lexicon to 3,092+ trilingual words (adding 497 new daily, Assam culture, clinical/pharmacy, finance/law, science/tech & exam words)",
+    "Expanded Trilingual Phrasebook from 14 to 48 phrases across 6 categories (adding Market & Emergency packs), Idioms & Proverbs from 64 to 104 entries, Word of the Day from 30 to 60, Reading Passages from 12 to 18, Speaking Drills from 18 to 30, Sentence Builders from 18 to 30, Writing Templates from 6 to 10, and Offline GK Quiz from 64 to 84 questions",
+    "Runtime optimizations: idle-deferred IndexedDB seeding for instant cold boot, bounded RAM caches (wikiStreamCache & fullArticleCache), and preserved v6.4.0 Fresh Live News, v6.5.0 75-Chapter Grammar, v6.3.1 transparent scrolling header, 1st-version Cobalt অ + ✦ icon, and locked v6.2.2 Assamese /x/ IPA pronunciation"
   ]
 }
