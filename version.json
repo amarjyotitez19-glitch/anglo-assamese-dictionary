@@ -1,12 +1,12 @@
 {
-  "version": "6.4.0",
+  "version": "6.5.0",
   "minApkVersion": "2.6.0",
   "releasedAt": "2027-01-02",
   "file": "app.html",
   "changelog": [
-    "Removed all stale Assamese newspaper feeds (Asomiya Pratidin, Niyomiya Barta, Dainik Asam, Dainik Janambhumi, Amar Asom) and purged old cached news (abhidhan_news_cache_v61 -> v64) so ancient articles never appear",
-    "Strict Freshness Engine & Newest-First Sorting: every channel, sub-chip, and search query enforces when:1d/3d/7d + strict publication timestamp sorting + hard recency cutoff (with 1-tap Last 24h / Last 3 Days / Last 7 Days switcher) and blocks Teer/lottery spam",
-    "Full Readable News Articles (Not Only Headlines): prioritized rich direct RSS feeds (The Assam Tribune full-article feed, NorthEast Now, NDTV, The Hindu, Economic Times, BBC World/Business/Tech/Health/Sports), stripped duplicate headline snippets, and added an automatic Live Full-Article Reader inside #kbDetailSheet with 1-tap free Assamese translation (অসমীয়াত পঢ়ক)",
-    "Added atomic race-condition guard (kbsSeq) inside the detail sheet and preserved v6.3.1 transparent scrolling header, scrollable quick strip, 1st-version Cobalt অ + ✦ theme, and locked v6.2.2 Assamese /x/ IPA pronunciation untouched"
+    "Expanded Offline Trilingual Grammar Curriculum from 24 to 75 Complete Chapters (25 English + 25 Pure Assamese + 25 Hindi) covering every foundational, intermediate, advanced, and competitive-exam grammar topic with rules, trilingual examples, and interactive quizzes (+10 XP)",
+    "Added 10 Side-by-Side Trilingual Comparative Grammar Matrices (⇄ Compare EN ↔ অসমীয়া ↔ हिन्दी) comparing Word Order, Pronouns/Honorifics, Tenses, Prepositions/Bibhakti/Karak, Negation, Question Words, Classifiers, Modals, Conjunctions, and Passive/Causative with per-language audio",
+    "Upgraded Grammar Studio UI with live zero-focus-loss search, level filters (Core, Intermediate, Advanced, Exam Pro), individual EN / অসমীয়া / हिन्दी audio playback on every example, and Universal Smart Search shortcuts directly into any grammar chapter",
+    "Expanded Trilingual Verb Conjugator from 20 to 35 offline verbs and preserved v6.4.0 Fresh Live News, v6.3.1 transparent scrolling header, 1st-version Cobalt অ + ✦ theme, and locked v6.2.2 Assamese /x/ IPA pronunciation untouched"
   ]
 }
