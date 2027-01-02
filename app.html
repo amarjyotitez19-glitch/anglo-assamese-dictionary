@@ -1361,6 +1361,25 @@
       font-size: 0.7rem; font-weight: 800; cursor: pointer; white-space: nowrap;
     }
     .epaper-pill:active { transform: scale(0.94); background: var(--accent-soft); }
+
+    /* === v6.4.0 FRESH LIVE NEWS & FULL ARTICLE READER === */
+    .fresh-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 0.67rem; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+      background: rgba(22, 163, 74, 0.14); color: var(--ok);
+    }
+    .fresh-pill.mid {
+      background: var(--accent-soft); color: var(--accent);
+    }
+    .news-lead-txt {
+      font-size: 0.81rem; color: var(--text-2); margin-top: 5px; line-height: 1.5;
+      display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .article-prose {
+      font-size: 0.91rem; line-height: 1.72; color: var(--text); white-space: pre-line;
+    }
+    .article-prose p { margin: 0 0 10px; }
+    .article-prose p:last-child { margin-bottom: 0; }
   </style>
 </head>
 <body>
@@ -1375,7 +1394,7 @@
           <div class="app-emblem" id="appEmblem"><span>অ</span><i>✦</i></div>
           <div class="brand">
             <h1>অভিধান AI Pro</h1>
-            <small id="verBadge">v6.3.2 • Assam Press &amp; Tribune</small>
+            <small id="verBadge">v6.4.0 • Fresh Live News &amp; Reader</small>
           </div>
         </div>
         <div class="hdr-actions">
@@ -1515,7 +1534,7 @@
       localStorage.removeItem("abhidhan_ota_boot_guard");
       window.addEventListener("unhandledrejection", (ev) => { try { ev.preventDefault(); } catch {} });
 
-      const APP_VERSION = "6.3.2";
+      const APP_VERSION = "6.4.0";
       const BOOT_INFO = window.__ABHIDHAN_BOOT__ || { apkVersion: APP_VERSION, defaultRepo: "__GITHUB_REPO__", source: "bundled", activeVersion: APP_VERSION };
       const EFFECTIVE_VERSION = BOOT_INFO.activeVersion || APP_VERSION;
 
@@ -2324,20 +2343,9 @@
 
       let WORLD_GK_QUIZ = [{"cat": "অসমীয়া সাহিত্য", "q": "প্ৰথম অসমীয়া জ্ঞানপীঠ বঁটা বিজয়ী সাহিত্যিকগৰাকী কোন?", "opts": ["মামণি ৰয়ছম গোস্বামী", "বীৰেন্দ্ৰ কুমাৰ ভট্টাচাৰ্য", "নীলমণি ফুকন", "লক্ষ্মীনাথ বেজবৰুৱা"], "ans": 1, "exp": "১৯৭৯ চনত 'মৃত্যুঞ্জয়' উপন্যাসৰ বাবে বীৰেন্দ্ৰ কুমাৰ ভট্টাচাৰ্যই প্ৰথম অসমীয়া জ্ঞানপীঠ বঁটা লাভ কৰে।"}, {"cat": "অসমীয়া সাহিত্য", "q": "অসমীয়া ভাষাই কেতিয়া ভাৰত চৰকাৰৰ পৰা 'ধ্ৰুপদী ভাষা' (Classical Language)ৰ মৰ্যাদা লাভ কৰে?", "opts": ["অক্টোবৰ ২০২৪", "আগষ্ট ২০২২", "জানুৱাৰী ২০২৫", "এপ্ৰিল ২০২১"], "ans": 0, "exp": "৩ অক্টোবৰ ২০২৪ত কেন্দ্ৰীয় কেবিনেটে অসমীয়া ভাষাক ধ্ৰুপদী ভাষাৰ স্বীকৃতি প্ৰদান কৰে।"}, {"cat": "অসমীয়া সাহিত্য", "q": "২০২৫ চনৰ অসমীয়া সাহিত্য অকাডেমি বঁটা কোনে লাভ কৰিছে?", "opts": ["সমীৰ তাঁতী", "দেৱব্ৰত দাস", "মনোজ কুমাৰ গোস্বামী", "ড° প্ৰণৱজ্যোতি ডেকা"], "ans": 1, "exp": "দেৱব্ৰত দাসে 'কঢ়ি খেলাৰ সাধু' উপন্যাসৰ বাবে ২০২৫ চনৰ সাহিত্য অকাডেমি বঁটা লাভ কৰে।"}, {"cat": "অসমীয়া সাহিত্য", "q": "অসমীয়া গদ্য সাহিত্যৰ জনক বুলি কাক কোৱা হয়?", "opts": ["মাধৱ কন্দলি", "হেমচন্দ্ৰ বৰুৱা", "ভট্টদেৱ", "লক্ষ্মীনাথ বেজবৰুৱা"], "ans": 2, "exp": "বৈকুণ্ঠনাথ ভাগৱত ভট্টাচাৰ্য (ভট্টদেৱ)ই ষোড়শ শতিকাত 'কথা গীতা' ও 'কথা ভাগৱত' ৰচনা কৰি অসমীয়া গদ্য সাহিত্যৰ জন্ম দিয়ে।"}, {"cat": "অসমীয়া সাহিত্য", "q": "অসমীয়া সাহিত্যৰ প্ৰথম পূৰ্ণাংগ উপন্যাস 'ভানুমতী' (১৮৯০) কোনে ৰচনা কৰিছিল?", "opts": ["ৰজনীকান্ত বৰদলৈ", "পদ্মনাথ গোহাঞিবৰুৱা", "লক্ষ্মীনাথ বেজবৰুৱা", "চন্দ্ৰকুমাৰ আগৰৱালা"], "ans": 1, "exp": "অসম সাহিত্য সভাৰ প্ৰথম সভাপতি পদ্মনাথ গোহাঞিবৰুৱাই 'ভানুমতী' উপন্যাস ৰচনা কৰিছিল।"}, {"cat": "অসমীয়া সাহিত্য", "q": "অসমীয়া সাহিত্যৰ প্ৰথম চনেট 'প্ৰিয়তমাৰ চিঠি' কোনে ৰচনা কৰিছিল?", "opts": ["হেমচন্দ্ৰ গোস্বামী", "চন্দ্ৰকুমাৰ আগৰৱালা", "যতীন্দ্ৰনাথ দুৱৰা", "নলিনীবালা দেৱী"], "ans": 0, "exp": "জোনাকীৰ ত্ৰিমূৰ্তিৰ অন্যতম হেমচন্দ্ৰ গোস্বামীয়ে প্ৰথম অসমীয়া চনেট 'প্ৰিয়তমাৰ চিঠি' ৰচনা কৰিছিল।"}, {"cat": "অসমীয়া সাহিত্য", "q": "'হেমকোষ' (১৯০০) অসমীয়া অভিধানৰ প্ৰণেতা কোন?", "opts": ["মাইলছ ব্ৰনছন", "হেমচন্দ্ৰ বৰুৱা", "আনন্দৰাম ঢেকিয়াল ফুকন", "ড° বাণীকান্ত কাকতি"], "ans": 1, "exp": "ভাষাৰ ওজা হেমচন্দ্ৰ বৰুৱাই ৰচনা কৰা 'হেমকোষ' ১৯০০ চনত প্ৰকাশ পায়।"}, {"cat": "অসমীয়া সাহিত্য", "q": "প্ৰথম অসমীয়া সাহিত্য অকাডেমি বঁটা (১৯৫৫) কোনে লাভ কৰিছিল?", "opts": ["নলিনীবালা দেৱী", "যতীন্দ্ৰনাথ দুৱৰা", "বেণুধৰ শৰ্মা", "সৈয়দ আব্দুল মালিক"], "ans": 1, "exp": "বনফুলৰ কবি যতীন্দ্ৰনাথ দুৱৰাই ১৯৫৫ চনত 'বনফুল' কাব্যগ্ৰন্থৰ বাবে প্ৰথম অসমীয়া সাহিত্য অকাডেমি বঁটা লাভ কৰে।"}, {"cat": "অসম বুৰঞ্জী", "q": "চৰাইদেউৰ মৈদামসমূহক কেতিয়া ইউনেস্ক' (UNESCO) বিশ্ব ঐতিহ্য ক্ষেত্ৰ ঘোষণা কৰা হয়?", "opts": ["২০২২", "২০২৩", "জুলাই ২০২৪", "২০২৫"], "ans": 2, "exp": "জুলাই ২০২৪ত চৰাইদেউ মৈদামক ভাৰতৰ ৪৩তম বিশ্ব ঐতিহ্য ক্ষেত্ৰ ঘোষণা কৰা হয়।"}, {"cat": "অসম বুৰঞ্জী", "q": "শৰাইঘাটৰ ঐতিহাসিক যুদ্ধ কোন চনত সংঘটিত হৈছিল?", "opts": ["১৬৬২", "১৬৭১", "১৬৮২", "১৮২৬"], "ans": 1, "exp": "১৬৭১ খ্ৰীষ্টাব্দত বীৰ লাচিত বৰফুকনৰ নেতৃত্বত আহোম সেনাই মোগল সেনাক শৰাইঘাটত পৰাস্ত কৰিছিল।"}, {"cat": "অসম বুৰঞ্জী", "q": "অসমীয়া 'ভাস্কৰাব্দ' চন কোন ৰজাৰ ৰাজ্যাভিষেকৰ পৰা গণনা কৰা হয়?", "opts": ["চাওলুং চুকাফা", "নৰনাৰায়ণ", "কুমাৰ ভাস্কৰবৰ্মন", "ৰুদ্ৰসিংহ"], "ans": 2, "exp": "৫৯৩–৫৯৪ খ্ৰীষ্টাব্দত কামৰূপৰ ৰজা কুমাৰ ভাস্কৰবৰ্মনৰ সিংহাৰোহণৰ পৰা ভাস্কৰাব্দ আৰম্ভ হয়।"}, {"cat": "অসম বুৰঞ্জী", "q": "ইয়াণ্ডাবু সন্ধি কেতিয়া স্বাক্ষৰিত হৈছিল?", "opts": ["২৪ ফেব্ৰুৱাৰী ১৮২৬", "২ ডিচেম্বৰ ১২২৮", "২৬ ফেব্ৰুৱাৰী ১৮৫৮", "২৮ জানুৱাৰী ১৮৯৪"], "ans": 0, "exp": "১৮২৬ চনৰ ২৪ ফেব্ৰুৱাৰীত ইয়াণ্ডাবু সন্ধিৰ ফলত অসম ব্ৰিটিছ ইষ্ট ইণ্ডিয়া কোম্পানীৰ অধীনলৈ যায়।"}, {"cat": "অসম বুৰঞ্জী", "q": "পথৰুঘাটৰ ঐতিহাসিক কৃষক বিদ্ৰোহ ('দলিৰণ') কোন জিলাত সংঘটিত হৈছিল?", "opts": ["নগাঁও", "দৰং", "কামৰূপ", "শিৱসাগৰ"], "ans": 1, "exp": "২৮ জানুৱাৰী ১৮৯৪ত দৰং জিলাৰ পথৰুঘাটত ব্ৰিটিছৰ বৰ্দ্ধিত খাজনাৰ বিৰুদ্ধে ঐতিহাসিক কৃষক বিদ্ৰোহ সংঘটিত হৈছিল।"}, {"cat": "অসম বুৰঞ্জী", "q": "'হস্তীবিদ্যাৰ্ণৱ' নামৰ সচিত্ৰ পুথিখন কোনে ৰচনা কৰিছিল?", "opts": ["ভট্টদেৱ", "সুকুমাৰ বৰকাইথ", "কবিৰাজ চক্ৰৱৰ্তী", "মাধৱ কন্দলি"], "ans": 1, "exp": "১৭৩৪ চনত স্বৰ্গদেউ শিৱসিংহ ও ৰাণী অম্বিকাৰ নিৰ্দেশত সুকুমাৰ বৰকাইথে হস্তীবিদ্যাৰ্ণৱ ৰচনা কৰিছিল।"}, {"cat": "ভূগোল", "q": "২০২৬ চনত অসমত মুঠ কেইখন ৰাষ্ট্ৰীয় উদ্যান আছে?", "opts": ["৫খন", "৭খন", "৮খন", "৯খন"], "ans": 2, "exp": "শিখনা জৌহৌলাও (Sikhna Jwhwlao) অন্তৰ্ভুক্ত হোৱাৰ পাছত অসমত মুঠ ৮খন ৰাষ্ট্ৰীয় উদ্যান আছে।"}, {"cat": "ভূগোল", "q": "অসমৰ কোনখন ৰাষ্ট্ৰীয় উদ্যানক 'পূবৰ আমাজন' (Amazon of the East) বুলি জনা যায়?", "opts": ["কাজিৰঙা", "মানাহ", "দিহিং পাটকাই", "ৰাইমনা"], "ans": 2, "exp": "ডিব্ৰুগড় ও তিনিচুকীয়াত অৱস্থিত দিহিং পাটকাই অসমৰ সৰ্ববৃহৎ নিম্নভূমি বৰ্ষাৰণ্য।"}, {"cat": "ভূগোল", "q": "অসমৰ একমাত্ৰ ৰামছাৰ (Ramsar) আৰ্দ্ৰভূমি ক্ষেত্ৰখন কি?", "opts": ["চানডুবি বিল", "দীপৰ বিল", "চনবিল", "মাগুৰি মতাপুং বিল"], "ans": 1, "exp": "গুৱাহাটীৰ কাষৰীয়া দীপৰ বিলক ২০০২ চনত ৰামছাৰ আন্তঃৰাষ্ট্ৰীয় আৰ্দ্ৰভূমি ঘোষণা কৰা হয়।"}, {"cat": "ভূগোল", "q": "এছিয়া মহাদেশৰ প্ৰাচীনতম তেল শোধনাগাৰ ক'ত অৱস্থিত?", "opts": ["নুনমাটি", "বঙাইগাঁও", "ডিগবৈ", "নুমলীগড়"], "ans": 2, "exp": "১৯০১ চনত স্থাপিত তিনিচুকীয়া জিলাৰ ডিগবৈ তেল শোধনাগাৰ এছিয়াৰ আটাইতকৈ পুৰণি।"}, {"cat": "ভূগোল", "q": "ব্ৰহ্মপুত্ৰৰ উত্তৰ পাৰৰ সৰ্ববৃহৎ উপনৈখন কি?", "opts": ["মানাহ", "সোৱণশিৰি", "জীয়া ভৰলী", "কপিলী"], "ans": 1, "exp": "সোৱণশিৰি ব্ৰহ্মপুত্ৰৰ বৃহত্তম উপনৈ (দক্ষিণ পাৰৰ বৃহত্তম উপনৈ কপিলী)।"}, {"cat": "ভূগোল", "q": "বিশ্বৰ সৰ্বাধিক তেল বাণিজ্যিক পথ হিচাপে জনাজাত 'হৰমুজ জলসন্ধি' ক'ত অৱস্থিত?", "opts": ["দক্ষিণ চীন সাগৰ", "পাৰস্য উপসাগৰ ও ওমান উপসাগৰ", "লোহিত সাগৰ", "ভূমধ্য সাগৰ"], "ans": 1, "exp": "বিশ্বৰ প্ৰায় ২০% খাৰুৱা তেল হৰমুজ জলসন্ধিৰ মাজেৰে পৰিবহণ হয়।"}, {"cat": "ভূগোল", "q": "অসমৰ ৩৫খন জিলাৰ ভিতৰত কৰিমগঞ্জ জিলাৰ নতুন নাম কি?", "opts": ["বৰাকনগৰ", "শ্ৰীভূমি", "প্ৰাগজ্যোতিষ", "কমতাপুৰ"], "ans": 1, "exp": "অসম চৰকাৰে কৰিমগঞ্জ জিলাৰ নাম সলনি কৰি 'শ্ৰীভূমি' (Sribhumi) ৰাখিছে।"}, {"cat": "ৰাজনীতি ও সংবিধান", "q": "অসম বিধানসভাত মুঠ আসনৰ সংখ্যা কিমান?", "opts": ["১১৪", "১২৬", "১৪০", "১০৮"], "ans": 1, "exp": "অসম বিধানসভাত ১২৬খন আসন, লোকসভাত ১৪খন আৰু ৰাজ্যসভাত ৭খন আসন আছে।"}, {"cat": "ৰাজনীতি ও সংবিধান", "q": "ভাৰতীয় সংবিধানৰ কোনটো অনুচ্ছেদক ড° আম্বেদকাৰে 'সংবিধানৰ হৃদয় ও আত্মা' আখ্যা দিছিল?", "opts": ["অনুচ্ছেদ ১৪", "অনুচ্ছেদ ১৯", "অনুচ্ছেদ ২১", "অনুচ্ছেদ ৩২"], "ans": 3, "exp": "অনুচ্ছেদ ৩২ (সাংবিধানিক প্ৰতিকাৰৰ অধিকাৰ)ৰ জৰিয়তে নাগৰিকে মৌলিক অধিকাৰ ৰক্ষাৰ বাবে উচ্চতম ন্যায়ালয়লৈ যাব পাৰে।"}, {"cat": "ৰাজনীতি ও সংবিধান", "q": "সংবিধানৰ কোনখন অনুসূচীয়ে অসমৰ স্বায়ত্তশাসিত পৰিষদসমূহ (BTR, KAAC, DHAC) সামৰি লৈছে?", "opts": ["পঞ্চম অনুসূচী", "ষষ্ঠ অনুসূচী", "সপ্তম অনুসূচী", "দশম অনুসূচী"], "ans": 1, "exp": "ষষ্ঠ অনুসূচীয়ে অসম, মেঘালয়, ত্ৰিপুৰা আৰু মিজোৰামৰ জনজাতীয় এলেকাৰ স্বায়ত্তশাসন প্ৰদান কৰে।"}, {"cat": "ৰাজনীতি ও সংবিধান", "q": "১ জুলাই ২০২৪ৰ পৰা IPC (১৮৬০)ৰ সলনি কোনখন নতুন আইন কাৰ্যকৰী হৈছে?", "opts": ["ভাৰতীয় ন্যায় সংহিতা (BNS)", "ভাৰতীয় দণ্ড আইন", "লোকপাল অধিনিয়ম", "সংবিধান সংহিতা"], "ans": 0, "exp": "ভাৰতীয় ন্যায় সংহিতা (BNS), BNSS আৰু BSA ১ জুলাই ২০২৪ৰ পৰা সমগ্ৰ ভাৰতত কাৰ্যকৰী হৈছে।"}, {"cat": "ৰাজনীতি ও সংবিধান", "q": "অসমৰ প্ৰথম মহিলা মুখ্যমন্ত্ৰীগৰাকী কোন আছিল?", "opts": ["কনকলতা বৰুৱা", "নলিনীবালা দেৱী", "চৈয়দা আনোৱাৰা টাইমূৰ", "পুষ্পলতা দাস"], "ans": 2, "exp": "চৈয়দা আনোৱাৰা টাইমূৰ ১৯৮০ চনত অসমৰ প্ৰথমগৰাকী মহিলা মুখ্যমন্ত্ৰী হৈছিল।"}, {"cat": "বিশ্ব ইতিহাস", "q": "ৰাষ্ট্ৰসংঘ (United Nations) কেতিয়া প্ৰতিষ্ঠা কৰা হৈছিল?", "opts": ["২৪ অক্টোবৰ ১৯৪৫", "১৫ আগষ্ট ১৯৪৭", "১ জানুৱাৰী ১৯৫০", "৯ নৱেম্বৰ ১৯৮৯"], "ans": 0, "exp": "দ্বিতীয় বিশ্বযুদ্ধৰ পাছত ২৪ অক্টোবৰ ১৯৪৫ত ৰাষ্ট্ৰসংঘ স্থাপিত হয়।"}, {"cat": "বিশ্ব ইতিহাস", "q": "'স্বাধীনতা, সমতা আৰু ভ্ৰাতৃত্ব' কোনটো ঐতিহাসিক বিপ্লৱৰ মূলমন্ত্ৰ আছিল?", "opts": ["আমেৰিকান বিপ্লৱ", "ফৰাচী বিপ্লৱ (১৭৮৯)", "ৰুছ বিপ্লৱ", "ঔদ্যোগিক বিপ্লৱ"], "ans": 1, "exp": "১৭৮৯ চনৰ ফৰাচী বিপ্লৱে আধুনিক গণতন্ত্ৰক স্বাধীনতা, সমতা ও ভ্ৰাতৃত্বৰ আদৰ্শ দিছিল।"}, {"cat": "বিত্ত ও সাম্প্ৰতিক", "q": "ভাৰতত মুদ্ৰা নীতি (Monetary Policy ও Repo Rate) কোনে নিৰ্ধাৰণ কৰে?", "opts": ["SEBI", "RBI (ভাৰতীয় ৰিজাৰ্ভ বেংক)", "NITI Aayog", "NABARD"], "ans": 1, "exp": "RBI-ৰ ৬জনীয়া মুদ্ৰা নীতি সমিতিয়ে (MPC) ৰেপ' ৰেট আৰু মুদ্ৰাস্ফীতি নিয়ন্ত্ৰণ কৰে।"}, {"cat": "বিত্ত ও সাম্প্ৰতিক", "q": "ভাৰতৰ প্ৰথম স্বদেশী চন্দ্ৰ দক্ষিণ-মেৰু অৱতৰণ মিছন 'চন্দ্ৰযান-৩' কেতিয়া চন্দ্ৰত নামিছিল?", "opts": ["২৩ আগষ্ট ২০২৩", "১৫ আগষ্ট ২০২৩", "২ ছেপ্টেম্বৰ ২০২৩", "১৪ জুলাই ২০২৩"], "ans": 0, "exp": "২৩ আগষ্ট ২০২৩ত চন্দ্ৰযান-৩ চন্দ্ৰৰ দক্ষিণ মেৰুত সফলতাৰে অৱতৰণ কৰে (ৰাষ্ট্ৰীয় মহাকাশ দিৱস)।"}, {"cat": "বিত্ত ও সাম্প্ৰতিক", "q": "অসমৰ ক'ত টাটা গ্ৰুপে ₹২৭,০০০ কোটি টকীয়া ছেমিকণ্ডাক্টৰ (OSAT) প্ৰকল্প নিৰ্মাণ কৰিছে?", "opts": ["ডিব্ৰুগড়", "জাগীৰোড (মৰিগাঁও)", "বঙাইগাঁও", "যোৰহাট"], "ans": 1, "exp": "মৰিগাঁও জিলাৰ জাগীৰোডত ভাৰতৰ প্ৰথম থলুৱা ছেমিকণ্ডাক্টৰ এছেম্বলি ও টেষ্টিং (OSAT) প্ৰকল্প স্থাপন কৰা হৈছে।"}, {"cat": "বিত্ত ও সাম্প্ৰতিক", "q": "ভাৰতৰ শ্বেয়াৰ বজাৰ (NSE Nifty 50, BSE Sensex)ৰ নিয়ন্ত্ৰক সংস্থাটো কি?", "opts": ["RBI", "SEBI", "IRDAI", "TRAI"], "ans": 1, "exp": "Securities and Exchange Board of India (SEBI) ভাৰতৰ মূলধন ও শ্বেয়াৰ বজাৰৰ সৰ্বোচ্চ নিয়ন্ত্ৰক।"}, {"cat": "বিজ্ঞান ও স্বাস্থ্য", "q": "সূৰ্য অধ্যয়নৰ বাবে ইছৰোৱে (ISRO) প্ৰেৰণ কৰা ভাৰতৰ প্ৰথম মহাকাশ অভিযানটো কি?", "opts": ["চন্দ্ৰযান-৩", "আদিত্য-এল১ (Aditya-L1)", "গগনযান", "মঙলযান"], "ans": 1, "exp": "২ ছেপ্টেম্বৰ ২০২৩ত উৎক্ষেপণ কৰা আদিত্য-এল১ সূৰ্য-পৃথিৱীৰ L1 বিন্দুৰ পৰা সূৰ্য অধ্যয়ন কৰা ভাৰতৰ প্ৰথম মিছন।"}, {"cat": "বিজ্ঞান ও স্বাস্থ্য", "q": "কোনটো ভিটামিনৰ অভাৱত 'কুকুৰীকণা' (Night Blindness) ৰোগ হয়?", "opts": ["ভিটামিন A", "ভিটামিন B12", "ভিটামিন C", "ভিটামিন D"], "ans": 0, "exp": "ভিটামিন A (ৰেটিনল)ৰ অভাৱত চকুৰ দৃষ্টিশক্তি কমি কুকুৰীকণা ৰোগ হয়।"}, {"cat": "বিজ্ঞান ও স্বাস্থ্য", "q": "কোনটো তেজৰ গ্ৰুপক 'সৰ্বজনীন ৰক্তদাতা' (Universal Donor) বুলি কোৱা হয়?", "opts": ["AB+", "A+", "O-", "B-"], "ans": 2, "exp": "O-নেগেটিভ (O-) ৰক্তকণিকাত A, B বা Rh এণ্টিজেন নাথাকে, সেয়ে ই সৰ্বজনীন ৰক্তদাতা।"}, {"cat": "বিজ্ঞান ও স্বাস্থ্য", "q": "পৃথিৱীৰ বায়ুমণ্ডলত কোনটো গেছ সৰ্বাধিক পৰিমাণে থাকে?", "opts": ["অক্সিজেন", "কাৰ্বন ডাই-অক্সাইড", "নাইট্ৰ'জেন (৭৮%)", "আৰ্গন"], "ans": 2, "exp": "পৃথিৱীৰ বায়ুমণ্ডলত প্ৰায় ৭৮% নাইট্ৰ'জেন আৰু ২১% অক্সিজেন থাকে।"}, {"cat": "বিজ্ঞান ও স্বাস্থ্য", "q": "খোৱা ছ'ডাৰ (Baking Soda) ৰাসায়নিক সংকেত কি?", "opts": ["NaCl", "NaHCO₃", "Na₂CO₃", "CaCO₃"], "ans": 1, "exp": "ছ'ডিয়াম বাইকাৰ্বনেট (NaHCO₃)ক সাধাৰণতে খোৱা ছ'ডা বা বেকিং ছ'ডা বোলা হয়।"}, {"cat": "বিজ্ঞান ও স্বাস্থ্য", "q": "ভাৰতে কেতিয়ালৈ 'Net Zero' (শূন্য কাৰ্বন নিৰ্গমন) লক্ষ্য পূৰণৰ ঘোষণা কৰিছে?", "opts": ["২০৪৭", "২০৫০", "২০৬০", "২০৭০"], "ans": 3, "exp": "COP26 গ্লাছগো সন্মিলনত ভাৰতে ২০৭০ চনৰ ভিতৰত Net Zero লক্ষ্য অৰ্জনৰ প্ৰতিশ্ৰুতি দিছে।"}, {"cat": "অসম বুৰঞ্জী", "q": "অসমৰ প্ৰথমখন চলচ্চিত্ৰ 'জয়মতী' (১৯৩৫) কোনে নিৰ্মাণ কৰিছিল?", "opts": ["বিষ্ণুপ্ৰসাদ ৰাভা", "জ্যোতিপ্ৰসাদ আগৰৱালা", "ভূপেন হাজৰিকা", "ফণী শৰ্মা"], "ans": 1, "exp": "ৰূপকোঁৱৰ জ্যোতিপ্ৰসাদ আগৰৱালাই ১৯৩৫ চনত প্ৰথম অসমীয়া কথাছবি 'জয়মতী' নিৰ্মাণ কৰিছিল।"}, {"cat": "অসম বুৰঞ্জী", "q": "কামাখ্যা মন্দিৰ বৰ্তমানৰ ৰূপত কোনে পুনৰ নিৰ্মাণ কৰাইছিল?", "opts": ["ৰুদ্ৰসিংহ", "নৰনাৰায়ণ ও বীৰ চিলাৰায়", "ভাস্কৰবৰ্মন", "প্ৰতাপ সিংহ"], "ans": 1, "exp": "১৫৬৫ খ্ৰীষ্টাব্দত কোচ ৰজা মহাৰাজ নৰনাৰায়ণ আৰু মহাবীৰ চিলাৰায়ে কামাখ্যা মন্দিৰ পুনৰ নিৰ্মাণ কৰাইছিল।"}, {"cat": "অসমীয়া সাহিত্য", "q": "অসম সাহিত্য সভাৰ প্ৰথমখন অধিৱেশন (১৯১৭) ক'ত অনুষ্ঠিত হৈছিল?", "opts": ["গুৱাহাটী", "যোৰহাট", "শিৱসাগৰ", "তেজপুৰ"], "ans": 2, "exp": "১৯১৭ চনৰ ডিচেম্বৰ মাহত শিৱসাগৰত পদ্মনাথ গোহাঞিবৰুৱাৰ সভাপতিত্বত প্ৰথম অধিৱেশন অনুষ্ঠিত হৈছিল।"}, {"cat": "অসমীয়া সাহিত্য", "q": "অসমৰ জাতীয় সংগীত 'অ' মোৰ আপোনাৰ দেশ'ৰ ৰচয়িতা কোন?", "opts": ["জ্যোতিপ্ৰসাদ আগৰৱালা", "লক্ষ্মীনাথ বেজবৰুৱা", "চন্দ্ৰকুমাৰ আগৰৱালা", "ভূপেন হাজৰিকা"], "ans": 1, "exp": "সাহিত্যৰথী লক্ষ্মীনাথ বেজবৰুৱাই ৰচনা কৰা 'অ' মোৰ আপোনাৰ দেশ' ১৯২৭ চনত জাতীয় সংগীত হিচাপে গৃহীত হয়।"}, {"cat": "ভূগোল", "q": "ভাৰতৰ দীৰ্ঘতম নদী দলং 'ড° ভূপেন হাজৰিকা সেতু' (ঢলা-শদিয়া) কোনখন নদীৰ ওপৰত নিৰ্মিত?", "opts": ["সোৱণশিৰি", "লোহিত", "বৰাক", "মানাহ"], "ans": 1, "exp": "৯.১৫ কি.মি. দীঘল ঢলা-শদিয়া সেতু ব্ৰহ্মপুত্ৰৰ মুখ্য উপনৈ লোহিত নদীৰ ওপৰত নিৰ্মাণ কৰা হৈছে।"}, {"cat": "ৰাজনীতি ও সংবিধান", "q": "গুৱাহাটীৰ পৰা দিছপুৰলৈ নহয়, শ্বিলঙৰ পৰা দিছপুৰলৈ অসমৰ ৰাজধানী কেতিয়া স্থানান্তৰ কৰা হয়?", "opts": ["১৯৫০", "১৯৬২", "১৯৭৩", "১৯৮৫"], "ans": 2, "exp": "১৯৭২ত মেঘালয় পৃথক ৰাজ্য হোৱাৰ পাছত ১৯৭৩ চনত শ্বিলঙৰ পৰা দিছপুৰলৈ অসমৰ ৰাজধানী স্থানান্তৰ কৰা হয়।"}, {"cat": "অসম বুৰঞ্জী", "q": "আহোম ৰাজ্যৰ প্ৰথমখন স্থায়ী ৰাজধানী ক'ত স্থাপন কৰা হৈছিল?", "opts": ["গড়গাঁও", "ৰংপুৰ", "চৰাইদেউ", "যোৰহাট"], "ans": 2, "exp": "১২৫৩ খ্ৰীষ্টাব্দত চাওলুং চুকাফাই চৰাইদেউত আহোম ৰাজ্যৰ প্ৰথমখন স্থায়ী ৰাজধানী স্থাপন কৰে।"}, {"cat": "অসম বুৰঞ্জী", "q": "১৮৫৭ চনৰ মহাবিদ্ৰোহত অসমৰ পৰা শ্বহীদ হোৱা প্ৰথম চাহ খেতিয়কগৰাকী কোন?", "opts": ["গোমধৰ কোঁৱৰ", "মণিৰাম দেৱান", "কুশল কোঁৱৰ", "কনকলতা বৰুৱা"], "ans": 1, "exp": "মণিৰাম দেৱান আৰু পিয়লি বৰুৱাক ২৬ ফেব্ৰুৱাৰী ১৮৫৮ত যোৰহাটত ব্ৰিটিছে ফাঁচী দিছিল।"}, {"cat": "অসম বুৰঞ্জী", "q": "১৯৪২ চনৰ ভাৰত ত্যাগ আন্দোলনত গহপুৰ থানাত শ্বহীদ হোৱা বীৰাঙ্গনাগৰাকী কোন?", "opts": ["ভোগেশ্বৰী ফুকননী", "কনকলতা বৰুৱা", "সতী সাধনী", "মূলা গাভৰু"], "ans": 1, "exp": "২০ ছেপ্টেম্বৰ ১৯৪২ত মাত্ৰ ১৭ বছৰ বয়সতে কনকলতা বৰুৱা গহপুৰত শ্বহীদ হয়।"}, {"cat": "অসম বুৰঞ্জী", "q": "স্বাধীন অসমৰ প্ৰথমগৰাকী মুখ্যমন্ত্ৰী তথা ভাৰত ৰত্ন সন্মানপ্ৰাপ্ত নেতাগৰাকী কোন?", "opts": ["বিষ্ণুৰাম মেধি", "বিমলা প্ৰসাদ চলিহা", "লোকপ্ৰিয় গোপীনাথ বৰদলৈ", "তৰুণ গগৈ"], "ans": 2, "exp": "লোকপ্ৰিয় গোপীনাথ বৰদলৈক ১৯৯৯ চনত মৰণোত্তৰভাৱে ভাৰত ৰত্ন প্ৰদান কৰা হয়।"}, {"cat": "অসমীয়া সাহিত্য", "q": "অসমৰ প্ৰথমখন সংবাদপত্ৰ-আলোচনী 'অৰুণোদই' কেতিয়া প্ৰকাশ পাইছিল?", "opts": ["১৮২৬", "১৮৪৬", "১৮৭৩", "১৮৮৯"], "ans": 1, "exp": "১৮৪৬ চনত শিৱসাগৰৰ পৰা আমেৰিকান বেপ্টিষ্ট মিছনেৰীসকলে 'অৰুণোদই' প্ৰকাশ কৰিছিল।"}, {"cat": "অসমীয়া সাহিত্য", "q": "তৃতীয়গৰাকী অসমীয়া জ্ঞানপীঠ বঁটা বিজয়ী (২০২১) কবিগৰাকী কোন?", "opts": ["হীৰেন ভট্টাচাৰ্য", "নৱকান্ত বৰুৱা", "নীলমণি ফুকন", "হোমেন বৰগোহাঞি"], "ans": 2, "exp": "কাব্যঋষি নীলমণি ফুকনে ৫৬তম জ্ঞানপীঠ বঁটা (২০২১) লাভ কৰিছিল।"}, {"cat": "অসমীয়া সাহিত্য", "q": "'বুঢ়ী আইৰ সাধু' নামৰ কালজয়ী সাধুপুথিখন কোনে সংকলন কৰিছিল?", "opts": ["পদ্মনাথ গোহাঞিবৰুৱা", "লক্ষ্মীনাথ বেজবৰুৱা", "ৰজনীকান্ত বৰদলৈ", "ভবেন্দ্ৰ নাথ শইকীয়া"], "ans": 1, "exp": "সাহিত্যৰথী লক্ষ্মীনাথ বেজবৰুৱাই ১৯১১ চনত 'বুঢ়ী আইৰ সাধু' প্ৰকাশ কৰিছিল।"}, {"cat": "অসমীয়া সাহিত্য", "q": "অসম সাহিত্য সভাৰ প্ৰথমগৰাকী মহিলা সভাপতি কোন আছিল?", "opts": ["মামণি ৰয়ছম গোস্বামী", "নলিনীবালা দেৱী", "নিৰ্মলপ্ৰভা বৰদলৈ", "ৰীতা চৌধুৰী"], "ans": 1, "exp": "পদ্মশ্ৰী নলিনীবালা দেৱী ১৯৫৪ চনৰ যোৰহাট অধিৱেশনত প্ৰথম মহিলা সভাপতি হৈছিল।"}, {"cat": "ভূগোল", "q": "অসমৰ কোনখন ঠাইক 'পূবৰ মানচেষ্টাৰ' (Manchester of the East) বুলি জনা যায়?", "opts": ["বৰপেটা", "শুৱালকুছি", "হাজো", "তেজপুৰ"], "ans": 1, "exp": "কামৰূপ জিলাৰ শুৱালকুছি ঐতিহাসিক পাট-মুগা বয়ন শিল্পৰ বাবে 'পূবৰ মানচেষ্টাৰ' হিচাপে খ্যাত।"}, {"cat": "ভূগোল", "q": "বিশ্বৰ ক্ষুদ্ৰতম জনবসতিপূৰ্ণ নদী-দ্বীপ 'উমানন্দ' (ময়ূৰ দ্বীপ) ক'ত অৱস্থিত?", "opts": ["মাজুলী", "ডিব্ৰুগড়", "গুৱাহাটী (ব্ৰহ্মপুত্ৰত)", "তেজপুৰ"], "ans": 2, "exp": "গুৱাহাটীত ব্ৰহ্মপুত্ৰ নদীৰ মাজত অৱস্থিত উমানন্দ বিশ্বৰ ক্ষুদ্ৰতম জনবসতিপূৰ্ণ নদী-দ্বীপ।"}, {"cat": "ভূগোল", "q": "অসমৰ সৰ্বোচ্চ শৃংগ 'লাইকে শৃংগ' (১,৯৫৯ মি.) কোনখন জিলাত অৱস্থিত?", "opts": ["কাৰ্বি আংলং", "ডিমা হাছাও", "শোণিতপুৰ", "তিনিচুকীয়া"], "ans": 1, "exp": "ডিমা হাছাও জিলাৰ বৰাইল পৰ্বতমালাত অৱস্থিত লাইকে (থুমজাং) অসমৰ সৰ্বোচ্চ শৃংগ।"}, {"cat": "ভূগোল", "q": "ভাৰতৰ কোনখন ৰাজ্যক প্ৰথম ১০০% জৈৱিক (Organic) কৃষি ৰাজ্য ঘোষণা কৰা হৈছিল?", "opts": ["অসম", "ছিকিম", "কেৰালা", "মেঘালয়"], "ans": 1, "exp": "২০১৬ চনত ছিকিম ভাৰত তথা বিশ্বৰ প্ৰথম ১০০% জৈৱিক কৃষি ৰাজ্য হিচাপে স্বীকৃত হয়।"}, {"cat": "ৰাজনীতি ও সংবিধান", "q": "ভাৰতীয় সংবিধানৰ কোনটো সংশোধনীক 'মিনি সংবিধান' (Mini-Constitution) বুলি কোৱা হয়?", "opts": ["৪২তম সংশোধনী (১৯৭৬)", "৪৪তম সংশোধনী (১৯৭৮)", "৭৩তম সংশোধনী (১৯৯২)", "১০১তম সংশোধনী (২০১৬)"], "ans": 0, "exp": "৪২তম সংশোধনী (১৯৭৬)ৰ দ্বাৰা প্ৰস্তাৱনাত সমাজবাদী, ধৰ্মনিৰপেক্ষ ও অখণ্ডতা আৰু মৌলিক কৰ্তব্য সংযোজন কৰা হয়।"}, {"cat": "ৰাজনীতি ও সংবিধান", "q": "ধন বিধেয়ক (Money Bill — অনুচ্ছেদ ১১০) কেৱল ক'ত উত্থাপন কৰিব পাৰি?", "opts": ["ৰাজ্যসভাত", "লোকসভাত", "উচ্চতম ন্যায়ালয়ত", "বিধান পৰিষদত"], "ans": 1, "exp": "ভাৰতীয় সংবিধানৰ অনুচ্ছেদ ১০৯–১১০ অনুসৰি ধন বিধেয়ক কেৱল লোকসভাতহে উত্থাপন কৰিব পাৰি।"}, {"cat": "ৰাজনীতি ও সংবিধান", "q": "গুৱাহাটী উচ্চ ন্যায়ালয় কেতিয়া স্থাপিত হৈছিল?", "opts": ["১৯৪৭", "১৯৪৮", "১৯৫০", "১৯৫৬"], "ans": 1, "exp": "৫ এপ্ৰিল ১৯৪৮ত গুৱাহাটী উচ্চ ন্যায়ালয় স্থাপিত হয় (অসম, নাগালেণ্ড, মিজোৰাম ও অৰুণাচলৰ অধিকাৰ ক্ষেত্ৰ)।"}, {"cat": "বিত্ত ও সাম্প্ৰতিক", "q": "ভাৰতত জি.এছ.টি. (GST — Goods & Services Tax) কেতিয়াৰ পৰা কাৰ্যকৰী হৈছিল?", "opts": ["১ এপ্ৰিল ২০১৬", "১ জুলাই ২০১৭", "১ জানুৱাৰী ২০১৮", "১ এপ্ৰিল ২০১৯"], "ans": 1, "exp": "১০১তম সংবিধান সংশোধনীৰ জৰিয়তে ১ জুলাই ২০১৭ৰ পৰা সমগ্ৰ ভাৰতত GST কাৰ্যকৰী হয়।"}, {"cat": "বিত্ত ও সাম্প্ৰতিক", "q": "ভাৰতীয় সংবিধানৰ কোনটো অনুচ্ছেদত কেন্দ্ৰীয় বাজেট (Annual Financial Statement)ৰ উল্লেখ আছে?", "opts": ["অনুচ্ছেদ ১১০", "অনুচ্ছেদ ১১২", "অনুচ্ছেদ ২৮০", "অনুচ্ছেদ ৩৬০"], "ans": 1, "exp": "অনুচ্ছেদ ১১২ত বাৰ্ষিক বিত্তীয় বিবৃতি (কেন্দ্ৰীয় বাজেট)ৰ সাংবিধানিক ব্যৱস্থা আছে।"}, {"cat": "বিজ্ঞান ও স্বাস্থ্য", "q": "প্ৰাপ্তবয়স্ক সুস্থ মানুহৰ স্বাভাৱিক ৰক্তচাপ (Blood Pressure) কিমান?", "opts": ["১০০/৬০ mmHg", "১২০/৮০ mmHg", "১৪০/৯০ mmHg", "১৬০/১০০ mmHg"], "ans": 1, "exp": "সুস্থ প্ৰাপ্তবয়স্ক মানুহৰ স্বাভাৱিক চিষ্ট'লিক/ডায়েষ্ট'লিক ৰক্তচাপ ১২০/৮০ mmHg।"}, {"cat": "বিজ্ঞান ও স্বাস্থ্য", "q": "মানৱ শৰীৰত অক্সিজেন বহনকাৰী ৰঞ্জক পদাৰ্থবিধৰ নাম কি?", "opts": ["ইনচুলিন", "হিম'গ্লবিন", "প্লাজমা", "প্লেইটলেট"], "ans": 1, "exp": "লোহিত ৰক্তকণিকাত থকা লো-সমৃদ্ধ হিম'গ্লবিন প্ৰ'টিনে হাওঁফাওঁৰ পৰা সমগ্ৰ শৰীৰলৈ অক্সিজেন কঢ়িয়াই নিয়ে।"}, {"cat": "বিশ্ব ইতিহাস", "q": "ভাৰতলৈ পোনপটীয়া সাগৰীয় জলপথ (১৪৯৮) কোনজন পৰ্তুগীজ নাৱিকে আৱিষ্কাৰ কৰিছিল?", "opts": ["কলম্বাছ", "ভাস্কো দা গামা", "মেগেলান", "মাৰ্ক' প'ল'"], "ans": 1, "exp": "১৪৯৮ চনৰ মে' মাহত ভাস্কো দা গামাই কেৰালাৰ কালিকট বন্দৰত উপনীত হৈছিল।"}];
 
-      const ASSAM_EPAPERS = [
-        { name: "The Assam Tribune", url: "https://assamtribune.com/" },
-        { name: "অসমীয়া প্ৰতিদিন ePaper", url: "https://epaper.asomiyapratidin.in/" },
-        { name: "নিয়মীয়া বাৰ্তা ePaper", url: "https://niyomiyabarta.com/epaper/" },
-        { name: "দৈনিক অসম ePaper", url: "https://epaper.dainikasam.in/" },
-        { name: "দৈনিক জনমভূমি", url: "https://s2.dainikjanambhumi.co.in/category/1/daily" },
-        { name: "The Sentinel", url: "https://www.sentinelassam.com/" },
-        { name: "Pratidin Time", url: "https://www.pratidintime.com/" }
-      ];
-
       const LIVE_NEWS_FEEDS = {
         assam_tribune: {
-          label: "📰 The Assam Tribune", lang: "en", paper: true, sourceTag: "The Assam Tribune",
-          paperUrl: "https://assamtribune.com/",
+          label: "📰 The Assam Tribune", lang: "en", sourceTag: "The Assam Tribune", mode: "merge",
           subChips: [
             ["All Latest", ""],
             ["Assam", "site:assamtribune.com Assam"],
@@ -2349,197 +2357,159 @@
           ],
           urls: [
             "https://assamtribune.com/google_feeds.xml",
-            "https://assamtribune.com/feed",
-            "https://news.google.com/rss/search?q=site:assamtribune.com&hl=en-IN&gl=IN&ceid=IN:en"
-          ]
-        },
-        as_papers: {
-          label: "🗞 অসমীয়া কাকত (All Papers)", lang: "as", paper: true, mode: "merge",
-          subChips: [
-            ["সকলো কাকত", ""],
-            ["অসমীয়া প্ৰতিদিন", "site:asomiyapratidin.in"],
-            ["নিয়মীয়া বাৰ্তা", "site:niyomiyabarta.com"],
-            ["দৈনিক অসম", "site:dainikasam.in OR \"দৈনিক অসম\""],
-            ["দৈনিক জনমভূমি", "site:dainikjanambhumi.co.in OR \"দৈনিক জনমভূমি\""],
-            ["আমাৰ অসম", "\"আমাৰ অসম\" OR \"অসমীয়া খবৰ\""],
-            ["ETV Bharat অসম", "site:etvbharat.com/as"],
-            ["News18 অসম", "site:assam.news18.com"]
-          ],
-          urls: [
-            "https://www.asomiyapratidin.in/rss",
-            "https://niyomiyabarta.com/feed/",
-            "https://news.google.com/rss/search?q=site:asomiyapratidin.in+OR+site:niyomiyabarta.com+OR+site:dainikasam.in+OR+site:dainikjanambhumi.co.in&hl=as&gl=IN&ceid=IN:as",
-            "https://news.google.com/rss/search?q=site:etvbharat.com/as+OR+site:assam.news18.com&hl=as&gl=IN&ceid=IN:as"
-          ]
-        },
-        asomiya_pratidin: {
-          label: "🗞 অসমীয়া প্ৰতিদিন", lang: "as", paper: true, sourceTag: "অসমীয়া প্ৰতিদিন",
-          paperUrl: "https://epaper.asomiyapratidin.in/",
-          subChips: [
-            ["সকলো", ""],
-            ["অসম", "site:asomiyapratidin.in অসম"],
-            ["গুৱাহাটী", "site:asomiyapratidin.in গুৱাহাটী"],
-            ["দেশ-বিদেশ", "site:asomiyapratidin.in ভাৰত OR বিশ্ব"],
-            ["সম্পাদকীয়", "site:asomiyapratidin.in সম্পাদকীয়"],
-            ["ক্ৰীড়া", "site:asomiyapratidin.in ক্ৰীড়া"]
-          ],
-          urls: [
-            "https://www.asomiyapratidin.in/rss",
-            "https://news.google.com/rss/search?q=site:asomiyapratidin.in&hl=as&gl=IN&ceid=IN:as",
-            "https://news.google.com/rss/search?q=site:asomiyapratidin.in&hl=en-IN&gl=IN&ceid=IN:en"
-          ]
-        },
-        niyomiya_barta: {
-          label: "🗞 নিয়মীয়া বাৰ্তা", lang: "as", paper: true, sourceTag: "নিয়মীয়া বাৰ্তা",
-          paperUrl: "https://niyomiyabarta.com/epaper/",
-          subChips: [
-            ["সকলো", ""],
-            ["অসম", "site:niyomiyabarta.com অসম"],
-            ["আঞ্চলিক", "site:niyomiyabarta.com আঞ্চলিক OR গুৱাহাটী"],
-            ["সম্পাদকীয়", "site:niyomiyabarta.com সম্পাদকীয়"],
-            ["অৰ্থনীতি", "site:niyomiyabarta.com অৰ্থনীতি"],
-            ["ক্ৰীড়া", "site:niyomiyabarta.com ক্ৰীড়া"]
-          ],
-          urls: [
-            "https://niyomiyabarta.com/feed/",
-            "https://news.google.com/rss/search?q=site:niyomiyabarta.com&hl=as&gl=IN&ceid=IN:as",
-            "https://news.google.com/rss/search?q=site:niyomiyabarta.com&hl=en-IN&gl=IN&ceid=IN:en"
-          ]
-        },
-        sentinel_pt: {
-          label: "📰 Sentinel & Pratidin Time", lang: "en", paper: true, mode: "merge",
-          paperUrl: "https://www.sentinelassam.com/",
-          subChips: [
-            ["All", ""],
-            ["The Sentinel", "site:sentinelassam.com"],
-            ["Pratidin Time", "site:pratidintime.com"],
-            ["Guwahati & Assam", "(site:sentinelassam.com OR site:pratidintime.com) Guwahati OR Assam"],
-            ["Editorial", "(site:sentinelassam.com OR site:pratidintime.com) editorial OR insideview"]
-          ],
-          urls: [
-            "https://news.google.com/rss/search?q=site:sentinelassam.com&hl=en-IN&gl=IN&ceid=IN:en",
-            "https://news.google.com/rss/search?q=site:pratidintime.com&hl=en-IN&gl=IN&ceid=IN:en"
-          ]
-        },
-        assam_as: {
-          label: "অসম বাতৰি (অসমীয়া)", lang: "as",
-          subChips: [["সকলো",""],["গুৱাহাটী","গুৱাহাটী দিছপুৰ"],["চৰকাৰ","অসম চৰকাৰ কেবিনেট"],["চাহ ও বান","অসম চাহ বাগিচা ব্ৰহ্মপুত্ৰ"],["শিক্ষা/চাকৰি","অসম চাকৰি APSC ADRE"]],
-          urls: [
-            "https://news.google.com/rss/search?q=%E0%A6%85%E0%A6%B8%E0%A6%AE+OR+%E0%A6%97%E0%A7%81%E0%A7%B1%E0%A6%BE%E0%A6%B9%E0%A6%BE%E0%A6%9F%E0%A7%80+OR+%E0%A6%A6%E0%A6%BF%E0%A6%9B%E0%A6%AA%E0%A7%81%E0%A7%B0&hl=as&gl=IN&ceid=IN:as",
-            "https://news.google.com/rss/search?q=Assam+Guwahati+breaking+news&hl=en-IN&gl=IN&ceid=IN:en"
+            "https://news.google.com/rss/search?q=site:assamtribune.com+when:2d&hl=en-IN&gl=IN&ceid=IN:en"
           ]
         },
         assam_en: {
-          label: "Assam & NE (EN)", lang: "en",
-          subChips: [["All",""],["Guwahati","Guwahati Dispur Assam"],["Upper Assam","Dibrugarh Jorhat Sivasagar Tinsukia Tezpur"],["Barak Valley","Silchar Cachar Sribhumi Barak Valley"],["BTR & Hills","Kokrajhar BTR Karbi Anglong Dima Hasao"]],
+          label: "🔴 Assam & NE Live", lang: "en", mode: "merge",
+          subChips: [
+            ["All Fresh", ""],
+            ["Guwahati & Dispur", "Guwahati OR Dispur Assam"],
+            ["Upper Assam", "Dibrugarh OR Jorhat OR Sivasagar OR Tinsukia OR Tezpur Assam"],
+            ["Barak Valley", "Silchar OR Cachar OR Sribhumi Barak Valley Assam"],
+            ["BTR & Hills", "Kokrajhar OR BTR OR Karbi Anglong OR Dima Hasao Assam"]
+          ],
           urls: [
-            "https://news.google.com/rss/search?q=Assam+OR+Guwahati+OR+Northeast+India+when:2d&hl=en-IN&gl=IN&ceid=IN:en",
-            "https://nenow.in/feed"
+            "https://assamtribune.com/google_feeds.xml",
+            "https://nenow.in/feed",
+            "https://news.google.com/rss/search?q=Assam+OR+Guwahati+OR+Northeast+India+when:2d&hl=en-IN&gl=IN&ceid=IN:en"
+          ]
+        },
+        assam_as: {
+          label: "অসম বাতৰি (Live 48h)", lang: "as",
+          subChips: [
+            ["সকলো (48h)", ""],
+            ["গুৱাহাটী", "গুৱাহাটী OR দিছপুৰ"],
+            ["চৰকাৰ", "অসম চৰকাৰ OR কেবিনেট"],
+            ["চাহ ও বান", "অসম চাহ OR ব্ৰহ্মপুত্ৰ"],
+            ["শিক্ষা/চাকৰি", "অসম চাকৰি OR APSC OR ADRE"]
+          ],
+          urls: [
+            "https://news.google.com/rss/search?q=(%E0%A6%85%E0%A6%B8%E0%A6%AE+OR+%E0%A6%97%E0%A7%81%E0%A7%B1%E0%A6%BE%E0%A6%B9%E0%A6%BE%E0%A6%9F%E0%A7%80+OR+%E0%A6%A6%E0%A6%BF%E0%A6%9B%E0%A6%AA%E0%A7%81%E0%A7%B0)+when:2d+-site:asomiyapratidin.in+-site:niyomiyabarta.com+-site:dainikasam.in+-site:dainikjanambhumi.co.in&hl=as&gl=IN&ceid=IN:as",
+            "https://news.google.com/rss/search?q=Assam+Guwahati+breaking+news+when:2d&hl=en-IN&gl=IN&ceid=IN:en"
+          ]
+        },
+        sentinel_pt: {
+          label: "📰 Sentinel & Pratidin Time", lang: "en", mode: "merge",
+          subChips: [
+            ["All Fresh", ""],
+            ["The Sentinel", "site:sentinelassam.com"],
+            ["Pratidin Time", "site:pratidintime.com"],
+            ["Guwahati & Assam", "(site:sentinelassam.com OR site:pratidintime.com) Guwahati OR Assam"]
+          ],
+          urls: [
+            "https://news.google.com/rss/search?q=site:sentinelassam.com+when:2d&hl=en-IN&gl=IN&ceid=IN:en",
+            "https://news.google.com/rss/search?q=site:pratidintime.com+when:2d&hl=en-IN&gl=IN&ceid=IN:en"
           ]
         },
         guwahati: {
           label: "গুৱাহাটী ও দিছপুৰ", lang: "en",
-          subChips: [["All",""],["Dispur","Dispur Assam Cabinet"],["AIIMS & Infra","Guwahati AIIMS bridge metro airport"],["Culture","Guwahati Kamakhya Brahmaputra"]],
+          subChips: [["All", ""], ["Dispur Cabinet", "Dispur Assam Cabinet"], ["AIIMS & Infra", "Guwahati AIIMS bridge metro airport"], ["Culture", "Guwahati Kamakhya Brahmaputra"]],
           urls: [
-            "https://news.google.com/rss/search?q=Guwahati+OR+Dispur+Assam+when:3d&hl=en-IN&gl=IN&ceid=IN:en"
+            "https://news.google.com/rss/search?q=Guwahati+OR+Dispur+Assam+when:2d&hl=en-IN&gl=IN&ceid=IN:en"
           ]
         },
         upper_as: {
           label: "উজনি অসম ও বৰাক", lang: "en",
-          subChips: [["All",""],["Sonitpur/Tezpur","Tezpur Sonitpur Dhekiajuli Assam"],["Dibrugarh/Jorhat","Dibrugarh Jorhat Sivasagar Tinsukia"],["Kaziranga/Majuli","Kaziranga Majuli Golaghat"],["Silchar/Barak","Silchar Cachar Hailakandi Sribhumi"]],
+          subChips: [["All", ""], ["Sonitpur/Tezpur", "Tezpur OR Sonitpur OR Dhekiajuli Assam"], ["Dibrugarh/Jorhat", "Dibrugarh OR Jorhat OR Sivasagar OR Tinsukia"], ["Kaziranga/Majuli", "Kaziranga OR Majuli OR Golaghat"], ["Silchar/Barak", "Silchar OR Cachar OR Sribhumi Assam"]],
           urls: [
-            "https://news.google.com/rss/search?q=Tezpur+OR+Jorhat+OR+Dibrugarh+OR+Silchar+OR+Sivasagar+Assam&hl=en-IN&gl=IN&ceid=IN:en"
+            "https://news.google.com/rss/search?q=(Tezpur+OR+Jorhat+OR+Dibrugarh+OR+Silchar+OR+Sivasagar)+Assam+when:3d&hl=en-IN&gl=IN&ceid=IN:en"
           ]
         },
         india: {
-          label: "ভাৰত বাতৰি (India)", lang: "en",
-          subChips: [["All",""],["Cabinet","India Union Cabinet policy"],["Supreme Court","Supreme Court of India verdict"],["Railways & Infra","Indian Railways highway expressway"]],
+          label: "ভাৰত বাতৰি (India)", lang: "en", mode: "merge",
+          subChips: [["All", ""], ["Cabinet", "India Union Cabinet policy"], ["Supreme Court", "Supreme Court of India verdict"], ["Railways & Infra", "Indian Railways highway expressway"]],
           urls: [
-            "https://news.google.com/rss/headlines/section/topic/NATION?hl=en-IN&gl=IN&ceid=IN:en",
-            "https://feeds.feedburner.com/ndtvnews-india-news"
+            "https://feeds.feedburner.com/ndtvnews-india-news",
+            "https://www.thehindu.com/news/national/feeder/default.rss",
+            "https://news.google.com/rss/headlines/section/topic/NATION?hl=en-IN&gl=IN&ceid=IN:en"
           ]
         },
         politics: {
           label: "ৰাজনীতি (Political)", lang: "en",
-          subChips: [["All",""],["Assam Politics","Assam politics Assembly Dispur"],["Parliament","India Parliament Lok Sabha Rajya Sabha"],["Elections","Election Commission India polls"],["Geopolitics","India foreign policy diplomacy BRICS QUAD"]],
+          subChips: [["All", ""], ["Assam Politics", "Assam politics Assembly Dispur"], ["Parliament", "India Parliament Lok Sabha Rajya Sabha"], ["Elections", "Election Commission India polls"], ["Geopolitics", "India foreign policy diplomacy BRICS QUAD"]],
           urls: [
-            "https://news.google.com/rss/search?q=Assam+politics+OR+India+Parliament+Cabinet+when:3d&hl=en-IN&gl=IN&ceid=IN:en",
-            "https://news.google.com/rss/headlines/section/topic/NATION?hl=en-IN&gl=IN&ceid=IN:en"
+            "https://news.google.com/rss/search?q=(Assam+politics+OR+India+Parliament+OR+Union+Cabinet)+when:2d&hl=en-IN&gl=IN&ceid=IN:en",
+            "https://feeds.feedburner.com/ndtvnews-india-news"
           ]
         },
         finance: {
-          label: "বিত্ত ও বজাৰ (Finance)", lang: "en",
-          subChips: [["All",""],["Nifty & Sensex","Nifty 50 Sensex BankNifty NSE BSE"],["RBI & Banking","RBI Repo Rate inflation banks India"],["Crude & Gold","MCX Crude Oil Gold Silver commodity India"],["Crypto","Bitcoin Ethereum crypto market"]],
+          label: "বিত্ত ও বজাৰ (Finance)", lang: "en", mode: "merge",
+          subChips: [["All", ""], ["Nifty & Sensex", "Nifty 50 Sensex BankNifty NSE BSE"], ["RBI & Banking", "RBI Repo Rate inflation banks India"], ["Crude & Gold", "MCX Crude Oil Gold Silver commodity India"], ["Crypto", "Bitcoin Ethereum crypto market"]],
           urls: [
-            "https://news.google.com/rss/headlines/section/topic/BUSINESS?hl=en-IN&gl=IN&ceid=IN:en",
-            "https://news.google.com/rss/search?q=Nifty+Sensex+RBI+Crude+Gold+India+economy+when:2d&hl=en-IN&gl=IN&ceid=IN:en"
+            "https://economictimes.indiatimes.com/markets/rssfeeds/1977021501.cms",
+            "https://feeds.bbci.co.uk/news/business/rss.xml",
+            "https://news.google.com/rss/headlines/section/topic/BUSINESS?hl=en-IN&gl=IN&ceid=IN:en"
           ]
         },
         markets_in: {
-          label: "নিফটি ও MCX (Markets)", lang: "en",
-          subChips: [["All",""],["Nifty Options","Nifty 50 Sensex F&O options volatility"],["MCX Crude","MCX Crude Oil Mini Natural Gas Gold"],["IPO & Stocks","India IPO stock market earnings FII DII"]],
+          label: "নিফটি ও MCX (Markets)", lang: "en", mode: "merge",
+          subChips: [["All", ""], ["Nifty Options", "Nifty 50 Sensex F&O options volatility"], ["MCX Crude", "MCX Crude Oil Mini Natural Gas Gold"], ["IPO & Stocks", "India IPO stock market earnings FII DII"]],
           urls: [
-            "https://news.google.com/rss/search?q=Nifty+50+OR+Sensex+OR+BankNifty+OR+MCX+Crude+when:2d&hl=en-IN&gl=IN&ceid=IN:en"
+            "https://economictimes.indiatimes.com/markets/rssfeeds/1977021501.cms",
+            "https://news.google.com/rss/search?q=(Nifty+50+OR+Sensex+OR+BankNifty+OR+MCX+Crude)+when:2d&hl=en-IN&gl=IN&ceid=IN:en"
           ]
         },
         world: {
-          label: "বিশ্ব বাতৰি (World)", lang: "en",
-          subChips: [["All",""],["Asia & ASEAN","Asia ASEAN China Japan Southeast Asia"],["US & Europe","United States Europe global economy"],["Middle East","Middle East oil diplomacy"]],
+          label: "বিশ্ব বাতৰি (World)", lang: "en", mode: "merge",
+          subChips: [["All", ""], ["Asia & ASEAN", "Asia ASEAN China Japan Southeast Asia"], ["US & Europe", "United States Europe global economy"], ["Middle East", "Middle East oil diplomacy"]],
           urls: [
-            "https://news.google.com/rss/headlines/section/topic/WORLD?hl=en-IN&gl=IN&ceid=IN:en",
-            "https://feeds.bbci.co.uk/news/world/rss.xml"
+            "https://feeds.bbci.co.uk/news/world/rss.xml",
+            "https://news.google.com/rss/headlines/section/topic/WORLD?hl=en-IN&gl=IN&ceid=IN:en"
           ]
         },
         affairs: {
           label: "সাম্প্ৰতিক (Current Affairs)", lang: "en",
-          subChips: [["All",""],["APSC & UPSC","UPSC APSC current affairs India"],["Govt Schemes","India government scheme Assam Orunodoi"],["Awards & Summits","National Awards Padma G20 BRICS summit"]],
+          subChips: [["All", ""], ["APSC & UPSC", "UPSC APSC current affairs India"], ["Govt Schemes", "India government scheme Assam Orunodoi"], ["Awards & Summits", "National Awards Padma G20 BRICS summit"]],
           urls: [
-            "https://news.google.com/rss/search?q=India+current+affairs+UPSC+APSC+schemes+awards+ISRO+when:7d&hl=en-IN&gl=IN&ceid=IN:en",
-            "https://news.google.com/rss/headlines/section/topic/SCIENCE?hl=en-IN&gl=IN&ceid=IN:en"
+            "https://news.google.com/rss/search?q=(India+current+affairs+OR+UPSC+OR+APSC+OR+ISRO+OR+Padma)+when:3d&hl=en-IN&gl=IN&ceid=IN:en",
+            "https://www.thehindu.com/news/national/feeder/default.rss"
           ]
         },
         health: {
-          label: "স্বাস্থ্য ও চিকিৎসা (Health)", lang: "en",
-          subChips: [["All",""],["Assam Health","Assam health hospital AIIMS Guwahati"],["Pharmacy & Drugs","CDSCO India pharmacy medicine drug approval"],["TB & Vaccines","NTEP India tuberculosis vaccine WHO"]],
+          label: "স্বাস্থ্য ও চিকিৎসা (Health)", lang: "en", mode: "merge",
+          subChips: [["All", ""], ["Assam Health", "Assam health hospital AIIMS Guwahati"], ["Pharmacy & Drugs", "CDSCO India pharmacy medicine drug approval"], ["TB & Vaccines", "NTEP India tuberculosis vaccine WHO"]],
           urls: [
-            "https://news.google.com/rss/headlines/section/topic/HEALTH?hl=en-IN&gl=IN&ceid=IN:en",
-            "https://news.google.com/rss/search?q=India+health+WHO+medicine+pharmacy+Assam+hospital&hl=en-IN&gl=IN&ceid=IN:en"
+            "https://feeds.bbci.co.uk/news/health/rss.xml",
+            "https://news.google.com/rss/search?q=(India+health+OR+WHO+OR+medicine+OR+AIIMS+Guwahati)+when:3d&hl=en-IN&gl=IN&ceid=IN:en"
           ]
         },
         edu_jobs: {
           label: "শিক্ষা ও APSC/ADRE", lang: "en",
-          subChips: [["All",""],["APSC/ADRE","APSC ADRE Assam recruitment exam result"],["SEBA/AHSEC","Assam SEBA AHSEC HSLC HS education"],["National Exams","UPSC NEET JEE CUET UGC India"]],
+          subChips: [["All", ""], ["APSC/ADRE", "APSC OR ADRE Assam recruitment exam result"], ["SEBA/AHSEC", "Assam SEBA AHSEC HSLC HS education"], ["National Exams", "UPSC NEET JEE CUET UGC India"]],
           urls: [
-            "https://news.google.com/rss/search?q=APSC+OR+ADRE+OR+Assam+recruitment+OR+Assam+education+exam&hl=en-IN&gl=IN&ceid=IN:en"
+            "https://news.google.com/rss/search?q=(APSC+OR+ADRE+OR+Assam+recruitment+OR+Assam+education+exam)+when:3d&hl=en-IN&gl=IN&ceid=IN:en"
           ]
         },
         scitech: {
-          label: "বিজ্ঞান ও AI (Tech)", lang: "en",
-          subChips: [["All",""],["AI & Models","Artificial intelligence Gemini LLM tech"],["ISRO Space","ISRO Gaganyaan Chandrayaan satellite"],["Semiconductor","Tata Semiconductor Jagiroad Assam chip"]],
+          label: "বিজ্ঞান ও AI (Tech)", lang: "en", mode: "merge",
+          subChips: [["All", ""], ["AI & Models", "Artificial intelligence Gemini LLM tech"], ["ISRO Space", "ISRO Gaganyaan Chandrayaan satellite"], ["Semiconductor", "Tata Semiconductor Jagiroad Assam chip"]],
           urls: [
-            "https://news.google.com/rss/headlines/section/topic/TECHNOLOGY?hl=en-IN&gl=IN&ceid=IN:en",
-            "https://news.google.com/rss/headlines/section/topic/SCIENCE?hl=en-IN&gl=IN&ceid=IN:en"
+            "https://feeds.bbci.co.uk/news/technology/rss.xml",
+            "https://feeds.bbci.co.uk/news/science_and_environment/rss.xml",
+            "https://news.google.com/rss/headlines/section/topic/TECHNOLOGY?hl=en-IN&gl=IN&ceid=IN:en"
           ]
         },
         sports: {
-          label: "ক্ৰীড়া (Sports)", lang: "en",
-          subChips: [["All",""],["Cricket","India cricket IPL BCCI match"],["Assam Sports","Assam sports Lovlina Hima Das football"],["Olympics","Olympics badminton athletics chess India"]],
+          label: "ক্ৰীড়া (Sports)", lang: "en", mode: "merge",
+          subChips: [["All", ""], ["Cricket", "India cricket IPL BCCI match"], ["Assam Sports", "Assam sports Lovlina Hima Das football"], ["Olympics", "Olympics badminton athletics chess India"]],
           urls: [
+            "https://feeds.bbci.co.uk/sport/rss.xml",
             "https://news.google.com/rss/headlines/section/topic/SPORTS?hl=en-IN&gl=IN&ceid=IN:en"
           ]
         },
         tea_agri: {
           label: "চাহ ও কৃষি (Assam Tea)", lang: "en",
-          subChips: [["All",""],["Tea Auction","Guwahati Tea Auction Assam tea price"],["Tea Gardens","Assam tea garden workers industry"],["Agriculture","Assam paddy agriculture GI tag"]],
+          subChips: [["All", ""], ["Tea Auction", "Guwahati Tea Auction Assam tea price"], ["Tea Gardens", "Assam tea garden workers industry"], ["Agriculture", "Assam paddy agriculture GI tag"]],
           urls: [
-            "https://news.google.com/rss/search?q=Assam+tea+OR+Guwahati+Tea+Auction+OR+Brahmaputra+Assam+agriculture&hl=en-IN&gl=IN&ceid=IN:en"
+            "https://news.google.com/rss/search?q=(Assam+tea+OR+Guwahati+Tea+Auction+OR+Assam+agriculture)+when:5d&hl=en-IN&gl=IN&ceid=IN:en"
           ]
         },
         ne_env: {
           label: "উত্তৰ-পূব ও পৰিৱেশ", lang: "en",
-          subChips: [["All",""],["Kaziranga/Wildlife","Kaziranga Manas rhino wildlife Assam"],["Brahmaputra/Weather","Brahmaputra flood weather Assam IMD"],["Act East/NE","Northeast India Arunachal Meghalaya Manipur"]],
+          subChips: [["All", ""], ["Kaziranga/Wildlife", "Kaziranga OR Manas rhino wildlife Assam"], ["Brahmaputra/Weather", "Brahmaputra flood weather Assam IMD"], ["Act East/NE", "Northeast India Arunachal Meghalaya Manipur"]],
           urls: [
-            "https://news.google.com/rss/search?q=Kaziranga+OR+Manas+OR+Northeast+India+environment+wildlife+Assam&hl=en-IN&gl=IN&ceid=IN:en"
+            "https://news.google.com/rss/search?q=(Kaziranga+OR+Manas+OR+Brahmaputra+OR+Northeast+India+wildlife)+when:3d&hl=en-IN&gl=IN&ceid=IN:en"
           ]
         }
       };
@@ -2547,10 +2517,13 @@
       const SUBCAT_REGISTRY = {"xahitya": [{"id": "all", "lbl": "সকলো (All)", "title": "অসমীয়া সাহিত্যৰ সমগ্ৰ ভঁৰাল", "en": "Complete Assamese Literature Archive (9th Century – 2026)", "desc": "চৰ্যাপদৰ পৰা ধ্ৰুপদী ভাষা মৰ্যাদা (অক্টোবৰ ২০২৪) ও ২০২৫ চনৰ সাহিত্য অকাডেমিলৈকে অসমীয়া সাহিত্যৰ সম্পূৰ্ণ যুগ, সাহিত্যিক আৰু লাইভ অনলাইন তথ্য।", "wikiQ": "Assamese literature", "asWikiQ": "অসমীয়া সাহিত্য", "newsQ": "Assamese literature Sahitya Akademi Asam Sahitya Sabha", "wiki": "Assamese literature"}, {"id": "sankari", "lbl": "শংকৰী ও প্ৰাচীন", "title": "প্ৰাক্-শংকৰী ও শংকৰী যুগ (৯ম – ১৭শ শতিকা)", "en": "Ancient & Neo-Vaishnavite Literary Golden Age", "desc": "চৰ্যাপদ, মাধৱ কন্দলিৰ ৰামায়ণ, শ্ৰীমন্ত শংকৰদেৱৰ কীৰ্তন-বৰগীত-অংকীয়া নাট, মাধৱদেৱৰ নামঘোষা আৰু ভট্টদেৱৰ কথা গীতা।", "wikiQ": "Srimanta Sankardeva Borgeet Ankiya Naat Assamese", "asWikiQ": "শংকৰদেৱ মাধৱদেৱ বৰগীত", "newsQ": "Srimanta Sankardeva Satra Bhaona Assam", "wiki": "Srimanta Sankardev"}, {"id": "modern", "lbl": "জোনাকী ও আধুনিক", "title": "অৰুণোদই, জোনাকী, আৱাহন ও আধুনিক যুগ", "en": "Orunodoi, Jonaki Romanticism & Modern Era", "desc": "১৮৪৬ চনৰ অৰুণোদইৰ পৰা জোনাকীৰ ত্ৰিমূৰ্তি (বেজবৰুৱা, চন্দ্ৰকুমাৰ, হেমচন্দ্ৰ), জ্যোতিপ্ৰসাদ, বিষ্ণু ৰাভা আৰু আধুনিক কবিতা-উপন্যাস।", "wikiQ": "Assamese writers Lakshminath Bezbaroa Jyoti Prasad", "asWikiQ": "লক্ষ্মীনাথ বেজবৰুৱা জ্যোতিপ্ৰসাদ জোনাকী", "newsQ": "Assam culture literature Lakshminath Bezbaroa", "wiki": "Jonaki (magazine)"}, {"id": "awards", "lbl": "জ্ঞানপীঠ ও অকাডেমি", "title": "জ্ঞানপীঠ ও সাহিত্য অকাডেমি বঁটা বিজয়ীসকল", "en": "Jnanpith & Sahitya Akademi Assamese Laureates", "desc": "বীৰেন্দ্ৰ কুমাৰ ভট্টাচাৰ্য (১৯৭৯), মামণি ৰয়ছম গোস্বামী (২০০০), নীলমণি ফুকন (২০২১) আৰু ১৯৫৫–২০২৫ পৰ্যন্ত অসমীয়া সাহিত্য অকাডেমি বিজয়ী।", "wikiQ": "Sahitya Akademi Award Assamese Jnanpith Assam", "asWikiQ": "সাহিত্য অকাডেমি বঁটা জ্ঞানপীঠ অসমীয়া", "newsQ": "Sahitya Akademi Award Assamese 2025 2026", "wiki": "List of Sahitya Akademi Award winners for Assamese"}, {"id": "culture", "lbl": "সংগীত, নাট ও সত্ৰীয়া", "title": "অসমীয়া নাট্যকলা, সত্ৰীয়া, বিহু ও লোকসংস্কৃতি", "en": "Assamese Drama, Sattriya, Bihu & Folk Culture", "desc": "ভাওনা, সত্ৰীয়া নৃত্য, বিহু, ওজাপালি, কামৰূপী ও গোৱালপৰীয়া লোকগীত, ভূপেন্দ্ৰ সংগীত আৰু অসমৰ সমৃদ্ধ লোক-পৰম্পৰা।", "wikiQ": "Culture of Assam Sattriya Bihu Bhaona music", "asWikiQ": "অসমৰ সংস্কৃতি বিহু সত্ৰীয়া নৃত্য", "newsQ": "Assam Bihu Sattriya culture festival", "wiki": "Culture of Assam"}], "history": [{"id": "assam", "lbl": "অসম বুৰঞ্জী", "title": "অসম বুৰঞ্জী: কামৰূপ, আহোম, কোচ ও স্বাধীনতা সংগ্ৰাম", "en": "Complete History of Assam (Ancient to Modern)", "desc": "বৰ্মন বংশৰ ভাস্কৰবৰ্মনৰ পৰা ৬০০ বছৰীয়া আহোম ৰাজত্ব, চৰাইদেউ মৈদাম (UNESCO ২০২৪), শৰাইঘাট, ইয়াণ্ডাবু সন্ধি আৰু আধুনিক অসম।", "wikiQ": "History of Assam Ahom kingdom Kamarupa", "asWikiQ": "অসমৰ বুৰঞ্জী আহোম কামৰূপ", "newsQ": "Assam history Charaideo Moidams Ahom Lachit", "wiki": "History of Assam"}, {"id": "india", "lbl": "ভাৰত ইতিহাস", "title": "ভাৰতবৰ্ষৰ ইতিহাস: সিন্ধু সভ্যতাৰ পৰা আধুনিক ভাৰত", "en": "Indian History (Indus Valley to 21st Century)", "desc": "হৰপ্পা, মৌৰ্য, গুপ্ত, চোল, মোগল, মাৰাঠা, স্বাধীনতা সংগ্ৰাম আৰু ১৯৪৭ চনৰ পাছৰ আধুনিক ভাৰতৰ নিৰ্মাণ।", "wikiQ": "History of India Maurya Gupta Mughal independence", "asWikiQ": "ভাৰতৰ ইতিহাস মৌৰ্য স্বাধীনতা", "newsQ": "Indian history archaeology ASI heritage", "wiki": "History of India"}, {"id": "world", "lbl": "বিশ্ব ইতিহাস", "title": "বিশ্ব ইতিহাস: প্ৰাচীন সভ্যতা, বিপ্লৱ ও আধুনিক যুগ", "en": "World History (Ancient Civilizations to AI Era)", "desc": "মেছ'পটেমিয়া, মিছৰ, গ্ৰীচ-ৰোম, নৱজাগৰণ, ফৰাচী ও ঔদ্যোগিক বিপ্লৱ, দুই বিশ্বযুদ্ধ, ৰাষ্ট্ৰসংঘ আৰু মহাকাশ যুগ।", "wikiQ": "World history ancient civilization revolution", "asWikiQ": "বিশ্ব ইতিহাস বিশ্বযুদ্ধ সভ্যতা", "newsQ": "World history archaeology discovery", "wiki": "Human history"}, {"id": "battles", "lbl": "ঐতিহাসিক যুদ্ধ ও সন্ধি", "title": "ভাৰত, অসম ও বিশ্বৰ নিৰ্ণায়ক যুদ্ধ আৰু সন্ধিসমূহ", "en": "Decisive Battles & Historic Treaties", "desc": "শৰাইঘাট (১৬৭১), ইটাখুলি (১৬৮২), ইয়াণ্ডাবু সন্ধি (১৮২৬), পথৰুঘাট (১৮৯৪), পাণিপথ, পলাশী, কলিংগ আৰু বিশ্বযুদ্ধৰ সন্ধিসমূহ।", "wikiQ": "Battle of Saraighat Treaty of Yandabo Indian battles", "asWikiQ": "শৰাইঘাটৰ যুদ্ধ ইয়াণ্ডাবু সন্ধি", "newsQ": "Battle of Saraighat Lachit Borphukan historic anniversary", "wiki": "Battle of Saraighat"}, {"id": "otd", "lbl": "📅 আজিৰ ইতিহাস (LIVE)", "title": "আজিৰ দিনটোত বিশ্ব ইতিহাস (On This Day — Live)", "en": "Live Historical Events & Milestones on Today's Date", "desc": "প্ৰতিদিনে ৱিকিপিডিয়াৰ পৰা পোনপটীয়াকৈ সংগৃহীত আজিৰ তাৰিখৰ বিশ্বৰ ঐতিহাসিক ঘটনা, জন্মদিন ও মাইলৰ খুঁটি। যিকোনো ঘটনাত টিপি সম্পূৰ্ণ বিৱৰণ পঢ়ক।", "wikiQ": "Today in history", "asWikiQ": "ইতিহাস", "newsQ": "On this day in history India", "wiki": "History"}], "geo": [{"id": "assam", "lbl": "অসম ভূগোল", "title": "অসমৰ ভূ-প্ৰকৃতি, সীমা, চাহ ও খনিজ সম্পদ", "en": "Physical & Economic Geography of Assam", "desc": "৭৮,৪৩৮ বৰ্গ কি.মি. বিস্তৃত অসমৰ উপত্যকা, পাৰ্বত্য অঞ্চল, ৩৫খন জিলা, চাহ উদ্যোগ, ৪টা শোধনাগাৰ আৰু GI টেগ সামগ্ৰী।", "wikiQ": "Geography of Assam Brahmaputra valley", "asWikiQ": "অসমৰ ভূগোল ব্ৰহ্মপুত্ৰ মাজুলী", "newsQ": "Assam geography Brahmaputra bridge infrastructure", "wiki": "Geography of Assam"}, {"id": "districts", "lbl": "৩৫ জিলা (Live)", "title": "অসমৰ ৩৫খন জিলা, সদৰ ও লাইভ তথ্য", "en": "Interactive Directory of All 35 Assam Districts", "desc": "প্ৰতিখন জিলাত টিপি তাৰ সদৰ, মণ্ডল, লাইভ অসমীয়া-ইংৰাজী ৱিকিপিডিয়া আৰু জিলাখনৰ শেহতীয়া বাতৰি চাওক।", "wikiQ": "Districts of Assam", "asWikiQ": "অসমৰ জিলা", "newsQ": "Assam districts administration development", "wiki": "List of districts of Assam"}, {"id": "parks", "lbl": "উদ্যান ও নদ-নদী", "title": "অসমৰ ৮খন ৰাষ্ট্ৰীয় উদ্যান, অভয়াৰণ্য ও নদ-নদী", "en": "8 National Parks, Sanctuaries, Ramsar & Rivers", "desc": "কাজিৰঙা, মানাহ, নামেৰী, ডিব্ৰু-চৈখোৱা, ওৰাং, ৰাইমনা, দিহিং পাটকাই, শিখনা জৌহৌলাও, দীপৰ বিল, ব্ৰহ্মপুত্ৰ ও বৰাক উপনৈসমূহ।", "wikiQ": "National parks of Assam Kaziranga Manas Brahmaputra", "asWikiQ": "কাজিৰঙা মানাহ ৰাষ্ট্ৰীয় উদ্যান অসম", "newsQ": "Kaziranga Manas Assam wildlife national park", "wiki": "List of national parks of Assam"}, {"id": "india", "lbl": "ভাৰত ভূগোল", "title": "ভাৰত ও উত্তৰ-পূব (সাতভনী + ছিকিম)ৰ ভূগোল", "en": "Geography of India & Northeast India", "desc": "হিমালয়, গংগা-ব্ৰহ্মপুত্ৰ-সিন্ধু নদী তন্ত্ৰ, পশ্চিমঘাট, বান্ধ, মৌচুমী জলবায়ু আৰু উত্তৰ-পূবৰ জৈৱ-বৈচিত্ৰ্য।", "wikiQ": "Geography of India Himalayas rivers Northeast India", "asWikiQ": "ভাৰতৰ ভূগোল উত্তৰ-পূব ভাৰত", "newsQ": "India geography monsoon Himalayas rivers", "wiki": "Geography of India"}, {"id": "world", "lbl": "বিশ্ব ভূগোল", "title": "মহাদেশ, মহাসাগৰ, জলসন্ধি ও সৌৰজগত", "en": "World Physical Geography, Oceans & Strategic Straits", "desc": "৭খন মহাদেশ, ৫খন মহাসাগৰ, মাউণ্ট এভাৰেষ্ট, আমাজন, হৰমুজ-মালাক্কা-চুৱেজ বাণিজ্য পথ আৰু পৃথিৱীৰ বায়ুমণ্ডল।", "wikiQ": "Physical geography continents oceans straits", "asWikiQ": "পৃথিৱী মহাদেশ মহাসাগৰ", "newsQ": "World geography climate oceans volcanic", "wiki": "Geography"}, {"id": "countries", "lbl": "🌍 ১৯৫+ দেশ (LIVE)", "title": "বিশ্বৰ ১৯৫+ দেশৰ লাইভ তথ্য ভঁৰাল (Live Countries)", "en": "Live Interactive Explorer of Every Country on Earth", "desc": "মহাদেশ অনুসৰি বিশ্বৰ যিকোনো দেশৰ ৰাজধানী, জনসংখ্যা, মুদ্ৰা, ভাষা, মাটিকালি, পতাকা আৰু লাইভ ৱিকিপিডিয়া পঢ়ক।", "wikiQ": "List of sovereign states", "asWikiQ": "পৃথিৱীৰ দেশসমূহ", "newsQ": "World countries diplomacy economy", "wiki": "List of sovereign states"}], "polity": [{"id": "all", "lbl": "সকলো (All)", "title": "সংবিধান, অসম ৰাজনীতি, বিত্ত ও বিশ্ব কূটনীতি", "en": "Complete Polity, Economy & International Relations", "desc": "ভাৰতীয় সংবিধান, মৌলিক অধিকাৰ, অসম বিধানসভা, RBI মুদ্ৰা নীতি, GST, BNS ২০২৪ আৰু বিশ্ব কূটনীতিৰ পূৰ্ণাংগ তথ্য।", "wikiQ": "Constitution of India Indian polity governance", "asWikiQ": "ভাৰতৰ সংবিধান অসম বিধানসভা", "newsQ": "India Constitution Parliament Supreme Court", "wiki": "Constitution of India"}, {"id": "const", "lbl": "সংবিধান ও অধিকাৰ", "title": "ভাৰতীয় সংবিধান, অনুচ্ছেদ, মৌলিক অধিকাৰ ও সংশোধনী", "en": "Indian Constitution, Articles, Writs & Amendments", "desc": "প্ৰস্তাৱনা, অংশ ৩ মৌলিক অধিকাৰ (১২–৩৫), DPSP, মৌলিক কৰ্তব্য, সংসদ, উচ্চতম ন্যায়ালয় আৰু গুৰুত্বপূৰ্ণ সংশোধনী।", "wikiQ": "Fundamental rights in India Constitutional amendments", "asWikiQ": "ভাৰতীয় সংবিধান মৌলিক অধিকাৰ", "newsQ": "Supreme Court of India Constitution verdict", "wiki": "Fundamental rights in India"}, {"id": "assam_pol", "lbl": "অসম ৰাজনীতি ও ষষ্ঠ অনুসূচী", "title": "অসম বিধানসভা, গুৱাহাটী উচ্চ ন্যায়ালয় ও BTR/KAAC/DHAC", "en": "Assam Governance, Assembly & Sixth Schedule Councils", "desc": "১২৬খন বিধানসভা আসন, ১৪ লোকসভা, ৭ ৰাজ্যসভা, ষষ্ঠ অনুসূচীৰ ৩খন স্বায়ত্তশাসিত পৰিষদ আৰু অসমৰ প্ৰশাসনিক ব্যৱস্থা।", "wikiQ": "Politics of Assam Sixth Schedule Bodoland Karbi Anglong", "asWikiQ": "অসম বিধানসভা গুৱাহাটী উচ্চ ন্যায়ালয়", "newsQ": "Assam Legislative Assembly Dispur Cabinet BTR", "wiki": "Assam Legislative Assembly"}, {"id": "econ", "lbl": "RBI, GST ও বজাৰ", "title": "ভাৰতীয় অৰ্থনীতি, RBI মুদ্ৰা নীতি, SEBI ও শ্বেয়াৰ বজাৰ", "en": "Indian Economy, RBI Policy, GST & Capital Markets", "desc": "RBI MPC ও Repo Rate, কেন্দ্ৰীয় বাজেট, GST, SEBI, NSE Nifty 50, BSE Sensex, MCX আৰু বেংকিং ব্যৱস্থা।", "wikiQ": "Economy of India Reserve Bank of India SEBI GST", "asWikiQ": "ভাৰতৰ অৰ্থনীতি ভাৰতীয় ৰিজাৰ্ভ বেংক", "newsQ": "RBI Repo Rate Nifty Sensex India GDP GST", "wiki": "Economy of India"}, {"id": "geo_pol", "lbl": "বিশ্ব কূটনীতি ও আইন", "title": "UN, G20, BRICS+, QUAD, Act East ও BNS ২০২৪", "en": "Global Geopolitics, Multilateral Forums & New Indian Laws", "desc": "ৰাষ্ট্ৰসংঘ, BRICS+, QUAD, ASEAN-অসম Act East কৰিডৰ আৰু ১ জুলাই ২০২৪ৰ পৰা কাৰ্যকৰী হোৱা BNS, BNSS ও BSA আইন।", "wikiQ": "Foreign relations of India BRICS QUAD Bharatiya Nyaya Sanhita", "asWikiQ": "ৰাষ্ট্ৰসংঘ ভাৰতৰ বৈদেশিক নীতি", "newsQ": "India foreign policy BRICS G20 QUAD ASEAN", "wiki": "Act East policy"}], "science": [{"id": "all", "lbl": "সকলো (All)", "title": "বিজ্ঞান, ISRO, চিকিৎসা, AI ও পৰিৱেশ ভঁৰাল", "en": "Complete Science, Space, Health & Tech Encyclopedia", "desc": "মহাকাশ অভিযান, মানৱ শৰীৰ ও ঔষধ, পদাৰ্থ-ৰসায়ন বিজ্ঞান, কৃত্ৰিম বুদ্ধিমত্তা, অসমৰ ছেমিকণ্ডাক্টৰ ও জলবায়ু বিজ্ঞান।", "wikiQ": "Science technology ISRO India medicine", "asWikiQ": "বিজ্ঞান ইছৰো মহাকাশ", "newsQ": "ISRO science technology medicine discovery India", "wiki": "Science"}, {"id": "space", "lbl": "ISRO ও মহাকাশ", "title": "ISRO অভিযান: চন্দ্ৰযান-৩, আদিত্য-এল১, গগনযান ও জ্যোতিৰ্বিজ্ঞান", "en": "ISRO Space Missions, Satellites & Astronomy", "desc": "চন্দ্ৰযান-৩ দক্ষিণ মেৰু অৱতৰণ, আদিত্য-এল১, নিছাৰ (NISAR), গগনযান, LVM3/PSLV আৰু সৌৰজগত।", "wikiQ": "ISRO Chandrayaan-3 Aditya-L1 Gaganyaan space", "asWikiQ": "ভাৰতীয় মহাকাশ গৱেষণা সংস্থা চন্দ্ৰযান", "newsQ": "ISRO launch Gaganyaan Chandrayaan space mission", "wiki": "ISRO"}, {"id": "health", "lbl": "চিকিৎসা ও স্বাস্থ্য", "title": "মানৱ শৰীৰ, ভিটামিন, ফাৰ্মাচী, NTEP/TB ও জনস্বাস্থ্য", "en": "Human Biology, Pharmacy, Vaccines & Public Health", "desc": "মানৱ অংগ, তেজৰ গ্ৰুপ, ভিটামিন ও অভাৱজনিত ৰোগ, টীকাকৰণ, যক্ষ্মা নিৰ্মূল (NTEP/Ni-kshay) আৰু আধুনিক চিকিৎসা।", "wikiQ": "Human anatomy pharmacology vaccines public health India", "asWikiQ": "মানৱ শৰীৰ স্বাস্থ্য ভিটামিন", "newsQ": "India health medicine WHO vaccine AIIMS Guwahati", "wiki": "Human body"}, {"id": "physchem", "lbl": "পদাৰ্থ ও ৰসায়ন", "title": "পদাৰ্থবিজ্ঞান, ৰসায়ন বিজ্ঞান ও মৌলৰ পৰ্যাবৃত্ত তালিকা", "en": "Physics Laws, Chemistry & Periodic Table", "desc": "নিউটনৰ গতিসূত্ৰ, বিদ্যুৎ, পোহৰ-শব্দ, ১১৮টা মৌল, অম্ল-ক্ষাৰ (pH) আৰু দৈনন্দিন ৰাসায়নিক সংকেত।", "wikiQ": "Physics chemistry periodic table Newton laws", "asWikiQ": "পদাৰ্থ বিজ্ঞান ৰসায়ন বিজ্ঞান পৰ্যাবৃত্ত তালিকা", "newsQ": "Physics chemistry Nobel Prize breakthrough", "wiki": "Periodic table"}, {"id": "tech", "lbl": "AI, চিপ ও প্ৰযুক্তি", "title": "কৃত্ৰিম বুদ্ধিমত্তা (AI), অসম ছেমিকণ্ডাক্টৰ ও ডিজিটেল ইণ্ডিয়া", "en": "AI, Semiconductors (Jagiroad OSAT), 5G & UPI", "desc": "জেনেৰেটিভ AI, কোৱাণ্টাম কম্পিউটিং, জাগীৰোডত টাটা ছেমিকণ্ডাক্টৰ প্ৰকল্প, UPI আৰু চাইবাৰ নিৰাপত্তা।", "wikiQ": "Artificial intelligence semiconductor India UPI 5G", "asWikiQ": "কৃত্ৰিম বুদ্ধিমত্তা কম্পিউটাৰ প্ৰযুক্তি", "newsQ": "AI semiconductor Tata Jagiroad Assam tech 5G", "wiki": "Artificial intelligence"}, {"id": "climate", "lbl": "পৰিৱেশ ও জলবায়ু", "title": "জলবায়ু পৰিৱৰ্তন, সেউজ শক্তি ও উত্তৰ-পূব জৈৱ-বৈচিত্ৰ্য", "en": "Climate Science, Renewable Energy & NE Biodiversity", "desc": "গোলকীয় উষ্ণতা, Net Zero ২০৭০, সৌৰ-হাইড্ৰ'জেন শক্তি আৰু হিমালয়-ইণ্ডো-বাৰ্মা জৈৱ-বৈচিত্ৰ্য ক্ষেত্ৰ।", "wikiQ": "Climate change India renewable energy biodiversity Northeast", "asWikiQ": "পৰিৱেশ জলবায়ু পৰিৱৰ্তন জৈৱ-বৈচিত্ৰ্য", "newsQ": "Climate change renewable energy Assam environment wildlife", "wiki": "Biodiversity"}]};
 
       let worldSubTab = "news";
-      let newsCategory = "assam_as";
+      let newsCategory = "assam_tribune";
       let newsSubChipIdx = 0;
       let newsCustomQuery = "";
-      let newsCache = safeReadJSON("abhidhan_news_cache_v61", {});
+      let newsMaxDays = Number(localStorage.getItem("abhidhan_news_days") || "3");
+      if (![1, 3, 7].includes(newsMaxDays)) newsMaxDays = 3;
+      try { localStorage.removeItem("abhidhan_news_cache_v61"); } catch {}
+      let newsCache = safeReadJSON("abhidhan_news_cache_v64", {});
       let newsLoading = false;
       let newsError = "";
       let xahSub = "all";
@@ -2700,37 +2673,69 @@
       }
 
       function timeAgoLabel(pubStr) {
-        const ms = Date.parse(pubStr || "");
-        if (!ms || Number.isNaN(ms)) return "Live";
-        const mins = Math.max(1, Math.floor((Date.now() - ms) / 60000));
+        const ms = typeof pubStr === "number" ? pubStr : Date.parse(pubStr || "");
+        if (!ms || Number.isNaN(ms) || ms <= 0) return "";
+        const diffMs = Date.now() - ms;
+        if (diffMs < 0) return "Just now";
+        const mins = Math.max(1, Math.floor(diffMs / 60000));
         if (mins < 60) return `${mins}m ago`;
         const hrs = Math.floor(mins / 60);
         if (hrs < 24) return `${hrs}h ago`;
-        return `${Math.floor(hrs / 24)}d ago`;
+        const days = Math.floor(hrs / 24);
+        if (days === 1) return "Yesterday";
+        return `${days}d ago`;
       }
 
-      function decodeHtmlText(rawHtml, maxLen = 1800) {
+      function decodeHtmlText(rawHtml, maxLen = 2800) {
         if (!rawHtml) return "";
         try {
           const d = new DOMParser().parseFromString(String(rawHtml), "text/html");
-          d.querySelectorAll("script, style").forEach((n) => n.remove());
+          d.querySelectorAll("script, style, nav, footer, aside, noscript").forEach((n) => n.remove());
           return (d.body?.textContent || "").replace(/\s+/g, " ").trim().slice(0, maxLen);
         } catch {
           return String(rawHtml).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, maxLen);
         }
       }
 
-      function inferNewspaperSource(urlOrHost, fallback = "Live Feed") {
+      function decodeHtmlParagraphs(rawHtml, maxChars = 4200) {
+        if (!rawHtml) return "";
+        try {
+          const d = new DOMParser().parseFromString(String(rawHtml), "text/html");
+          d.querySelectorAll("script, style, nav, footer, aside, noscript, figure, iframe").forEach((n) => n.remove());
+          const ps = Array.from(d.querySelectorAll("p"))
+            .map((p) => (p.textContent || "").replace(/\s+/g, " ").trim())
+            .filter((t) => t.length > 28 && !/^(read also|also read|subscribe|advertisement|follow us|copyright)/i.test(t));
+          if (ps.length >= 2) return ps.join("\n\n").slice(0, maxChars);
+          return (d.body?.textContent || "").replace(/\s+/g, " ").trim().slice(0, maxChars);
+        } catch {
+          return decodeHtmlText(rawHtml, maxChars);
+        }
+      }
+
+      // Detect Google News RSS descriptions that merely repeat the headline + publisher name
+      function isDescDuplicateOfTitle(title, desc) {
+        const clean = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9\u0980-\u09FF]+/g, "");
+        const ct = clean(title), cd = clean(desc);
+        if (!cd || cd.length < 24) return true;
+        if (cd === ct || (ct.length > 18 && cd.startsWith(ct) && cd.length < ct.length + 42)) return true;
+        if (ct.length > 18 && ct.startsWith(cd)) return true;
+        return false;
+      }
+
+      // Block stale Assamese newspaper domains & Teer/lottery spam from polluting news feeds
+      const BLOCKED_NEWS_RX = /(asomiyapratidin\.in|niyomiyabarta\.com|dainikasam\.in|dainikjanambhumi\.co\.in|juwai\s*teer|shillong\s*teer|khanapara\s*teer|teer\s*result|lottery\s*sambad)/i;
+
+      function inferNewspaperSource(urlOrHost, fallback = "Live News") {
         const s = String(urlOrHost || "").toLowerCase();
         if (s.includes("assamtribune.com")) return "The Assam Tribune";
-        if (s.includes("asomiyapratidin.in")) return "অসমীয়া প্ৰতিদিন";
-        if (s.includes("niyomiyabarta.com")) return "নিয়মীয়া বাৰ্তা";
-        if (s.includes("dainikasam.in")) return "দৈনিক অসম";
-        if (s.includes("dainikjanambhumi")) return "দৈনিক জনমভূমি";
+        if (s.includes("nenow.in")) return "NorthEast Now";
         if (s.includes("sentinelassam.com")) return "The Sentinel Assam";
         if (s.includes("pratidintime.com")) return "Pratidin Time";
-        if (s.includes("etvbharat.com")) return "ETV Bharat অসম";
-        if (s.includes("news18.com")) return "News18 অসম";
+        if (s.includes("ndtv")) return "NDTV India";
+        if (s.includes("thehindu.com")) return "The Hindu";
+        if (s.includes("economictimes")) return "Economic Times";
+        if (s.includes("bbc.co.uk") || s.includes("bbc.com")) return "BBC News";
+        if (s.includes("etvbharat.com")) return "ETV Bharat";
         return fallback;
       }
 
@@ -2739,7 +2744,7 @@
         try {
           const doc = new DOMParser().parseFromString(xmlText, "text/xml");
           const feedTitle = (doc.querySelector("channel > title, feed > title")?.textContent || "").trim();
-          const nodes = Array.from(doc.querySelectorAll("item, entry")).slice(0, 32);
+          const nodes = Array.from(doc.querySelectorAll("item, entry")).slice(0, 40);
           for (const nd of nodes) {
             let title = decodeHtmlText(nd.querySelector("title")?.textContent || "", 260);
             if (!title) continue;
@@ -2751,16 +2756,21 @@
             }
             const linkEl = nd.querySelector("link");
             const link = (linkEl?.textContent || linkEl?.getAttribute("href") || "").trim();
-            const pub = (nd.querySelector("pubDate, updated, published")?.textContent || "").trim();
+            if (BLOCKED_NEWS_RX.test(`${title} ${link} ${source}`)) continue;
+
+            const pub = (nd.querySelector("pubDate, updated, published, dc\\:date")?.textContent || "").trim();
             const pubTs = pub ? (Date.parse(pub) || 0) : 0;
 
             const rawDesc = nd.querySelector("description, summary")?.textContent || "";
             let rawEncoded = "";
-            const encNodes = nd.getElementsByTagName("content:encoded");
-            if (encNodes && encNodes.length) rawEncoded = encNodes[0].textContent || "";
+            for (const tag of ["content:encoded", "content"]) {
+              const encNodes = nd.getElementsByTagName(tag);
+              if (encNodes && encNodes.length && (encNodes[0].textContent || "").length > rawEncoded.length) {
+                rawEncoded = encNodes[0].textContent || "";
+              }
+            }
             const fullRaw = rawEncoded.length > rawDesc.length ? rawEncoded : rawDesc;
 
-            // Extract article image thumbnail (media:content, media:thumbnail, enclosure, or inline <img>)
             let thumb = "";
             const encEl = nd.querySelector("enclosure[url]");
             if (encEl && /image|jpg|jpeg|png|webp/i.test((encEl.getAttribute("type") || "") + (encEl.getAttribute("url") || ""))) {
@@ -2777,17 +2787,21 @@
               if (imgM && /^https?:\/\//i.test(imgM[1])) thumb = imgM[1];
             }
 
-            let fullBody = decodeHtmlText(fullRaw, 2200);
+            let fullBody = decodeHtmlParagraphs(fullRaw, 4200);
             let desc = decodeHtmlText(rawDesc || rawEncoded, 360);
+            if (isDescDuplicateOfTitle(title, desc)) desc = "";
+            if (isDescDuplicateOfTitle(title, fullBody)) fullBody = "";
+            if (!desc && fullBody) desc = fullBody.replace(/\s+/g, " ").slice(0, 260);
+
             const isAsText = /[\u0980-\u09FF]/.test(title + " " + desc);
             if (isAsText) {
               title = fixAssameseScript(title);
               desc = fixAssameseScript(desc);
               fullBody = fixAssameseScript(fullBody);
             }
-            const cleanSource = source || sourceHint || inferNewspaperSource(link, feedTitle ? feedTitle.slice(0, 32) : "Live Feed");
+            const cleanSource = source || sourceHint || inferNewspaperSource(link, feedTitle ? feedTitle.slice(0, 32) : "Live News");
             items.push({
-              title, source: cleanSource, link, pub, pubTs, ago: timeAgoLabel(pub),
+              title, source: cleanSource, link, pub, pubTs, ago: timeAgoLabel(pubTs),
               desc, fullBody: fullBody.length > desc.length ? fullBody : desc, thumb,
               lang: isAsText ? "as" : defaultLang
             });
@@ -2796,103 +2810,205 @@
         return items;
       }
 
+      // Strict Newest-First Sort + Freshness Cutoff Gate (Eliminates ALL old/stale news!)
+      function sortAndFilterFreshNews(rawItems, maxDays = newsMaxDays) {
+        const now = Date.now();
+        const maxFuture = now + 12 * 3600000;
+        const strictCutoff = now - maxDays * 86400000;
+        const fallbackCutoff = now - Math.max(7, maxDays) * 86400000;
+
+        const dedup = [];
+        const seen = new Set();
+        for (const it of rawItems || []) {
+          if (!it || !it.title) continue;
+          if (BLOCKED_NEWS_RX.test(`${it.title} ${it.link || ""} ${it.source || ""}`)) continue;
+          const k = String(it.title).toLowerCase().replace(/[^a-z0-9\u0980-\u09FF]+/g, "").slice(0, 56);
+          if (!k || seen.has(k)) continue;
+          seen.add(k);
+          const ts = Number(it.pubTs) || (it.pub ? Date.parse(it.pub) || 0 : 0);
+          if (ts > maxFuture) continue;
+          dedup.push({ ...it, pubTs: ts, ago: timeAgoLabel(ts) || "Recent" });
+        }
+
+        // Sort strictly newest-first!
+        dedup.sort((a, b) => (b.pubTs || 0) - (a.pubTs || 0));
+
+        // 1) Strict freshness window (default 3 days / 24h / 7d)
+        const strictFresh = dedup.filter((it) => it.pubTs >= strictCutoff);
+        if (strictFresh.length >= 3) return strictFresh.slice(0, 32);
+
+        // 2) Graceful fallback up to 7 days max — NEVER show old months/years-old articles!
+        const weekFresh = dedup.filter((it) => it.pubTs >= fallbackCutoff);
+        if (weekFresh.length) return weekFresh.slice(0, 28);
+
+        // 3) Absolute hard ceiling: reject anything older than 14 days!
+        const hardCeiling = now - 14 * 86400000;
+        return dedup.filter((it) => it.pubTs >= hardCeiling).slice(0, 20);
+      }
+
       async function fetchSingleRssFeed(rssUrl, defaultLang, sourceHint = "") {
         try {
-          const xml = await fetchText(rssUrl, 12000);
+          const xml = await fetchText(rssUrl, 11000);
           const parsed = parseRssXmlItems(xml, defaultLang, sourceHint);
           if (parsed.length) return parsed;
         } catch {}
         try {
-          const j = await fetchJSON(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}`, {}, 10000);
+          const j = await fetchJSON(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}`, {}, 9500);
           const arr = Array.isArray(j?.items) ? j.items : [];
           if (arr.length) {
-            return arr.slice(0, 28).map((it) => {
+            const out = [];
+            for (const it of arr.slice(0, 32)) {
               let t = decodeHtmlText(it.title || "", 260);
-              let rawBody = decodeHtmlText(it.content || it.description || "", 2200);
+              if (!t || BLOCKED_NEWS_RX.test(`${t} ${it.link || ""}`)) continue;
+              let rawBody = decodeHtmlParagraphs(it.content || it.description || "", 4200);
               let desc = decodeHtmlText(it.description || it.content || "", 360);
+              if (isDescDuplicateOfTitle(t, desc)) desc = "";
+              if (isDescDuplicateOfTitle(t, rawBody)) rawBody = "";
+              if (!desc && rawBody) desc = rawBody.replace(/\s+/g, " ").slice(0, 260);
               const isAsT = /[\u0980-\u09FF]/.test(t + " " + desc);
               if (isAsT) { t = fixAssameseScript(t); desc = fixAssameseScript(desc); rawBody = fixAssameseScript(rawBody); }
               const thumb = it.thumbnail || it.enclosure?.link || "";
-              return {
+              const pubTs = it.pubDate ? (Date.parse(it.pubDate) || 0) : 0;
+              out.push({
                 title: t,
                 source: sourceHint || inferNewspaperSource(it.link || rssUrl, String(it.author || j.feed?.title || "Live News").slice(0, 34)),
-                link: it.link || "", pub: it.pubDate || "", pubTs: it.pubDate ? (Date.parse(it.pubDate) || 0) : 0,
-                ago: timeAgoLabel(it.pubDate), desc, fullBody: rawBody.length > desc.length ? rawBody : desc,
+                link: it.link || "", pub: it.pubDate || "", pubTs,
+                ago: timeAgoLabel(pubTs), desc, fullBody: rawBody.length > desc.length ? rawBody : desc,
                 thumb: /^https?:\/\//i.test(thumb) ? thumb : "",
                 lang: isAsT ? "as" : defaultLang
-              };
-            });
+              });
+            }
+            return out;
           }
         } catch {}
         return [];
       }
 
-      async function fetchRssUrls(urls, defaultLang, mergeAll = false, sourceHint = "") {
+      async function fetchRssUrls(urls, defaultLang, mergeAll = false, sourceHint = "", maxDays = newsMaxDays) {
         if (mergeAll && urls.length > 1) {
           const batches = await Promise.all(urls.map((u) => fetchSingleRssFeed(u, defaultLang, sourceHint).catch(() => [])));
-          const merged = [];
-          const seen = new Set();
-          for (const arr of batches) {
-            for (const it of arr) {
-              const k = String(it.title || "").toLowerCase().replace(/\s+/g, " ").slice(0, 65);
-              if (!k || seen.has(k)) continue;
-              seen.add(k);
-              merged.push(it);
-            }
-          }
-          merged.sort((a, b) => (b.pubTs || 0) - (a.pubTs || 0));
-          return merged.slice(0, 36);
+          return sortAndFilterFreshNews(batches.flat(), maxDays);
         }
         for (const rssUrl of urls) {
           const parsed = await fetchSingleRssFeed(rssUrl, defaultLang, sourceHint);
-          if (parsed.length) return parsed;
+          const fresh = sortAndFilterFreshNews(parsed, maxDays);
+          if (fresh.length) return fresh;
         }
         return [];
       }
 
+      // Live Full-Article Reader Extractor (Fetches real multi-paragraph news story when RSS only had a headline!)
+      const fullArticleCache = {};
+      async function fetchLiveFullArticle(articleUrl, fallbackTitle = "") {
+        const u = String(articleUrl || "").trim();
+        if (!u || !/^https?:\/\//i.test(u)) return null;
+        if (fullArticleCache[u]) return fullArticleCache[u];
+
+        // Route 1: Direct HTML fetch (works seamlessly via CapacitorHttp on non-Google-redirect publisher URLs!)
+        if (!u.includes("news.google.com/")) {
+          try {
+            const html = await fetchText(u, 11000);
+            if (html && html.length > 600) {
+              const doc = new DOMParser().parseFromString(html, "text/html");
+              const ogImg = doc.querySelector('meta[property="og:image"], meta[name="twitter:image"]')?.getAttribute("content") || "";
+              const ogDesc = doc.querySelector('meta[property="og:description"], meta[name="description"]')?.getAttribute("content") || "";
+              doc.querySelectorAll("script, style, nav, header, footer, aside, form, noscript, iframe, .ad, .ads, .related, .comments").forEach((n) => n.remove());
+              const root = doc.querySelector("article, main, [itemprop='articleBody'], .article-body, .story-content, .entry-content, .post-content") || doc.body;
+              const paras = Array.from(root ? root.querySelectorAll("p") : [])
+                .map((p) => (p.textContent || "").replace(/\s+/g, " ").trim())
+                .filter((t) => t.length >= 42 && !/^(read also|also read|subscribe|sign up|advertisement|follow us|copyright|all rights reserved|click here|download)/i.test(t));
+              const uniqueParas = [...new Set(paras)].slice(0, 14);
+              const body = uniqueParas.join("\n\n").slice(0, 4600);
+              if (body.length >= 160 || ogDesc.length >= 90) {
+                const res = {
+                  text: body.length >= 160 ? body : ogDesc.trim(),
+                  thumb: /^https?:\/\//i.test(ogImg) ? ogImg : ""
+                };
+                fullArticleCache[u] = res;
+                return res;
+              }
+            }
+          } catch {}
+        }
+
+        // Route 2: Free Jina Reader extraction (resolves Google News redirects & JS-rendered news sites cleanly!)
+        try {
+          const jinaTxt = await fetchText(`https://r.jina.ai/${u}`, 14000);
+          if (jinaTxt && jinaTxt.length > 200) {
+            const lines = jinaTxt
+              .replace(/^Title:.*\n/gm, "")
+              .replace(/^URL Source:.*\n/gm, "")
+              .replace(/^Published Time:.*\n/gm, "")
+              .replace(/^Markdown Content:\s*/gm, "")
+              .replace(/!\[[^\]]*\]\([^)]+\)/g, "")
+              .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+              .split(/\n{2,}/)
+              .map((p) => p.replace(/[#*_`>]+/g, "").replace(/\s+/g, " ").trim())
+              .filter((p) => p.length >= 50 && !/^(sign in|subscribe|cookie|privacy|advertisement|related|menu|home|trending|follow us|copyright|read more)/i.test(p));
+            const cleanParas = [...new Set(lines)].slice(0, 12).join("\n\n").slice(0, 4600);
+            if (cleanParas.length >= 140) {
+              const res = { text: cleanParas, thumb: "" };
+              fullArticleCache[u] = res;
+              return res;
+            }
+          }
+        } catch {}
+
+        return null;
+      }
+
       async function fetchLiveNewsCategory(cat, force = false) {
         const customQ = newsCustomQuery.trim();
-        const cacheKey = customQ ? `q:${customQ.toLowerCase()}` : cat;
+        const cacheKey = `${customQ ? `q:${customQ.toLowerCase()}` : cat}|d${newsMaxDays}`;
         const cached = newsCache[cacheKey];
-        if (!force && cached && (Date.now() - cached.ts) < 600000 && cached.items.length) return cached.items;
+        // Freshness-first 4-minute cache TTL + re-verify items are still within window
+        if (!force && cached && (Date.now() - cached.ts) < 240000 && cached.items.length) {
+          const stillFresh = sortAndFilterFreshNews(cached.items, newsMaxDays);
+          if (stillFresh.length) return stillFresh;
+        }
         newsLoading = true; newsError = "";
         const hostEl = document.getElementById("newsFeedBox");
-        if (hostEl) hostEl.innerHTML = `<div class="card no-anim"><div class="skel" style="width:45%"></div><div class="skel" style="width:94%;height:46px;"></div><div class="skel" style="width:88%;height:46px;"></div></div>`;
+        if (hostEl) hostEl.innerHTML = `<div class="card no-anim"><div class="skel" style="width:45%"></div><div class="skel" style="width:94%;height:52px;"></div><div class="skel" style="width:88%;height:52px;"></div></div>`;
 
+        const whenTag = newsMaxDays <= 1 ? "when:1d" : newsMaxDays <= 3 ? "when:3d" : "when:7d";
         let urls = [], defLang = "en", mergeAll = false, sourceHint = "";
         if (customQ) {
-          const isAsDomain = /(asomiyapratidin|niyomiyabarta|dainikasam|dainikjanambhumi|etvbharat\.com\/as|assam\.news18)/i.test(customQ);
-          const isAsQ = /[\u0980-\u09FF]/.test(customQ) || isAsDomain;
+          const qFresh = /\bwhen:\d+[dh]\b/i.test(customQ) ? customQ : `${customQ} ${whenTag}`;
+          const isAsQ = /[\u0980-\u09FF]/.test(customQ);
           defLang = isAsQ ? "as" : "en";
           urls = isAsQ
             ? [
-                `https://news.google.com/rss/search?q=${encodeURIComponent(customQ)}&hl=as&gl=IN&ceid=IN:as`,
-                `https://news.google.com/rss/search?q=${encodeURIComponent(customQ)}&hl=en-IN&gl=IN&ceid=IN:en`
+                `https://news.google.com/rss/search?q=${encodeURIComponent(qFresh)}&hl=as&gl=IN&ceid=IN:as`,
+                `https://news.google.com/rss/search?q=${encodeURIComponent(qFresh)}&hl=en-IN&gl=IN&ceid=IN:en`
               ]
-            : [`https://news.google.com/rss/search?q=${encodeURIComponent(customQ)}&hl=en-IN&gl=IN&ceid=IN:en`];
+            : [`https://news.google.com/rss/search?q=${encodeURIComponent(qFresh)}&hl=en-IN&gl=IN&ceid=IN:en`];
         } else {
           const cfg = LIVE_NEWS_FEEDS[cat] || LIVE_NEWS_FEEDS.assam_tribune;
-          urls = cfg.urls; defLang = cfg.lang; mergeAll = cfg.mode === "merge"; sourceHint = cfg.sourceTag || "";
+          urls = cfg.urls.map((u) => u.includes("news.google.com/rss/search?") ? u.replace(/when:\d+d/gi, whenTag) : u);
+          defLang = cfg.lang; mergeAll = cfg.mode === "merge"; sourceHint = cfg.sourceTag || "";
         }
 
-        const parsed = await fetchRssUrls(urls, defLang, mergeAll, sourceHint);
+        const parsed = await fetchRssUrls(urls, defLang, mergeAll, sourceHint, newsMaxDays);
         newsLoading = false;
         if (parsed.length) {
           newsCache[cacheKey] = { ts: Date.now(), items: parsed };
           try {
             const compact = {};
-            Object.entries(newsCache).slice(-10).forEach(([k, v]) => {
-              if (v && Array.isArray(v.items)) compact[k] = { ts: v.ts, items: v.items.slice(0, 15) };
+            Object.entries(newsCache).slice(-8).forEach(([k, v]) => {
+              if (v && Array.isArray(v.items)) compact[k] = { ts: v.ts, items: v.items.slice(0, 14) };
             });
-            safeSaveJSON("abhidhan_news_cache_v61", compact);
+            safeSaveJSON("abhidhan_news_cache_v64", compact);
           } catch {}
           return parsed;
         }
         if (cached && Array.isArray(cached.items) && cached.items.length) {
-          toast("Offline — showing last saved headlines");
-          return cached.items;
+          const freshCached = sortAndFilterFreshNews(cached.items, Math.max(7, newsMaxDays));
+          if (freshCached.length) {
+            toast("Offline — showing recent saved articles");
+            return freshCached;
+          }
         }
-        newsError = "Could not load live headlines — check internet & tap Refresh";
+        newsError = `No fresh news in the last ${newsMaxDays === 1 ? "24 hours" : newsMaxDays + " days"} — try switching to 3 Days / 7 Days or tap Refresh.`;
         return [];
       }
 
@@ -2975,7 +3091,9 @@
       }
 
       // Universal Deep-Detail Knowledge & News Reader Sheet (`#kbDetailSheet`) — Infinite Drill-Down!
-      function openKbDetailSheet({ badge, title, subtitle = "", asBody = "", enBody = "", works = "", facts = [], wiki = "", wikiLang = "en", autoWiki = false, thumb = "", link = "", newsQuery = "", aiPrompt = "" }) {
+      let kbsSeq = 0;
+      function openKbDetailSheet({ badge, title, subtitle = "", asBody = "", enBody = "", works = "", facts = [], wiki = "", wikiLang = "en", autoWiki = false, autoFullArticle = false, thumb = "", link = "", newsQuery = "", aiPrompt = "" }) {
+        const myKbsSeq = ++kbsSeq;
         haptic(8);
         const sheet = document.getElementById("kbDetailSheet");
         const bdg = document.getElementById("kbSheetBadge");
@@ -2991,6 +3109,7 @@
             <button class="pill" id="kbsSpkAs" style="height:31px;font-size:0.74rem;padding:0 11px;">${SVG_ICONS.voiceAs}<span>অসমীয়া শুনক</span></button>
             <button class="pill" id="kbsSpkEn" style="height:31px;font-size:0.74rem;padding:0 11px;">${SVG_ICONS.speaker}<span>Listen EN</span></button>
             <button class="pill" id="kbsReaderBtn" style="height:31px;font-size:0.74rem;padding:0 11px;">📖 Tap Reader</button>
+            <button class="pill" id="kbsTrAsBtn" style="height:31px;font-size:0.74rem;padding:0 11px;">অসমীয়াত পঢ়ক</button>
             <button class="pill" id="kbsSaveBtn" style="height:31px;font-size:0.74rem;padding:0 11px;">${savedKbItems.some((x) => x.title === title) ? "★ Saved" : "☆ Save"}</button>
             <button class="pill" id="kbsCopyBtn" style="height:31px;font-size:0.74rem;padding:0 11px;">${SVG_ICONS.copy}<span>Copy</span></button>
             <button class="pill" id="kbsCardBtn" style="height:31px;font-size:0.74rem;padding:0 11px;">${SVG_ICONS.imgCard}<span>PNG</span></button>
@@ -3001,13 +3120,15 @@
             <div class="sec-lbl">প্ৰধান সৃষ্টি ও গ্ৰন্থসমূহ (Major Works)</div>
             <div class="box-item" lang="as" style="font-size:0.88rem;font-weight:700;line-height:1.55;">${esc(works)}</div>` : ""}
 
-          ${asBody ? `
+          <div id="kbsAsBodyWrap">${asBody ? `
             <div class="sec-lbl">বিস্তাৰিত বিৱৰণ (অসমীয়াত)</div>
-            <div class="box-item" lang="as" style="font-size:0.93rem;line-height:1.78;">${esc(asBody)}</div>` : ""}
+            <div class="box-item article-prose" lang="as">${esc(asBody)}</div>` : ""}</div>
 
-          ${enBody ? `
-            <div class="sec-lbl">Detailed Overview (English)</div>
-            <div class="box-item" style="font-size:0.87rem;line-height:1.62;color:var(--text-2);">${esc(enBody)}</div>` : ""}
+          <div id="kbsEnBodyWrap">${enBody ? `
+            <div class="sec-lbl">Full Article &amp; Details (English)</div>
+            <div class="box-item article-prose" style="color:var(--text-2);">${esc(enBody)}</div>` : ""}</div>
+
+          <div id="kbsLiveArtStatus"></div>
 
           ${Array.isArray(facts) && facts.length ? `
             <div class="sec-lbl">গুৰুত্বপূৰ্ণ তথ্য ও পৰীক্ষাৰ মূল কথা (Key Exam Facts)</div>
@@ -3080,6 +3201,7 @@
           if (!slot) return;
           slot.innerHTML = `<div class="box-item"><div class="skel" style="width:50%"></div><div class="skel" style="width:95%;height:68px;"></div></div>`;
           const res = await fetchLiveWikipediaDetail(wiki, wikiLang);
+          if (myKbsSeq !== kbsSeq) return;
           if (!res) {
             slot.innerHTML = `<div class="box-item" style="color:var(--text-2);">Could not load Wikipedia right now. Check internet or try AI Notes.</div>`;
             return;
@@ -3115,6 +3237,63 @@
           });
         };
 
+        const paintArticleBody = (langCode, txt, label) => {
+          if (myKbsSeq !== kbsSeq || !txt) return;
+          if (langCode === "as") {
+            liveAsTxt = fixAssameseScript(txt);
+            const w = document.getElementById("kbsAsBodyWrap");
+            if (w) w.innerHTML = `<div class="sec-lbl">${esc(label || "বিস্তাৰিত বিৱৰণ (অসমীয়াত)")}</div><div class="box-item article-prose" lang="as">${esc(liveAsTxt)}</div>`;
+          } else {
+            liveEnTxt = txt;
+            const w = document.getElementById("kbsEnBodyWrap");
+            if (w) w.innerHTML = `<div class="sec-lbl">${esc(label || "Full Article & Details (English)")}</div><div class="box-item article-prose">${esc(liveEnTxt)}</div>`;
+          }
+        };
+
+        // 1-Tap Free Translation to Pure Assamese (0 Gemini quota!)
+        document.getElementById("kbsTrAsBtn").onclick = async (ev) => {
+          haptic(6);
+          const src = (liveEnTxt || title || "").slice(0, 1400).trim();
+          if (!src) return;
+          const btn = ev.currentTarget;
+          btn.textContent = "অনুবাদ হৈ আছে...";
+          try {
+            const chunks = src.split(/\n{2,}/).slice(0, 5);
+            const trParts = [];
+            for (const ch of chunks) {
+              if (!ch.trim()) continue;
+              const r = await googleGtxTranslate(ch.slice(0, 480), "auto", "as");
+              if (r && r.trans) trParts.push(r.trans);
+            }
+            if (trParts.length && myKbsSeq === kbsSeq) {
+              paintArticleBody("as", trParts.join("\n\n"), "অসমীয়া অনুবাদ (Full Article)");
+              toast("Translated full article into অসমীয়া!");
+            }
+          } catch { toast("Could not translate offline"); }
+          finally { if (myKbsSeq === kbsSeq) btn.textContent = "অসমীয়াত পঢ়ক"; }
+        };
+
+        // Auto-load real multi-paragraph full article when tapping a news story whose RSS snippet was short!
+        if (autoFullArticle && link && (liveEnTxt.length + liveAsTxt.length) < 420) {
+          const stBox = document.getElementById("kbsLiveArtStatus");
+          if (stBox) stBox.innerHTML = `<div class="box-item" style="margin-top:8px;"><div style="font-size:0.74rem;font-weight:700;color:var(--accent);margin-bottom:6px;">📰 Loading full article details...</div><div class="skel" style="width:94%"></div><div class="skel" style="width:82%"></div></div>`;
+          fetchLiveFullArticle(link, title).then((art) => {
+            if (myKbsSeq !== kbsSeq) return;
+            const st = document.getElementById("kbsLiveArtStatus");
+            if (st) st.innerHTML = "";
+            if (art && art.text) {
+              const isAsArt = /[\u0980-\u09FF]/.test(art.text);
+              paintArticleBody(isAsArt ? "as" : "en", art.text, isAsArt ? "সম্পূৰ্ণ বাতৰি (অসমীয়া)" : "Full News Report (Live Reader)");
+              if (art.thumb) {
+                const tw = document.getElementById("kbsThumbWrap");
+                if (tw && !tw.innerHTML) tw.innerHTML = `<img class="kbs-hero-img" src="${esc(art.thumb)}" alt="${esc(title)}" />`;
+              }
+            } else if (!liveEnTxt && !liveAsTxt && st) {
+              st.innerHTML = `<div class="box-item" style="margin-top:8px;font-size:0.8rem;color:var(--text-2);">Publisher blocks inline extraction — tap <strong>✦ AI Notes</strong> for a complete Assamese + English summary, or <strong>Open Source ↗</strong> to read directly.</div>`;
+            }
+          });
+        }
+
         const wikiBtn = document.getElementById("kbsWikiBtn");
         if (wikiBtn) wikiBtn.onclick = loadFullWikiIntoSlot;
         if (autoWiki && wiki) loadFullWikiIntoSlot();
@@ -3125,10 +3304,12 @@
           slot.innerHTML = `<div class="box-item"><div class="skel" style="width:48%"></div><div class="skel" style="width:94%;height:56px;"></div></div>`;
           const qn = (newsQuery || wiki || title).replace(/\([^)]*\)/g, "").trim().slice(0, 80);
           const isAsQ = /[\u0980-\u09FF]/.test(qn);
+          const qnFresh = `${qn} when:3d`;
           const urls = isAsQ
-            ? [`https://news.google.com/rss/search?q=${encodeURIComponent(qn)}&hl=as&gl=IN&ceid=IN:as`, `https://news.google.com/rss/search?q=${encodeURIComponent(qn)}&hl=en-IN&gl=IN&ceid=IN:en`]
-            : [`https://news.google.com/rss/search?q=${encodeURIComponent(qn)}&hl=en-IN&gl=IN&ceid=IN:en`];
-          const items = await fetchRssUrls(urls, isAsQ ? "as" : "en");
+            ? [`https://news.google.com/rss/search?q=${encodeURIComponent(qnFresh)}&hl=as&gl=IN&ceid=IN:as`, `https://news.google.com/rss/search?q=${encodeURIComponent(qnFresh)}&hl=en-IN&gl=IN&ceid=IN:en`]
+            : [`https://news.google.com/rss/search?q=${encodeURIComponent(qnFresh)}&hl=en-IN&gl=IN&ceid=IN:en`];
+          const items = await fetchRssUrls(urls, isAsQ ? "as" : "en", false, "", 5);
+          if (myKbsSeq !== kbsSeq) return;
           if (!items.length) {
             slot.innerHTML = `<div class="box-item" style="color:var(--text-2);">No live news headlines found for “${esc(qn)}” right now.</div>`;
             return;
@@ -6376,9 +6557,8 @@ Return ONLY valid JSON with these exact keys:
             </div>
             <div class="world-quick-pills">
               <button class="wq-pill" data-wjump="news:assam_tribune">📰 Assam Tribune</button>
-              <button class="wq-pill" data-wjump="news:as_papers">🗞 অসমীয়া কাকত</button>
-              <button class="wq-pill" data-wjump="news:asomiya_pratidin">🗞 প্ৰতিদিন</button>
-              <button class="wq-pill" data-wjump="news:niyomiya_barta">🗞 নিয়মীয়া বাৰ্তা</button>
+              <button class="wq-pill" data-wjump="news:assam_en">🔴 Assam Live</button>
+              <button class="wq-pill" data-wjump="news:india">🇮🇳 India</button>
               <button class="wq-pill" data-wjump="news:finance">📈 Finance</button>
               <button class="wq-pill" data-wjump="news:world">🌍 World</button>
               <button class="wq-pill" data-wjump="xahitya:">📚 অসমীয়া সাহিত্য</button>
@@ -7910,13 +8090,19 @@ Return strictly valid JSON:
           // --- SUB-TAB 1: 16-CHANNEL LIVE BREAKING NEWS + SUB-TOPIC CHIPS + CUSTOM SEARCH ---
           if (worldSubTab === "news") {
             const catKeys = Object.keys(LIVE_NEWS_FEEDS);
-            const activeCfg = LIVE_NEWS_FEEDS[newsCategory] || LIVE_NEWS_FEEDS.assam_as;
+            if (!LIVE_NEWS_FEEDS[newsCategory]) newsCategory = "assam_tribune";
+            const activeCfg = LIVE_NEWS_FEEDS[newsCategory] || LIVE_NEWS_FEEDS.assam_tribune;
             const subChips = activeCfg.subChips || [];
             wBody.innerHTML = `
               <div class="card ai-glow" style="padding:13px;">
                 <div class="row-center">
-                  <span class="badge ai" style="display:inline-flex;align-items:center;"><i class="live-dot"></i><span>LIVE NEWS • ${catKeys.length} CHANNELS</span></span>
+                  <span class="badge ai" style="display:inline-flex;align-items:center;"><i class="live-dot"></i><span>LIVE NEWS • ${catKeys.length} FRESH CHANNELS</span></span>
                   <button class="pill" id="newsRefreshBtn" style="height:28px;font-size:0.71rem;padding:0 10px;">${SVG_ICONS.refresh}<span>Refresh</span></button>
+                </div>
+                <div class="seg" style="margin-top:8px;">
+                  <button class="seg-b ${newsMaxDays === 1 ? "active" : ""}" data-ndays="1">Last 24h</button>
+                  <button class="seg-b ${newsMaxDays === 3 ? "active" : ""}" data-ndays="3">Last 3 Days</button>
+                  <button class="seg-b ${newsMaxDays === 7 ? "active" : ""}" data-ndays="7">Last 7 Days</button>
                 </div>
                 <div class="folder-strip" style="margin-top:9px;">
                   ${catKeys.map((ck) => `<button class="folder-chip ${!newsCustomQuery && newsCategory === ck ? "active" : ""}" data-ncat="${ck}">${esc(LIVE_NEWS_FEEDS[ck].label)}</button>`).join("")}
@@ -7926,16 +8112,9 @@ Return strictly valid JSON:
                     ${subChips.map(([slbl, sq], si) => `<button class="folder-chip ${newsSubChipIdx === si && (sq ? newsCustomQuery === sq : !newsCustomQuery) ? "active" : ""}" data-nsc="${si}" style="font-size:0.7rem;padding:4px 10px;">${esc(slbl)}</button>`).join("")}
                   </div>` : ""}
                 <div style="display:flex;gap:7px;margin-top:9px;">
-                  <input id="newsCustomInp" class="field" style="margin-top:0;padding:8px 12px;font-size:0.84rem;" placeholder="Search live news on ANY topic (Assam Tribune, Pratidin, Nifty, Tea)..." value="${esc(newsCustomQuery)}" />
+                  <input id="newsCustomInp" class="field" style="margin-top:0;padding:8px 12px;font-size:0.84rem;" placeholder="Search fresh news on ANY topic (Assam, Tribune, Nifty, Tea, ISRO)..." value="${esc(newsCustomQuery)}" />
                   <button class="go-btn" id="newsSearchGoBtn" style="height:38px;padding:0 13px;">Search</button>
                 </div>
-                ${activeCfg.paper ? `
-                  <div style="margin-top:8px;padding-top:7px;border-top:1px solid var(--border);">
-                    <div style="font-size:0.69rem;font-weight:800;color:var(--text-2);letter-spacing:0.03em;">🗞 OFFICIAL ASSAM NEWSPAPERS &amp; ePAPERS</div>
-                    <div class="epaper-strip">
-                      ${ASSAM_EPAPERS.map((ep, ei) => `<button class="epaper-pill" data-epaper="${ei}">${esc(ep.name)} ↗</button>`).join("")}
-                    </div>
-                  </div>` : ""}
               </div>
               <div id="newsFeedBox"></div>
             `;
@@ -7944,59 +8123,74 @@ Return strictly valid JSON:
               const fb = document.getElementById("newsFeedBox");
               if (!fb) return;
               if (!items || !items.length) {
-                fb.innerHTML = `<div class="card empty">${esc(newsError || "No headlines available right now. Tap Refresh.")}</div>`;
+                fb.innerHTML = `<div class="card empty">${esc(newsError || "No fresh news right now. Tap Refresh or switch to Last 7 Days.")}</div>`;
                 return;
               }
-              fb.innerHTML = items.map((it, idx) => `
+              const nowMs = Date.now();
+              fb.innerHTML = items.map((it, idx) => {
+                const ageHrs = it.pubTs ? ((nowMs - it.pubTs) / 3600000) : 99;
+                const isHot = ageHrs <= 8;
+                const hasRealDesc = Boolean(it.desc && !isDescDuplicateOfTitle(it.title, it.desc));
+                return `
                 <article class="news-card kb-card-tap lazy-item" data-ndetail="${idx}">
+                  <div class="row-between" style="margin-bottom:5px;align-items:center;">
+                    <span style="font-size:0.72rem;font-weight:800;color:var(--accent);">${esc(it.source)}</span>
+                    <span class="fresh-pill ${isHot ? "" : "mid"}">${isHot ? "● " : ""}${esc(it.ago || "Fresh")}</span>
+                  </div>
                   <div class="news-row-wrap">
                     ${it.thumb ? `<img class="news-thumb" src="${esc(it.thumb)}" alt="" loading="lazy" />` : ""}
                     <div style="flex:1;min-width:0;">
                       <div class="news-title" ${it.lang === "as" ? 'lang="as"' : ""}>${esc(it.title)}</div>
-                      ${it.desc ? `<div style="font-size:0.79rem;color:var(--text-2);margin-top:4px;line-height:1.45;" ${it.lang === "as" ? 'lang="as"' : ""}>${esc(it.desc.slice(0, 150))}${it.desc.length > 150 ? "..." : ""}</div>` : ""}
+                      ${hasRealDesc ? `<div class="news-lead-txt" ${it.lang === "as" ? 'lang="as"' : ""}>${esc(it.desc)}</div>` : `<div style="font-size:0.74rem;color:var(--text-2);margin-top:4px;">Tap to read full report &amp; Assamese translation →</div>`}
                     </div>
                   </div>
-                  <div class="news-meta">
-                    <span style="color:var(--accent);">${esc(it.source)}</span>
-                    <span>${esc(it.ago)} • Tap for full details →</span>
-                  </div>
-                  <div class="news-actions">
+                  <div class="news-actions" style="margin-top:9px;">
                     <button class="pill" data-nspk="${idx}" style="height:28px;font-size:0.71rem;padding:0 9px;">${SVG_ICONS.speaker}<span>Listen</span></button>
-                    <button class="pill" data-ndetail="${idx}" style="height:28px;font-size:0.71rem;padding:0 9px;">✦ Read &amp; AI Brief</button>
+                    <button class="pill" data-ndetail="${idx}" style="height:28px;font-size:0.71rem;padding:0 9px;">📖 Full Article</button>
                     ${it.link ? `<button class="pill" data-nopen="${idx}" style="height:28px;font-size:0.71rem;padding:0 9px;">Source ↗</button>` : ""}
                   </div>
-                </article>
-              `).join("");
+                </article>`;
+              }).join("");
 
               fb.querySelectorAll("[data-nopen]").forEach((el) => {
                 el.onclick = (ev) => { ev.stopPropagation(); const it = items[Number(el.dataset.nopen)]; if (it && it.link) window.open(it.link, "_blank", "noopener"); };
               });
               fb.querySelectorAll("[data-nspk]").forEach((b) => {
-                b.onclick = (ev) => { ev.stopPropagation(); const it = items[Number(b.dataset.nspk)]; if (it) playPronunciation("", it.title, it.lang, ev.currentTarget); };
+                b.onclick = (ev) => { ev.stopPropagation(); const it = items[Number(b.dataset.nspk)]; if (it) playPronunciation("", it.desc ? `${it.title}. ${it.desc.slice(0, 220)}` : it.title, it.lang, ev.currentTarget); };
               });
               fb.querySelectorAll("[data-ndetail]").forEach((el) => {
                 el.onclick = (ev) => {
                   if (ev.target.closest("[data-nspk]") || ev.target.closest("[data-nopen]")) return;
                   const it = items[Number(el.dataset.ndetail)];
                   if (!it) return;
+                  const bodyTxt = (it.fullBody && !isDescDuplicateOfTitle(it.title, it.fullBody)) ? it.fullBody : (it.desc && !isDescDuplicateOfTitle(it.title, it.desc) ? it.desc : "");
                   openKbDetailSheet({
-                    badge: `🔴 ${it.source} • ${it.ago}`,
+                    badge: `🔴 ${it.source} • ${it.ago || "Live"}`,
                     title: it.title,
-                    subtitle: it.pub ? `Published: ${it.pub}` : "Live Breaking Headline",
-                    asBody: it.lang === "as" ? (it.fullBody || it.desc || it.title) : "",
-                    enBody: it.lang !== "as" ? (it.fullBody || it.desc || "Tap 'AI Notes' below for a full Assamese + English breakdown, or 'Open Source ↗' for the full publisher report.") : "",
+                    subtitle: it.pub ? `Published: ${it.pub}` : "Live Breaking Report",
+                    asBody: it.lang === "as" ? bodyTxt : "",
+                    enBody: it.lang !== "as" ? bodyTxt : "",
                     thumb: it.thumb || "",
-                    facts: [`Newspaper / Source: ${it.source} (${it.ago})`, "Tap '📖 Tap Reader' to tap any difficult word for instant trilingual translation, or '✦ AI Notes' for a complete Assamese + English brief."],
+                    autoFullArticle: true,
+                    facts: [
+                      `Source: ${it.source} (${it.ago || "Fresh"})`,
+                      "Tap 'অসমীয়াত পঢ়ক' above for instant free Assamese translation, '📖 Tap Reader' to define any word, or '✦ AI Notes' for exam brief."
+                    ],
                     link: it.link,
                     newsQuery: it.title.split(/[:|—–-]/)[0].trim().slice(0, 55),
-                    aiPrompt: `Explain this breaking news story in full detail for an Assamese reader & competitive exam learner:\nHeadline: "${it.title}"\nSource: ${it.source}\nSnippet: ${it.desc || "N/A"}\n\nProvide:\n1) Pure Assamese Full Summary (3-4 clear sentences using authentic Assamese ৰ and ৱ, zero Bengali)\n2) Background & Why It Matters (Assam / India / Global political or financial impact)\n3) 3 Key Exam / Current Affairs Facts\n4) 3 Useful Vocabulary Words (EN -> অসমীয়া).`
+                    aiPrompt: `Explain this breaking news report in full detail for an Assamese reader & competitive exam learner:\nHeadline: "${it.title}"\nSource: ${it.source}\nReport excerpt: ${bodyTxt || "N/A"}\n\nProvide:\n1) Pure Assamese Full Summary (4-5 clear sentences using authentic Assamese ৰ and ৱ, zero Bengali)\n2) Key Context & Why It Matters (Assam / India / Global impact)\n3) 3 Important Exam / Current Affairs Facts\n4) 3 Useful Vocabulary Words (EN -> অসমীয়া).`
                   });
                 };
               });
             };
 
-            wBody.querySelectorAll("[data-epaper]").forEach((b) => {
-              b.onclick = () => { haptic(6); const ep = ASSAM_EPAPERS[Number(b.dataset.epaper)]; if (ep) window.open(ep.url, "_blank", "noopener"); };
+            wBody.querySelectorAll("[data-ndays]").forEach((b) => {
+              b.onclick = () => {
+                haptic(5);
+                newsMaxDays = Number(b.dataset.ndays) || 3;
+                localStorage.setItem("abhidhan_news_days", String(newsMaxDays));
+                renderAITab();
+              };
             });
             wBody.querySelectorAll("[data-ncat]").forEach((b) => {
               b.onclick = () => { haptic(5); newsCustomQuery = ""; newsSubChipIdx = 0; newsCategory = b.dataset.ncat; renderAITab(); };
@@ -8015,7 +8209,7 @@ Return strictly valid JSON:
               const items = await fetchLiveNewsCategory(newsCategory, force);
               if (mySeq !== newsReqSeq || activeTab !== "ai" || learnPillar !== "world" || worldSubTab !== "news") return;
               renderNewsCards(items);
-              if (announce && items.length) toast(`Loaded ${items.length} live headlines`);
+              if (announce && items.length) toast(`Loaded ${items.length} fresh articles`);
             };
             const runCustomNews = () => {
               newsCustomQuery = (document.getElementById("newsCustomInp").value || "").trim();
@@ -8027,10 +8221,14 @@ Return strictly valid JSON:
             document.getElementById("newsCustomInp").addEventListener("keydown", (e) => { if (e.key === "Enter") runCustomNews(); });
             document.getElementById("newsRefreshBtn").onclick = () => { haptic(8); safeLoadNews(true, true); };
 
-            const ck = newsCustomQuery.trim() ? `q:${newsCustomQuery.trim().toLowerCase()}` : newsCategory;
+            const ck = `${newsCustomQuery.trim() ? `q:${newsCustomQuery.trim().toLowerCase()}` : newsCategory}|d${newsMaxDays}`;
             const existing = newsCache[ck];
-            if (existing && (Date.now() - existing.ts) < 600000) { ++newsReqSeq; renderNewsCards(existing.items); }
-            else safeLoadNews(false, false);
+            if (existing && (Date.now() - existing.ts) < 240000) {
+              ++newsReqSeq;
+              const freshOnly = sortAndFilterFreshNews(existing.items, newsMaxDays);
+              if (freshOnly.length) renderNewsCards(freshOnly);
+              else safeLoadNews(true, false);
+            } else safeLoadNews(false, false);
             return;
           }
 

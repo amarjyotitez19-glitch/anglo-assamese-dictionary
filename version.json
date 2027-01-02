@@ -1,11 +1,12 @@
 {
-  "version": "6.3.2",
+  "version": "6.4.0",
   "minApkVersion": "2.6.0",
-  "releasedAt": "2027-01-01",
+  "releasedAt": "2027-01-02",
   "file": "app.html",
   "changelog": [
-    "Added dedicated live feeds for The Assam Tribune (direct assamtribune.com/google_feeds.xml + Assam, Guwahati, North East, Editorial, National & Sports section chips) and major Assamese newspapers (Asomiya Pratidin, Niyomiya Barta, Dainik Asam, Dainik Janambhumi, Amar Asom, ETV Bharat Assam, News18 Assam, plus The Sentinel & Pratidin Time — 21 live channels total)",
-    "Added parallel multi-paper live feed merging (🗞 অসমীয়া কাকত) with chronological sorting, article thumbnails, full RSS excerpt reading inside #kbDetailSheet (with 1-tap Tap Reader & voice readout), and an official Assam Newspapers & ePapers quick-launch bar",
-    "Added 1-tap Home screen pills for 📰 Assam Tribune, 🗞 অসমীয়া কাকত, 🗞 প্ৰতিদিন, and 🗞 নিয়মীয়া বাৰ্তা while preserving v6.3.1 transparent scrolling header and v6.2.2 Assamese /x/ IPA pronunciation untouched"
+    "Removed all stale Assamese newspaper feeds (Asomiya Pratidin, Niyomiya Barta, Dainik Asam, Dainik Janambhumi, Amar Asom) and purged old cached news (abhidhan_news_cache_v61 -> v64) so ancient articles never appear",
+    "Strict Freshness Engine & Newest-First Sorting: every channel, sub-chip, and search query enforces when:1d/3d/7d + strict publication timestamp sorting + hard recency cutoff (with 1-tap Last 24h / Last 3 Days / Last 7 Days switcher) and blocks Teer/lottery spam",
+    "Full Readable News Articles (Not Only Headlines): prioritized rich direct RSS feeds (The Assam Tribune full-article feed, NorthEast Now, NDTV, The Hindu, Economic Times, BBC World/Business/Tech/Health/Sports), stripped duplicate headline snippets, and added an automatic Live Full-Article Reader inside #kbDetailSheet with 1-tap free Assamese translation (অসমীয়াত পঢ়ক)",
+    "Added atomic race-condition guard (kbsSeq) inside the detail sheet and preserved v6.3.1 transparent scrolling header, scrollable quick strip, 1st-version Cobalt অ + ✦ theme, and locked v6.2.2 Assamese /x/ IPA pronunciation untouched"
   ]
 }
